@@ -9,6 +9,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export interface FavoriteTeamStats {
   wins: number;
   podiums: number;
+  /** Top 5 (podiums compris) : affiché sur l'accueil seulement sans victoire ni podium (Guillaume, 28/11/2026). */
+  top5: number;
 }
 
 export interface PodiumRow {
@@ -20,20 +22,22 @@ export interface PodiumRow {
   raceSex: string | null;
 }
 
-/** Partie pure (testée). Un podium compte les victoires. */
+/** Partie pure (testée). Un podium compte les victoires, un Top 5 les podiums. */
 export function countFavoriteTeamPodiums(rows: PodiumRow[], team: { nationCode: string; sex: string }): FavoriteTeamStats {
   let wins = 0;
   let podiums = 0;
+  let top5 = 0;
   for (const row of rows) {
-    if (row.rank > 3) continue;
+    if (row.rank > 5) continue;
     const isTeam = row.athlete
       ? row.athlete.nation_code === team.nationCode && row.athlete.sex === team.sex
       : row.nationCode === team.nationCode && row.raceSex === team.sex;
     if (!isTeam) continue;
-    podiums += 1;
+    top5 += 1;
+    if (row.rank <= 3) podiums += 1;
     if (row.rank === 1) wins += 1;
   }
-  return { wins, podiums };
+  return { wins, podiums, top5 };
 }
 
 export async function getFavoriteTeamStats(
@@ -44,7 +48,7 @@ export async function getFavoriteTeamStats(
   const { data, error } = await supabase
     .from("race_results")
     .select("rank, nation_code, athletes(nation_code, sex), races!inner(sex, status, stages!inner(season_id))")
-    .lte("rank", 3)
+    .lte("rank", 5)
     .eq("races.status", "finished")
     .eq("races.stages.season_id", seasonId);
   if (error) console.error("getFavoriteTeamStats:", error.message);

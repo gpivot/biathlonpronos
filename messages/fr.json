@@ -64,6 +64,7 @@
     "editPredictionButton": "Modifier",
     "favoriteTeamWins": "{count, plural, =0 {0 victoire} one {# victoire} other {# victoires}}",
     "favoriteTeamPodiums": "{count, plural, =0 {0 podium} one {# podium} other {# podiums}}",
+    "favoriteTeamTop5": "{count, plural, one {# top 5} other {# top 5}}",
     "nextStageTitle": "Prochaine étape",
     "seasonPicksTitle": "Pronostics de saison",
     "seasonPicksHint": "Gros globes, meilleurs jeunes, meilleures nations et tes Pépites cachées : fais tes 8 choix avant ton premier pronostic de course !",

@@ -12,7 +12,15 @@ describe("victoires et podiums de l'équipe favorite", () => {
       { rank: 2, athlete: null, nationCode: "FRA", raceSex: "F" },
       { rank: 1, athlete: null, nationCode: "FRA", raceSex: null },
       { rank: 4, athlete: { nation_code: "FRA", sex: "F" }, nationCode: null, raceSex: "F" },
+      { rank: 6, athlete: { nation_code: "FRA", sex: "F" }, nationCode: null, raceSex: "F" },
     ];
-    expect(countFavoriteTeamPodiums(rows, team)).toEqual({ wins: 1, podiums: 3 });
+    expect(countFavoriteTeamPodiums(rows, team)).toEqual({ wins: 1, podiums: 3, top5: 4 });
+  });
+  it("compte les Top 5 sans podium", () => {
+    const rows = [
+      { rank: 4, athlete: { nation_code: "FRA", sex: "F" }, nationCode: null, raceSex: "F" },
+      { rank: 5, athlete: null, nationCode: "FRA", raceSex: "F" },
+    ];
+    expect(countFavoriteTeamPodiums(rows, team)).toEqual({ wins: 0, podiums: 0, top5: 2 });
   });
 });

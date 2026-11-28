@@ -304,6 +304,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <div className="flex items-center gap-3 pl-[30px] text-[12px] font-semibold text-frost">
                     <span>🏆 {t("favoriteTeamWins", { count: favoriteTeamStats.wins })}</span>
                     <span>🏅 {t("favoriteTeamPodiums", { count: favoriteTeamStats.podiums })}</span>
+                    {/* Top 5 seulement quand victoires et podiums sont à 0 (Guillaume, 28/11/2026). */}
+                    {favoriteTeamStats.wins === 0 && favoriteTeamStats.podiums === 0 && favoriteTeamStats.top5 > 0 && (
+                      <span>🎖️ {t("favoriteTeamTop5", { count: favoriteTeamStats.top5 })}</span>
+                    )}
                   </div>
                 )}
               </div>

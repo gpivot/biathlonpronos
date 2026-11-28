@@ -64,6 +64,7 @@
     "editPredictionButton": "Ändern",
     "favoriteTeamWins": "{count, plural, one {# Sieg} other {# Siege}}",
     "favoriteTeamPodiums": "{count, plural, one {# Podest} other {# Podeste}}",
+    "favoriteTeamTop5": "{count, plural, one {# Top-5-Platz} other {# Top-5-Plätze}}",
     "nextStageTitle": "Nächste Etappe",
     "seasonPicksTitle": "Saisontipps",
     "seasonPicksHint": "Große Kugeln, beste Nachwuchsathleten, beste Nationen und deine versteckten Rohdiamanten: Triff deine 8 Tipps vor deinem ersten Renntipp!",

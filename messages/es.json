@@ -64,6 +64,7 @@
     "editPredictionButton": "Modificar",
     "favoriteTeamWins": "{count, plural, one {# victoria} other {# victorias}}",
     "favoriteTeamPodiums": "{count, plural, one {# podio} other {# podios}}",
+    "favoriteTeamTop5": "{count, plural, one {# top 5} other {# top 5}}",
     "nextStageTitle": "Próxima etapa",
     "seasonPicksTitle": "Pronósticos de temporada",
     "seasonPicksHint": "Grandes globos, mejores jóvenes, mejores naciones y tus Diamantes ocultos: ¡haz tus 8 elecciones antes de tu primer pronóstico de carrera!",

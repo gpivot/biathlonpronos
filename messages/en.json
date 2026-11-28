@@ -64,6 +64,7 @@
     "editPredictionButton": "Edit",
     "favoriteTeamWins": "{count, plural, one {# win} other {# wins}}",
     "favoriteTeamPodiums": "{count, plural, one {# podium} other {# podiums}}",
+    "favoriteTeamTop5": "{count, plural, one {# top 5} other {# top 5s}}",
     "nextStageTitle": "Next stage",
     "seasonPicksTitle": "Season predictions",
     "seasonPicksHint": "Big globes, best young athletes, best nations and your Hidden Diamonds: make your 8 picks before your first race prediction!",
