@@ -49,6 +49,7 @@ export function PlayerBadgesRow({
   leader = false,
   stageLeader = false,
   streak = null,
+  part = "all",
 }: {
   badges: PlayerBadges | undefined;
   /** En tête du classement de la saison : dossard jaune. */
@@ -58,12 +59,33 @@ export function PlayerBadgesRow({
   /** Série en cours (10/10) : 🔥 et le nombre, sur le classement de la saison ; à 0 (série
    * retombée), le picto passe en noir et blanc. null : rien. */
   streak?: number | null;
+  /**
+   * Classement (Guillaume, 28/11/2026) : « main » = dossards, 🔥 et 🍾 à côté du pseudo ;
+   * « extra » = ⚡, ⭐ et ❄️ en petit sur la 2e ligne, à côté de l'équipe favorite. « all » : tout.
+   */
+  part?: "all" | "main" | "extra";
 }) {
   const t = useTranslations("Badges");
-  const b = { ...NO_BADGES, ...badges };
+  const all = { ...NO_BADGES, ...badges };
+  const main = part !== "extra";
+  const extra = part !== "main";
+  const b = {
+    ...all,
+    stageWins: main ? all.stageWins : 0,
+    raceWins: main ? all.raceWins : 0,
+    x2Used: extra ? all.x2Used : 0,
+    perfectPicks: extra ? all.perfectPicks : 0,
+    pepites: extra ? all.pepites : 0,
+  };
+  if (!main) {
+    leader = false;
+    stageLeader = false;
+    streak = null;
+  }
   if (!leader && !stageLeader && streak == null && !b.x2Used && !b.raceWins && !b.stageWins && !b.perfectPicks && !b.pepites) return null;
+  const emoji = part === "extra" ? "text-[11px]" : "text-[14px]";
   return (
-    <span className="flex flex-shrink-0 items-center gap-1.5 font-display text-[12px] font-bold">
+    <span className={`flex flex-shrink-0 items-center font-display font-bold ${part === "extra" ? "gap-1 text-[11px]" : "gap-1.5 text-[12px]"}`}>
       {leader && <LeaderBib />}
       {(stageLeader || b.stageWins > 0) && (
         <StageLeaderBib
@@ -78,7 +100,7 @@ export function PlayerBadgesRow({
       )}
       {b.x2Used > 0 && (
         <span title={t("x2Used", { used: b.x2Used, max: X2_PER_SEASON })} className="whitespace-nowrap text-gold">
-          <span className="text-[14px]">⚡</span>{b.x2Used}/{X2_PER_SEASON}
+          <span className={emoji}>⚡</span>{b.x2Used}/{X2_PER_SEASON}
         </span>
       )}
       {b.raceWins > 0 && (
@@ -88,12 +110,12 @@ export function PlayerBadgesRow({
       )}
       {b.perfectPicks > 0 && (
         <span title={t("perfectPicks", { count: b.perfectPicks })} className="whitespace-nowrap text-gold">
-          <span className="text-[14px]">⭐</span>{b.perfectPicks}
+          <span className={emoji}>⭐</span>{b.perfectPicks}
         </span>
       )}
       {b.pepites > 0 && (
         <span title={t("pepite", { count: b.pepites })} className="inline-flex items-center whitespace-nowrap text-ice">
-          <span className="text-[14px]">❄️</span>
+          <span className={emoji}>❄️</span>
           {b.pepiteSexes?.length ? (
             // Mini ♀ / ♂ à droite du cristal : quelle(s) Pépite(s) ont été révélées (les deux empilées).
             <span className="ml-0.5 flex flex-col justify-center gap-px">

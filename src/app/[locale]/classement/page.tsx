@@ -256,13 +256,18 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
                           : ongoingStageLeaders.has(row.userId)
                       }
                       streak={period === "season" ? streaks.get(row.userId) ?? null : null}
+                      part="main"
                     />
                   </div>
-                  {favoriteTeams.has(row.userId) && (
-                    <div className="truncate text-[11px] text-text-dim">
-                      {nationFlagEmoji(favoriteTeams.get(row.userId)!.nationCode)} {favoriteTeams.get(row.userId)!.label}
-                    </div>
-                  )}
+                  {/* 2e ligne, en petit : équipe favorite puis ⚡ ⭐ ❄️ (allège la ligne du pseudo, Guillaume, 28/11/2026). */}
+                  <div className="flex min-w-0 items-center gap-2 text-[11px] text-text-dim empty:hidden">
+                    {favoriteTeams.has(row.userId) && (
+                      <span className="truncate">
+                        {nationFlagEmoji(favoriteTeams.get(row.userId)!.nationCode)} {favoriteTeams.get(row.userId)!.label}
+                      </span>
+                    )}
+                    <PlayerBadgesRow badges={badges.get(row.userId)} part="extra" />
+                  </div>
                 </div>
                 <div className="whitespace-nowrap font-display text-sm font-bold text-ice">{row.points} pts</div>
               </PlayerSeasonButton>
