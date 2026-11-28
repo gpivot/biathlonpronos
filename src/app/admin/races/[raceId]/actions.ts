@@ -47,6 +47,8 @@ export async function submitResults(
       (error) => ` E-mail des invités non envoyé : ${error instanceof Error ? error.message : "erreur inconnue"}.`
     );
     revalidatePath("/admin", "layout");
+    // Classement en cache (src/lib/publicCache.ts) : recalculé avec les nouveaux points.
+    revalidateTag(PUBLIC_DATA_TAG);
     return {
       status: "success",
       message:
@@ -57,6 +59,8 @@ export async function submitResults(
         guestNote,
     };
   } catch (err) {
+    // Notation peut-être faite en partie : le classement en cache est recalculé quand même.
+    revalidateTag(PUBLIC_DATA_TAG);
     return { status: "error", message: err instanceof Error ? err.message : "Erreur inconnue." };
   }
 }

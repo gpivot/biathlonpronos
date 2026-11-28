@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { normalizeLocale } from "@/lib/notifications/texts";
 
 /**
@@ -61,6 +63,7 @@ export async function registerGuestEmail(rawEmail: string, locale: string): Prom
   }
   const { error: profileError } = await admin.from("profiles").update({ signup_pending: true }).eq("id", user.id);
   if (profileError) console.error("registerGuestEmail (profil):", profileError.message);
+  revalidateTag(PUBLIC_DATA_TAG);
   return { ok: true };
 }
 
@@ -137,5 +140,7 @@ export async function completeGuestSignup(input: {
     console.error("completeGuestSignup (profil):", error.message);
     return { ok: false, error: "unknown" };
   }
+  // Le nouveau joueur entre dans le classement en cache.
+  revalidateTag(PUBLIC_DATA_TAG);
   return { ok: true };
 }

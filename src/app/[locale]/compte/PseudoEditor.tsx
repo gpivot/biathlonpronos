@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshStandingsAfterPseudoChange } from "@/lib/standingsCacheActions";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -35,6 +36,7 @@ export function PseudoEditor({ userId, initialPseudo }: { userId: string; initia
       return;
     }
     setPseudo(value);
+    await refreshStandingsAfterPseudoChange().catch(() => {});
     setEditing(false);
     router.refresh();
   }

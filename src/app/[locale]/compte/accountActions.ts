@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { leagueFates } from "@/lib/account/leagueOwnership";
 
 /**
@@ -40,6 +42,8 @@ export async function deleteMyAccount(): Promise<{ ok: true } | { ok: false; err
 
   const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
   if (deleteError) return { ok: false, error: deleteError.message };
+  // Ses points disparaissent du classement en cache.
+  revalidateTag(PUBLIC_DATA_TAG);
 
   await supabase.auth.signOut().catch(() => {});
   return { ok: true };
