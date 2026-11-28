@@ -7,6 +7,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 import { getClock } from "@/lib/clock";
 import { getLeaderboard } from "@/lib/leaderboard";
 import { getCachedScoredUserIds } from "@/lib/publicCache";
+import { fetchAll } from "@/lib/admin/fetchAll";
 import { getPlayerBadges, type PlayerBadges } from "@/lib/playerBadges";
 import { HelpButton } from "@/components/HelpButton";
 import { LeaderBib, PlayerBadgesRow, StageLeaderBib } from "@/components/PlayerBadgesRow";
