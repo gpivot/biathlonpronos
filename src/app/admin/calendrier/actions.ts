@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { redirect } from "next/navigation";
 import { isSpecialRuleAllowed } from "../_components/labels";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -37,6 +38,7 @@ export const setJokersApplied = adminFormAction(async (formData: FormData) => {
   if (error) throw new Error(`${error.message} (migration 0030 appliquée ?)`);
 
   revalidatePath("/admin");
+  revalidateTag(PUBLIC_DATA_TAG);
 });
 
 export const activateSeason = adminFormAction(async (formData: FormData) => {
@@ -174,5 +176,6 @@ export const updateStage = adminFormAction(async (formData: FormData) => {
 
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
+  revalidateTag(PUBLIC_DATA_TAG);
   redirect("/admin");
 });
