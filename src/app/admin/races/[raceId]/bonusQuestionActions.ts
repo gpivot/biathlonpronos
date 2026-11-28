@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { recomputeSeasonStreaks } from "@/lib/admin/raceResults";
@@ -23,6 +24,7 @@ function fail(error: unknown): BonusQuestionActionResult {
 function revalidate(raceId: string) {
   revalidatePath(`/admin/races/${raceId}`);
   revalidatePath("/", "layout");
+  revalidateTag(PUBLIC_DATA_TAG);
 }
 
 /** Nouvelle question : publiée tout de suite (avant le départ) ou en brouillon (live, à lancer). */
