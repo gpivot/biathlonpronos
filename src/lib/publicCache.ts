@@ -9,16 +9,20 @@ import { computeSharedBadges, type SharedBadges } from "./playerBadges";
  *
  * Le classement général et les pictos (victoires, dossards rouges, pronos parfaits, Pépites
  * révélées) sont les mêmes pour tout le monde, mais étaient recalculés à chaque page vue en relisant
- * toutes les lignes de points de la saison. Ils sont désormais calculés au plus une fois par minute
- * pour tous les joueurs, et recalculés tout de suite quand l'admin saisit des résultats ou change
- * l'horloge (revalidateTag(PUBLIC_DATA_TAG)).
+ * toutes les lignes de points de la saison. Ils sont désormais calculés une fois pour tous les joueurs
+ * et gardés tels quels jusqu'au prochain événement qui les change (revalidateTag(PUBLIC_DATA_TAG)) :
+ * toute action enregistrée dans le back-office (résultats, questions bonus, globes, jokers, horloge,
+ * calendrier…), pseudo modifié, invité devenu joueur, compte supprimé, et chaque nouveau déploiement.
  *
  * Lecture avec la clé anon, sans session : seules les tables lisibles par tous (policies « read all »)
  * sont utilisées, jamais de donnée personnelle. Les ×2 joués, visibles par leur seul auteur avant le
  * départ, restent lus à chaque page avec la session du joueur (voir getPlayerBadges).
  */
 export const PUBLIC_DATA_TAG = "public-standings";
-const REVALIDATE_SECONDS = 60;
+/** Pas d'expiration dans le temps : recalcul seulement sur revalidateTag (décision de Guillaume, 28/11/2026). */
+const REVALIDATE = false as const;
+/** Nouveau calcul à chaque déploiement, au cas où le code du classement aurait changé. */
+const DEPLOY_KEY = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "local";
 
 function anonClient() {
   return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -28,14 +32,14 @@ function anonClient() {
 
 export const getCachedLeaderboard: (seasonId: string) => Promise<LeaderboardRow[]> = unstable_cache(
   async (seasonId: string) => computeLeaderboard(anonClient(), seasonId),
-  ["leaderboard-v1"],
-  { revalidate: REVALIDATE_SECONDS, tags: [PUBLIC_DATA_TAG] }
+  ["leaderboard-v1", DEPLOY_KEY],
+  { revalidate: REVALIDATE, tags: [PUBLIC_DATA_TAG] }
 );
 
 export const getCachedSharedBadges: (seasonId: string) => Promise<SharedBadges> = unstable_cache(
   async (seasonId: string) => computeSharedBadges(anonClient(), seasonId),
-  ["shared-badges-v1"],
-  { revalidate: REVALIDATE_SECONDS, tags: [PUBLIC_DATA_TAG] }
+  ["shared-badges-v1", DEPLOY_KEY],
+  { revalidate: REVALIDATE, tags: [PUBLIC_DATA_TAG] }
 );
 
 /** Joueurs ayant déjà marqué des points sur une course comptée (flamme de série, page Classement). */
@@ -54,6 +58,6 @@ export const getCachedScoredUserIds: (seasonId: string) => Promise<string[]> = u
     );
     return Array.from(new Set(rows.map((r) => r.user_id as string)));
   },
-  ["scored-user-ids-v1"],
-  { revalidate: REVALIDATE_SECONDS, tags: [PUBLIC_DATA_TAG] }
+  ["scored-user-ids-v1", DEPLOY_KEY],
+  { revalidate: REVALIDATE, tags: [PUBLIC_DATA_TAG] }
 );
