@@ -3,7 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 /**
  * Victoires et podiums de l'équipe favorite du joueur depuis le début de la saison (info ludique
  * de l'accueil depuis le retrait des bonus Team Nation et Aspiration). Courses individuelles :
- * biathlètes de la nation et du sexe de l'équipe ; relais : relais de ce sexe (pas les mixtes).
+ * biathlètes de la nation et du sexe de l'équipe ; relais : relais de ce sexe (pas les mixtes) pour
+ * victoires et podiums, tous les relais de la nation (mixtes compris) pour le Top 5.
  */
 
 export interface FavoriteTeamStats {
@@ -29,11 +30,13 @@ export function countFavoriteTeamPodiums(rows: PodiumRow[], team: { nationCode: 
   let top5 = 0;
   for (const row of rows) {
     if (row.rank > 5) continue;
-    const isTeam = row.athlete
+    // Top 5 : tous les relais de la nation comptent, hommes, femmes et mixtes (Guillaume, 28/11/2026).
+    const isTop5Team = row.athlete
       ? row.athlete.nation_code === team.nationCode && row.athlete.sex === team.sex
-      : row.nationCode === team.nationCode && row.raceSex === team.sex;
+      : row.nationCode === team.nationCode;
+    if (isTop5Team) top5 += 1;
+    const isTeam = isTop5Team && (row.athlete !== null || row.raceSex === team.sex);
     if (!isTeam) continue;
-    top5 += 1;
     if (row.rank <= 3) podiums += 1;
     if (row.rank === 1) wins += 1;
   }
