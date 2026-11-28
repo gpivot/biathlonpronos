@@ -1913,3 +1913,17 @@ Vercel (offre gratuite) limite le temps de calcul serveur (« Fluid Active CPU �
   partie ne sont visibles que de lui).
 - Pistes non faites : garder les pages 30 s dans le navigateur (`staleTimes.dynamic`, actuellement 0),
   n'envoyer au navigateur que les traductions utiles (80 Ko par page aujourd'hui).
+
+### Panne du 28/11/2026 et parades
+
+Après la notification de résultats de la 1re course de Coupe du Monde, tous les joueurs ont ouvert
+l'appli en même temps : la base Supabase (taille « Nano ») a saturé, requêtes coupées (57014) et
+écran blanc pendant ~40 min. Query Performance montrait surtout des renouvellements de session
+(`refresh_tokens`) : sans middleware de session, chaque page vue refaisait le renouvellement.
+Parades :
+- PR #82 : session renouvelée une seule fois, dans `src/middleware.ts` (méthode @supabase/ssr).
+- Base passée en « Micro » (gratuit avec l'offre Pro).
+- Classement en cache remis (voir ci-dessus).
+- Notification de résultats étalée sur 15 s (`sendPush` option `spreadMs`).
+- Migration 0053 : index `score_ledger(season_id, counts_in_standings)`, `score_ledger(race_id)`,
+  `predictions(race_id) where bonus_x2_used`.

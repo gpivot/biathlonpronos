@@ -226,7 +226,8 @@ export async function notifyRaceResults(admin: SupabaseClient, raceId: string, n
         url: `/courses/${raceId}`,
       };
     },
-    { userIds, preference: "results_push" }
+    // Étalé sur 15 s : l'afflux de joueurs qui ouvrent l'appli en même temps reste supportable.
+    { userIds, preference: "results_push", spreadMs: 15_000 }
   );
   await recordSends(admin, report.userIds.map((userId) => ({ kind: "results", ref: raceId, user_id: userId, channel: "push" as const })));
   return report.sent > 0 ? ` Résultats notifiés sur ${report.sent} téléphone(s).` : "";
