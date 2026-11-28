@@ -1,7 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
-import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
+import { revalidatePath } from "next/cache";
 import { isSpecialRuleAllowed } from "../../_components/labels";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
@@ -181,7 +180,6 @@ async function importIbuStartList(admin: ReturnType<typeof createAdminClient>, r
       }
       await saveStartNations(admin, raceId, matched.rows);
       revalidatePath("/", "layout");
-      revalidateTag(PUBLIC_DATA_TAG);
       const note = await offStartNote(admin, raceId);
       const withRelayers = matched.rows.filter((r) => r.relayers?.length).length;
       const relayersNote =
@@ -222,7 +220,6 @@ async function importIbuStartList(admin: ReturnType<typeof createAdminClient>, r
     }
     await saveStartList(admin, raceId, matched.rows);
     revalidatePath("/", "layout");
-    revalidateTag(PUBLIC_DATA_TAG);
     const note = await offStartNote(admin, raceId);
     return {
       ok: true,
@@ -268,7 +265,6 @@ async function loadGeneralStartListUnsafe(raceId: string): Promise<StartListImpo
   try {
     const report = await placeGeneralStartList(admin, race as unknown as OpeningRace);
     revalidatePath("/", "layout");
-    revalidateTag(PUBLIC_DATA_TAG);
     const note = await offStartNote(admin, raceId);
     return { ok: true, message: `Liste provisoire enregistrée : ${report}.${note}`, unmatched: [] };
   } catch (err) {
@@ -320,7 +316,6 @@ export const updateRaceOpinion = adminFormAction(async (formData: FormData) => {
 
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
-  revalidateTag(PUBLIC_DATA_TAG);
 });
 
 export const resetResults = adminFormAction(async (formData: FormData) => {

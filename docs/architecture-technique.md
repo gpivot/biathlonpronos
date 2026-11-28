@@ -1890,23 +1890,3 @@ Suite de la page Règles en deux niveaux, validée par Guillaume le 27/11 :
   qu'un outsider peut rapporter gros et que les jokers effacent les plus mauvais résultats ;
   course non jouée → rappel qu'elle sera effacée en priorité par les jokers (pas dans la version
   compacte de l'étape de la semaine, pour ne pas le répéter course par course).
-
-## Économie de calcul Vercel (28/11/2026)
-
-Vercel (offre gratuite) limite le temps de calcul serveur (« Fluid Active CPU », 4 h par mois) ; au
-28/11 75 % étaient consommés.
-
-- **Pop-up « Question live »** (sur main) : `/api/live-questions` indique au navigateur quand relire
-  (`nextPollMs`) : 1 min pendant une course (départ il y a moins de 3 h) ou si une question est ouverte,
-  10 min sinon, plus de relecture périodique pour un visiteur non connecté. Relecture toujours à chaque
-  changement de page et au retour sur l'onglet.
-- **Classement en cache** (`src/lib/publicCache.ts`, PR) : classement général, pictos communs
-  (victoires, dossards rouges, pronos parfaits, Pépites révélées) et joueurs ayant déjà marqué (flamme de
-  série) sont calculés au plus une fois par minute pour tout le monde (`unstable_cache`, clé anon, seules
-  des tables « read all »), au lieu d'être recalculés à chaque page vue. Ils sont recalculés tout de suite
-  (`revalidateTag("public-standings")`) après une saisie de résultats, une question bonus corrigée, un
-  changement d'horloge, de calendrier, des jokers ou des globes. Les ×2 joués restent lus à chaque page
-  avec la session du joueur (ses ×2 sur une course pas partie ne sont visibles que de lui). Un pseudo
-  modifié apparaît dans le classement en moins d'une minute.
-- Pistes non faites : garder les pages 30 s dans le navigateur (`staleTimes.dynamic`, actuellement 0),
-  n'envoyer au navigateur que les traductions utiles (80 Ko par page aujourd'hui).

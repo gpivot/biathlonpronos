@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getCachedSharedBadges } from "./publicCache";
 
 /**
  * Pictos d'un joueur à côté de son pseudo (Classement, pop-up joueur), repris de VéloPronos :
@@ -70,11 +69,8 @@ export function countStageWins(
  * restent invisibles pour les autres joueurs (pronostics cachés, migration 0018) ; les Pépites
  * ne sont lisibles qu'une fois révélées, ce qui est justement ce qu'on affiche.
  */
-/** Pictos communs à tous les joueurs (tout sauf les ×2), sous forme sérialisable pour le cache. */
-export type SharedBadges = [string, PlayerBadges][];
-
-export async function computeSharedBadges(supabase: SupabaseClient, seasonId: string): Promise<SharedBadges> {
-  const [{ data: ledger }, { data: pepites }, { data: races }] = await Promise.all([
+export async function getPlayerBadges(supabase: SupabaseClient, seasonId: string): Promise<Map<string, PlayerBadges>> {
+  const [{ data: ledger }, { data: x2 }, { data: pepites }, { data: races }] = await Promise.all([
     supabase
       .from("score_ledger")
       .select("user_id, race_id, points, perfect:breakdown->pronoParfaitBonus")
@@ -82,6 +78,11 @@ export async function computeSharedBadges(supabase: SupabaseClient, seasonId: st
       // Étapes hors classement (×0) : ni victoire, ni dossard rouge, ni prono parfait comptés.
       .eq("counts_in_standings", true)
       .not("race_id", "is", null),
+    supabase
+      .from("predictions")
+      .select("user_id, races!inner(stages!inner(season_id))")
+      .eq("bonus_x2_used", true)
+      .eq("races.stages.season_id", seasonId),
     supabase.from("pepites").select("user_id, sex").eq("season_id", seasonId).eq("bonus_claimed", true),
     supabase.from("races").select("id, stage_id, status, stages!inner(season_id)").eq("stages.season_id", seasonId),
   ]);
@@ -101,32 +102,11 @@ export async function computeSharedBadges(supabase: SupabaseClient, seasonId: st
   );
   for (const [userId, count] of Array.from(stageWins)) get(userId).stageWins = count;
   for (const l of (ledger ?? []) as any[]) if (Number(l.perfect ?? 0) > 0) get(l.user_id).perfectPicks += 1;
+  for (const p of (x2 ?? []) as any[]) get(p.user_id).x2Used += 1;
   for (const p of (pepites ?? []) as any[]) {
     const b = get(p.user_id);
     b.pepites += 1;
     if (p.sex === "F" || p.sex === "H") b.pepiteSexes = Array.from(new Set([...(b.pepiteSexes ?? []), p.sex])).sort() as ("F" | "H")[];
-  }
-  return Array.from(badges);
-}
-
-/**
- * Pictos de tous les joueurs : partie commune en cache (src/lib/publicCache.ts), plus les ×2 lus avec
- * la session du joueur (ses propres ×2 sur des courses pas encore parties ne sont visibles que de lui).
- */
-export async function getPlayerBadges(supabase: SupabaseClient, seasonId: string): Promise<Map<string, PlayerBadges>> {
-  const [shared, { data: x2 }] = await Promise.all([
-    getCachedSharedBadges(seasonId),
-    supabase
-      .from("predictions")
-      .select("user_id, races!inner(stages!inner(season_id))")
-      .eq("bonus_x2_used", true)
-      .eq("races.stages.season_id", seasonId),
-  ]);
-  const badges = new Map<string, PlayerBadges>(shared.map(([userId, b]) => [userId, { ...b }]));
-  for (const p of (x2 ?? []) as any[]) {
-    let entry = badges.get(p.user_id);
-    if (!entry) badges.set(p.user_id, (entry = { ...NO_BADGES }));
-    entry.x2Used += 1;
   }
   return badges;
 }

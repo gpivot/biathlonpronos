@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
-import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { scoreSeasonPredictionCategory } from "@/lib/admin/seasonScoring";
@@ -18,6 +16,5 @@ export async function saveGlobeRanking(formData: FormData): Promise<{ message: s
     .filter(Boolean);
 
   const result = await scoreSeasonPredictionCategory(admin, seasonId, category, rankedIds);
-  revalidateTag(PUBLIC_DATA_TAG);
   return { message: `${result.scoredPredictions} pronostic(s) noté(s) pour cette catégorie.` };
 }

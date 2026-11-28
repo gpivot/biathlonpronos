@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAll } from "./admin/fetchAll";
 import { areJokersApplied, loadSeasonJokers } from "./jokers";
-import { getCachedLeaderboard } from "./publicCache";
 
 export interface LeaderboardRow {
   userId: string;
@@ -15,7 +14,7 @@ export interface LeaderboardRow {
  * retirés du total (cf. src/lib/jokers.ts). Les courses des étapes « Autre (×0) », hors classement,
  * ne comptent pas (`score_ledger.counts_in_standings`, migration 0041).
  */
-export async function computeLeaderboard(supabase: SupabaseClient, seasonId: string): Promise<LeaderboardRow[]> {
+export async function getLeaderboard(supabase: SupabaseClient, seasonId: string): Promise<LeaderboardRow[]> {
   let ledger: any[];
   try {
     // Plus de 1000 lignes dès quelques courses avec beaucoup de joueurs : lecture par pages.
@@ -47,13 +46,4 @@ export async function computeLeaderboard(supabase: SupabaseClient, seasonId: str
   }
 
   return Array.from(totalsByUserId.values()).sort((a, b) => b.points - a.points);
-}
-
-/**
- * Classement général affiché dans les pages : version en cache, commune à tous les joueurs (voir
- * src/lib/publicCache.ts). Le client Supabase passé n'est plus utilisé (lecture anon en cache), il
- * reste en paramètre pour ne pas changer les appels.
- */
-export async function getLeaderboard(_supabase: SupabaseClient, seasonId: string): Promise<LeaderboardRow[]> {
-  return getCachedLeaderboard(seasonId);
 }

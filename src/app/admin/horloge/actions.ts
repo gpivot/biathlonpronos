@@ -1,8 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath, revalidateTag } from "next/cache";
-import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
+import { revalidatePath } from "next/cache";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { SIMULATED_CLOCK_COOKIE, parseClockOffset } from "@/lib/simulatedClock";
 
@@ -41,7 +40,6 @@ async function storeOffset(userId: string, offset: number | null) {
     });
   }
   revalidatePath("/", "layout");
-  revalidateTag(PUBLIC_DATA_TAG);
 }
 
 /** Règle l'horloge simulée sur `targetMs` (instant choisi, en ms epoch) ; la pendule continue d'avancer. */
@@ -60,6 +58,5 @@ export async function resetSimulatedClock() {
   } else {
     cookies().delete(SIMULATED_CLOCK_COOKIE);
     revalidatePath("/", "layout");
-    revalidateTag(PUBLIC_DATA_TAG);
   }
 }
