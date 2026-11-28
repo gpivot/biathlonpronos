@@ -6,6 +6,7 @@ import { HeaderActions } from "@/components/HeaderActions";
 import { ArrowLeftIcon } from "@/components/icons";
 import { getClock } from "@/lib/clock";
 import { getLeaderboard } from "@/lib/leaderboard";
+import { getCachedScoredUserIds } from "@/lib/publicCache";
 import { fetchAll } from "@/lib/admin/fetchAll";
 import { getPlayerBadges, type PlayerBadges } from "@/lib/playerBadges";
 import { HelpButton } from "@/components/HelpButton";
@@ -38,19 +39,10 @@ async function getCurrentStreaks(supabase: ReturnType<typeof createClient>, seas
   if (!(await seasonHasFinishedRace(supabase, seasonId))) return new Map();
   const [{ data }, scored] = await Promise.all([
     supabase.from("streak_counters").select("user_id, current_streak").eq("season_id", seasonId),
-    fetchAll<any>((from, to) =>
-      supabase
-        .from("score_ledger")
-        .select("id, user_id")
-        .eq("season_id", seasonId)
-        .eq("counts_in_standings", true)
-        .not("race_id", "is", null)
-        .gt("points", 0)
-        .order("id")
-        .range(from, to)
-    ).catch(() => [] as any[]),
+    // Lignes de points de toute la saison : lues en cache, communes à tous (src/lib/publicCache.ts).
+    getCachedScoredUserIds(seasonId).catch(() => [] as string[]),
   ]);
-  const started = new Set(scored.map((r) => r.user_id as string));
+  const started = new Set(scored);
   return new Map(
     (data ?? [])
       .map((s: any) => [s.user_id as string, Number(s.current_streak)] as [string, number])

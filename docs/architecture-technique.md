@@ -1890,3 +1890,40 @@ Suite de la page Règles en deux niveaux, validée par Guillaume le 27/11 :
   qu'un outsider peut rapporter gros et que les jokers effacent les plus mauvais résultats ;
   course non jouée → rappel qu'elle sera effacée en priorité par les jokers (pas dans la version
   compacte de l'étape de la semaine, pour ne pas le répéter course par course).
+
+## Économie de calcul Vercel (28/11/2026)
+
+Vercel (offre gratuite) limite le temps de calcul serveur (« Fluid Active CPU », 4 h par mois) ; au
+28/11 75 % étaient consommés.
+
+- **Pop-up « Question live »** (sur main) : `/api/live-questions` indique au navigateur quand relire
+  (`nextPollMs`) : 1 min pendant une course (départ il y a moins de 3 h) ou si une question est ouverte,
+  10 min sinon, plus de relecture périodique pour un visiteur non connecté. Relecture toujours à chaque
+  changement de page et au retour sur l'onglet.
+- **Classement en cache** (`src/lib/publicCache.ts`, PR #80) : classement général, pictos communs
+  (victoires, dossards rouges, pronos parfaits, Pépites révélées) et joueurs ayant déjà marqué (flamme de
+  série) sont calculés une fois pour tout le monde (`unstable_cache`, clé anon, seules des tables
+  « read all »), au lieu d'être recalculés à chaque page vue. **Pas d'expiration dans le temps**
+  (décision de Guillaume, 28/11/2026 : recalcul seulement quand il y a un enregistrement) : recalcul
+  (`revalidateTag("public-standings")`) après toute action enregistrée dans le back-office (enveloppe
+  `adminFormAction`, saisie des résultats, questions bonus, globes), un pseudo modifié, un invité devenu
+  joueur ou inscrit « e-mail seulement », un compte supprimé, et à chaque nouveau déploiement. Une
+  correction faite directement dans Supabase (éditeur SQL) n'apparaît qu'au prochain enregistrement dans
+  l'admin. Les ×2 joués restent lus à chaque page avec la session du joueur (ses ×2 sur une course pas
+  partie ne sont visibles que de lui).
+- Pistes non faites : garder les pages 30 s dans le navigateur (`staleTimes.dynamic`, actuellement 0),
+  n'envoyer au navigateur que les traductions utiles (80 Ko par page aujourd'hui).
+
+### Panne du 28/11/2026 et parades
+
+Après la notification de résultats de la 1re course de Coupe du Monde, tous les joueurs ont ouvert
+l'appli en même temps : la base Supabase (taille « Nano ») a saturé, requêtes coupées (57014) et
+écran blanc pendant ~40 min. Query Performance montrait surtout des renouvellements de session
+(`refresh_tokens`) : sans middleware de session, chaque page vue refaisait le renouvellement.
+Parades :
+- PR #82 : session renouvelée une seule fois, dans `src/middleware.ts` (méthode @supabase/ssr).
+- Base passée en « Micro » (gratuit avec l'offre Pro).
+- Classement en cache remis (voir ci-dessus).
+- Notification de résultats étalée sur 15 s (`sendPush` option `spreadMs`).
+- Migration 0053 : index `score_ledger(season_id, counts_in_standings)`, `score_ledger(race_id)`,
+  `predictions(race_id) where bonus_x2_used`.

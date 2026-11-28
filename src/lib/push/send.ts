@@ -22,6 +22,11 @@ export interface SendPushOptions {
   userIds?: string[];
   /** Réglage du profil à respecter : les joueurs qui l'ont coupé sont exclus. */
   preference?: PreferenceKey;
+  /**
+   * Étaler l'envoi sur cette durée (ms) plutôt que tout d'un coup : les joueurs n'ouvrent pas tous
+   * l'appli à la même seconde (panne du 28/11/2026 après la notification de résultats).
+   */
+  spreadMs?: number;
 }
 
 const BATCH_SIZE = 20;
@@ -60,7 +65,10 @@ export async function sendPush(content: PushContent, options: SendPushOptions = 
     .filter((job): job is { row: (typeof rows)[number]; message: PushMessage } => job !== null);
   report.devices = jobs.length;
 
-  for (const batch of chunk(jobs, BATCH_SIZE)) {
+  const batches = chunk(jobs, BATCH_SIZE);
+  const pauseMs = options.spreadMs && batches.length > 1 ? Math.floor(options.spreadMs / (batches.length - 1)) : 0;
+  for (const [index, batch] of batches.entries()) {
+    if (index > 0 && pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
     const results = await Promise.all(
       batch.map(({ row, message }) => sendToToken(account, row.token, message).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) })))
     );
