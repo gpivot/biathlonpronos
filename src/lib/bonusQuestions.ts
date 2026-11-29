@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fetchAll } from "./admin/fetchAll";
 
 /**
  * Questions bonus (02/11/2026, cf. supabase/migrations/0033_bonus_questions.sql) :
@@ -183,16 +184,23 @@ export async function getBonusQuestionLedger(
   raceIds: string[]
 ): Promise<{ userId: string; pseudo: string; points: number }[]> {
   if (raceIds.length === 0) return [];
-  const { data, error } = await supabase
-    .from("score_ledger")
-    .select("user_id, points, profiles!inner(pseudo, signup_pending), bonus_questions!inner(race_id)")
-    .eq("profiles.signup_pending", false)
-    .in("bonus_questions.race_id", raceIds);
-  if (error) {
-    console.error("getBonusQuestionLedger:", error.message);
+  let data: any[];
+  try {
+    // Paginé : au-delà de 1000 lignes, Supabase coupe sans prévenir.
+    data = await fetchAll<any>((from, to) =>
+      supabase
+        .from("score_ledger")
+        .select("id, user_id, points, profiles!inner(pseudo, signup_pending), bonus_questions!inner(race_id)")
+        .eq("profiles.signup_pending", false)
+        .in("bonus_questions.race_id", raceIds)
+        .order("id")
+        .range(from, to)
+    );
+  } catch (e) {
+    console.error("getBonusQuestionLedger:", (e as Error).message);
     return [];
   }
-  return ((data ?? []) as any[]).map((l) => ({ userId: l.user_id, pseudo: l.profiles?.pseudo ?? "?", points: Number(l.points) }));
+  return data.map((l) => ({ userId: l.user_id, pseudo: l.profiles?.pseudo ?? "?", points: Number(l.points) }));
 }
 
 /**

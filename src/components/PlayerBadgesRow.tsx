@@ -8,7 +8,7 @@ export function LeaderBib({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 /** Dossard rouge : leader d'une étape (dans le classement « Par étapes ») ou étapes gagnées. */
-export function StageLeaderBib({ className = "h-5 w-5", label, number = 1 }: { className?: string; label?: string; number?: number }) {
+export function StageLeaderBib({ className = "h-5 w-5", label, number = 1 }: { className?: string; label?: string; number?: number | null }) {
   const t = useTranslations("Badges");
   return <Bib className={className} label={label ?? t("stageLeader")} fill="#E8414B" stroke="#9C1C24" number={number} />;
 }
@@ -19,7 +19,7 @@ export function YoungBib({ className = "h-4 w-4" }: { className?: string }) {
   return <Bib className={className} label={t("young")} fill="#2F80ED" stroke="#1B4F96" />;
 }
 
-function Bib({ className, label, fill, stroke, number = 1 }: { className: string; label: string; fill: string; stroke: string; number?: number }) {
+function Bib({ className, label, fill, stroke, number = 1 }: { className: string; label: string; fill: string; stroke: string; number?: number | null }) {
   return (
     <svg viewBox="0 0 24 24" role="img" aria-label={label} className={`flex-shrink-0 ${className}`}>
       <title>{label}</title>
@@ -31,18 +31,21 @@ function Bib({ className, label, fill, stroke, number = 1 }: { className: string
         strokeLinejoin="round"
       />
       <rect x="8.2" y="11" width="7.6" height="6.2" rx="1" fill="#fff" />
-      <text x="12" y="16" textAnchor="middle" fontSize="5.6" fontWeight="800" fill="#1a1a1a" fontFamily="sans-serif">
-        {number}
-      </text>
+      {number != null && (
+        <text x="12" y="16" textAnchor="middle" fontSize="5.6" fontWeight="800" fill="#1a1a1a" fontFamily="sans-serif">
+          {number}
+        </text>
+      )}
     </svg>
   );
 }
 
 /**
  * Pictos d'un joueur à côté de son pseudo : dossard jaune s'il mène le classement général (ou de
- * ligue) sur la saison, dossard rouge s'il mène une étape ou en a gagné (le nombre d'étapes gagnées
- * est écrit sur le dossard), 🔥 série en cours (classement Saison), ⚡ bonus ×2 utilisés (« 1/3 »),
- * 🍾 courses gagnées, ⭐ pronos parfaits, ❄️ Pépite.
+ * ligue) sur la saison, dossard rouge s'il mène l'étape en cours ou a gagné la dernière étape
+ * (jusqu'au lundi de la semaine de l'étape suivante), 🔥 série en cours (classement Saison),
+ * ⚡ bonus ×2 utilisés (« 1/3 »), 🍾 courses gagnées, ⭐ pronos parfaits, ❄️ Pépite, et les étapes
+ * gagnées plus anciennes : petit dossard rouge suivi de leur nombre (Guillaume, 29/11/2026).
  */
 export function PlayerBadgesRow({
   badges,
@@ -71,7 +74,8 @@ export function PlayerBadgesRow({
   const extra = part !== "main";
   const b = {
     ...all,
-    stageWins: main ? all.stageWins : 0,
+    freshStageWin: main ? !!all.freshStageWin : false,
+    stageWins: extra ? all.stageWins : 0,
     raceWins: main ? all.raceWins : 0,
     x2Used: extra ? all.x2Used : 0,
     perfectPicks: extra ? all.perfectPicks : 0,
@@ -82,20 +86,22 @@ export function PlayerBadgesRow({
     stageLeader = false;
     streak = null;
   }
-  if (!leader && !stageLeader && streak == null && !b.x2Used && !b.raceWins && !b.stageWins && !b.perfectPicks && !b.pepites) return null;
+  if (!leader && !stageLeader && !b.freshStageWin && streak == null && !b.x2Used && !b.raceWins && !b.stageWins && !b.perfectPicks && !b.pepites) return null;
   const emoji = part === "extra" ? "text-[11px]" : "text-[14px]";
   return (
     <span className={`flex flex-shrink-0 items-center font-display font-bold ${part === "extra" ? "gap-1 text-[11px]" : "gap-1.5 text-[12px]"}`}>
       {leader && <LeaderBib />}
-      {(stageLeader || b.stageWins > 0) && (
-        <StageLeaderBib
-          label={b.stageWins > 0 ? t("stageWins", { count: b.stageWins }) : t("stageLeader")}
-          number={Math.max(1, b.stageWins)}
-        />
-      )}
+      {(stageLeader || b.freshStageWin) && <StageLeaderBib label={stageLeader ? t("stageLeader") : t("stageWinner")} />}
       {streak != null && (
         <span title={t("streak", { count: streak })} className={`whitespace-nowrap ${streak > 0 ? "text-frost" : "text-text-dim"}`}>
           <span className={`text-[14px] ${streak > 0 ? "" : "grayscale"}`}>🔥</span>{streak}
+        </span>
+      )}
+      {b.stageWins > 0 && (
+        // Étapes gagnées avant la dernière : petit dossard rouge sans numéro, puis leur nombre.
+        <span title={t("stageWins", { count: b.stageWins })} className="inline-flex items-center gap-px whitespace-nowrap text-[#E8414B]">
+          <StageLeaderBib className={part === "extra" ? "h-3.5 w-3.5" : "h-4 w-4"} label={t("stageWins", { count: b.stageWins })} number={null} />
+          {b.stageWins}
         </span>
       )}
       {b.x2Used > 0 && (

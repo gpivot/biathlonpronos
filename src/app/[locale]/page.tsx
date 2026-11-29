@@ -130,7 +130,7 @@ async function getHomeData(): Promise<HomeData> {
           weekStage.races.filter((r) => r.displayStatus === "finished").map((r) => getRaceResult(supabase, r.id, user.id))
         )
       : Promise.resolve([]),
-    getPlayerBadges(supabase, season.id),
+    getPlayerBadges(supabase, season.id, now),
     // La saison a commencé dès qu'une course est partie : la « Série en cours » remplace alors l'invitation aux pronostics de saison.
     supabase
       .from("races")

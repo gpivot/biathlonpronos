@@ -38,7 +38,7 @@ export async function getPlayerSeason(userId: string): Promise<PlayerSeason | nu
     getLeaderboard(supabase, season.id),
     // Équipe favorite d'un autre joueur : lisible grâce à la migration 0019.
     supabase.from("favorite_teams").select("nation_code, sex, nations(name)").eq("user_id", userId).eq("season_id", season.id).maybeSingle(),
-    getPlayerBadges(supabase, season.id),
+    getPlayerBadges(supabase, season.id, now),
   ]);
   const rankIndex = leaderboard.findIndex((row) => row.userId === userId);
   return {

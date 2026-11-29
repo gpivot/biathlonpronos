@@ -8,7 +8,7 @@ import { getClock } from "@/lib/clock";
 import { getLeaderboard } from "@/lib/leaderboard";
 import { getCachedScoredUserIds } from "@/lib/publicCache";
 import { fetchAll } from "@/lib/admin/fetchAll";
-import { getPlayerBadges, type PlayerBadges } from "@/lib/playerBadges";
+import { getPlayerBadges, NO_BADGES, type PlayerBadges } from "@/lib/playerBadges";
 import { HelpButton } from "@/components/HelpButton";
 import { LeaderBib, PlayerBadgesRow, StageLeaderBib } from "@/components/PlayerBadgesRow";
 import { nationFlagEmoji } from "@/lib/nationFlags";
@@ -80,7 +80,7 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
     // Classement général de la saison : sert à l'encadré « Mon classement » et à la vue Saison.
     season ? getLeaderboard(supabase, season.id) : Promise.resolve([]),
     season && userId ? getPlayerJokers(supabase, season.id, userId) : Promise.resolve(null),
-    season ? getPlayerBadges(supabase, season.id) : Promise.resolve(new Map<string, PlayerBadges>()),
+    season ? getPlayerBadges(supabase, season.id, now) : Promise.resolve(new Map<string, PlayerBadges>()),
     // Équipe favorite de chaque joueur, en petit sous son pseudo (lisible par tous, migration 0019).
     season
       ? fetchAll<any>((from, to) =>
@@ -240,7 +240,8 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
                     <span className="max-w-full truncate text-sm font-semibold">{row.pseudo}</span>
                     {/* Dossard jaune réservé à la saison ; sur une étape entière, son leader porte le rouge. */}
                     <PlayerBadgesRow
-                      badges={badges.get(row.userId)}
+                      // « Par étapes » : seul le leader de l'étape affichée porte le dossard rouge.
+                      badges={period === "stages" ? { ...NO_BADGES, ...badges.get(row.userId), freshStageWin: false } : badges.get(row.userId)}
                       leader={period === "season" && row.rank === 1 && row.points > 0}
                       stageLeader={
                         period === "stages"

@@ -161,7 +161,20 @@ export async function getRacesStandings(
   const lockedRaces = races.filter((r) => r.displayStatus !== "upcoming");
 
   const [{ data: ledger, error }, { data: predictions }, bonusLedger] = await Promise.all([
-    supabase.from("score_ledger").select("user_id, points, profiles!inner(pseudo, signup_pending)").eq("profiles.signup_pending", false).in("race_id", raceIds),
+    // Lecture paginée : au-delà de 1000 lignes (une par joueur et par course), Supabase coupait
+    // silencieusement, d'où un classement d'étape (et un dossard rouge) faux (29/11/2026).
+    fetchAll<any>((from, to) =>
+      supabase
+        .from("score_ledger")
+        .select("id, user_id, points, profiles!inner(pseudo, signup_pending)")
+        .eq("profiles.signup_pending", false)
+        .in("race_id", raceIds)
+        .order("id")
+        .range(from, to)
+    ).then(
+      (data) => ({ data, error: null as { message: string } | null }),
+      (e: Error) => ({ data: [] as any[], error: { message: e.message } })
+    ),
     withPicks && lockedRaces.length
       ? supabase
           .from("predictions")

@@ -1927,3 +1927,19 @@ Parades :
 - Notification de résultats étalée sur 15 s (`sendPush` option `spreadMs`).
 - Migration 0053 : index `score_ledger(season_id, counts_in_standings)`, `score_ledger(race_id)`,
   `predictions(race_id) where bonus_x2_used`.
+
+## Dossard rouge : correctif et passage en 2e ligne (29/11/2026)
+
+- **Bug** : après la 1re étape, le dossard rouge s'affichait sur le 2e du général (au lieu du
+  vainqueur réel de l'étape). Cause : les pictos (`computeSharedBadges`) et le classement d'étape
+  (`getRacesStandings`, `getBonusQuestionLedger`) lisaient `score_ledger` sans pagination ;
+  Supabase coupe à 1000 lignes, donc l'étape était départagée sur une partie des points seulement.
+  Ces lectures passent désormais par `fetchAll`. Les points des questions bonus comptent aussi dans
+  le départage de l'étape (comme dans le classement « Par étapes »), mais pas dans les 🍾.
+- **Affichage** (Guillaume) : le vainqueur de la dernière étape terminée garde le dossard rouge à
+  côté du pseudo jusqu'au lundi (heure de Paris) de la semaine de l'étape comptée suivante
+  (`pickFreshStageId`, testé). Ensuite, ce dossard passe en petit sur la 2e ligne de pictos, devant
+  ⚡ et ❄️, suivi du nombre d'étapes gagnées (`splitStageWins`). Le leader de l'étape en cours
+  porte toujours le grand dossard rouge. En « Par étapes », seul le leader de l'étape affichée le porte.
+  *À confirmer* : la 2e ligne compte les étapes gagnées hors celle encore affichée à côté du pseudo
+  (pas de doublon), et le picto apparaît avant ⚡.
