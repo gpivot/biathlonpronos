@@ -72,7 +72,7 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
   const userId = userResult.user?.id ?? null;
   const { now } = await getClock();
 
-  const [stages, leagueRows, leaderboard, jokers, badges, favoriteRows] = await Promise.all([
+  let [stages, leagueRows, leaderboard, jokers, badges, favoriteRows] = await Promise.all([
     season ? getStandingsStages(supabase, season.id, now) : Promise.resolve([]),
     season && userId
       ? supabase.from("league_memberships").select("leagues!inner(id, name, season_id)").eq("user_id", userId).eq("leagues.season_id", season.id)
@@ -126,13 +126,15 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
   let ongoingStageLeaders = new Set<string>();
   if (season && !noLeague) {
     const members = leagueId ? await getLeagueMembers(supabase, leagueId) : null;
+    // Ligue entre amis : dossards rouges de la ligue (le meilleur de la ligue sur chaque étape).
+    if (members) badges = await getPlayerBadges(supabase, season.id, now, members.map((m) => m.userId));
     if (period === "season") {
       // Dossard rouge sur le classement Saison : le(s) leader(s) de l'étape en cours.
       // Une étape hors classement (×0) ne donne pas de dossard rouge.
       const ongoingStage = stages.find((s) => s.countsInStandings !== false && isStageOngoing(s));
       const [currentStreaks, ongoingRows, registered] = await Promise.all([
         getCurrentStreaks(supabase, season.id),
-        ongoingStage ? getRacesStandings(supabase, ongoingStage.races, null, false) : Promise.resolve([]),
+        ongoingStage ? getRacesStandings(supabase, ongoingStage.races, members, false) : Promise.resolve([]),
         // Classement général : tous les inscrits y figurent, à 0 point tant qu'ils n'ont rien marqué.
         members ? Promise.resolve([]) : getRegisteredPlayers(supabase, createAdminClient()),
       ]);

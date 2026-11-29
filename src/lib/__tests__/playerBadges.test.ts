@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countRaceWins, countStageWins, mondayOf, NO_BADGES, pickFreshStageId, splitStageWins, stageWinners } from "../playerBadges";
+import { countRaceWins, countStageWins, mondayOf, NO_BADGES, pickFreshStageId, splitStageWins, stageWinners, winnersByStage } from "../playerBadges";
 
 describe("victoires de course des joueurs", () => {
   it("compte le meilleur pronostiqueur de chaque course", () => {
@@ -120,5 +120,14 @@ describe("dossard rouge de la dernière étape", () => {
       [{ id: "r1", stageId: "s1", finished: true }]
     );
     expect(Array.from(winners.get("s1")!)).toEqual(["b"]);
+  });
+});
+
+describe("dossard rouge d'une ligue", () => {
+  it("revient au meilleur des membres de la ligue sur l'étape", () => {
+    const totals = new Map([["s1", new Map([["a", 300], ["b", 250], ["c", 200]])]]);
+    expect(Array.from(winnersByStage(totals).get("s1")!)).toEqual(["a"]);
+    expect(Array.from(winnersByStage(totals, new Set(["b", "c"])).get("s1")!)).toEqual(["b"]);
+    expect(winnersByStage(totals, new Set(["z"])).size).toBe(0);
   });
 });

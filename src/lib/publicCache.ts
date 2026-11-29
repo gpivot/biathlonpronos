@@ -38,7 +38,7 @@ export const getCachedLeaderboard: (seasonId: string) => Promise<LeaderboardRow[
 
 export const getCachedSharedBadges: (seasonId: string) => Promise<SharedBadges> = unstable_cache(
   async (seasonId: string) => computeSharedBadges(anonClient(), seasonId),
-  ["shared-badges-v1", DEPLOY_KEY],
+  ["shared-badges-v2", DEPLOY_KEY],
   { revalidate: REVALIDATE, tags: [PUBLIC_DATA_TAG] }
 );
 

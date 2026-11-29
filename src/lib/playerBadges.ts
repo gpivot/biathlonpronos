@@ -84,6 +84,14 @@ export function stageWinners(
   ledger: { userId: string; raceId: string | null; points: number }[],
   races: { id: string; stageId: string; finished: boolean }[]
 ): Map<string, Set<string>> {
+  return winnersByStage(stageTotals(ledger, races));
+}
+
+/** Partie pure : points de chaque joueur sur chaque étape terminée. */
+export function stageTotals(
+  ledger: { userId: string; raceId: string | null; points: number }[],
+  races: { id: string; stageId: string; finished: boolean }[]
+): Map<string, Map<string, number>> {
   const stageOfRace = new Map(races.map((r) => [r.id, r.stageId]));
   const finishedStages = new Set(races.map((r) => r.stageId));
   for (const r of races) if (!r.finished) finishedStages.delete(r.stageId);
@@ -95,11 +103,21 @@ export function stageWinners(
     byUser.set(row.userId, (byUser.get(row.userId) ?? 0) + Number(row.points));
     totals.set(stageId, byUser);
   }
+  return totals;
+}
+
+/**
+ * Partie pure (testée) : vainqueur(s) de chaque étape, parmi `members` seulement si donné (ligue
+ * entre amis : le dossard rouge revient au meilleur de la ligue sur l'étape).
+ */
+export function winnersByStage(totals: Map<string, Map<string, number>>, members?: Set<string>): Map<string, Set<string>> {
   const winners = new Map<string, Set<string>>();
-  for (const [stageId, byUser] of Array.from(totals)) {
-    const best = Math.max(...Array.from(byUser.values()));
+  for (const [stageId, all] of Array.from(totals)) {
+    const byUser = members ? Array.from(all).filter(([userId]) => members.has(userId)) : Array.from(all);
+    if (byUser.length === 0) continue;
+    const best = Math.max(...byUser.map(([, p]) => p));
     if (!(best > 0)) continue;
-    winners.set(stageId, new Set(Array.from(byUser).filter(([, p]) => p === best).map(([userId]) => userId)));
+    winners.set(stageId, new Set(byUser.filter(([, p]) => p === best).map(([userId]) => userId)));
   }
   return winners;
 }
@@ -134,7 +152,11 @@ export function pickFreshStageId(
  * ne sont lisibles qu'une fois révélées, ce qui est justement ce qu'on affiche.
  */
 /** Pictos communs à tous les joueurs (tout sauf les ×2), sous forme sérialisable pour le cache. */
-export type SharedBadges = [string, PlayerBadges][];
+export interface SharedBadges {
+  players: [string, PlayerBadges][];
+  /** Points de chaque joueur sur chaque étape terminée, pour le dossard rouge des ligues. */
+  stagePoints: [string, [string, number][]][];
+}
 
 export async function computeSharedBadges(supabase: SupabaseClient, seasonId: string): Promise<SharedBadges> {
   // Lecture paginée : Supabase plafonne une requête à 1000 lignes, et la saison en compte bien
@@ -178,16 +200,13 @@ export async function computeSharedBadges(supabase: SupabaseClient, seasonId: st
   const bonusRows = (bonusLedger as any[])
     .filter((l) => l.bonus_questions?.race_id)
     .map((l) => ({ userId: l.user_id, raceId: l.bonus_questions.race_id as string, points: Number(l.points) }));
-  const winners = stageWinners(
+  const totals = stageTotals(
     [...ledgerRows, ...bonusRows],
     ((races ?? []) as any[]).map((r) => ({ id: r.id, stageId: r.stage_id, finished: r.status === "finished" }))
   );
-  for (const [stageId, userIds] of Array.from(winners)) {
-    for (const userId of Array.from(userIds)) {
-      const b = get(userId);
-      b.wonStageIds = [...(b.wonStageIds ?? []), stageId];
-      b.stageWins = b.wonStageIds.length;
-    }
+  for (const [userId, wonStageIds] of Array.from(wonStagesByUser(winnersByStage(totals)))) {
+    get(userId).wonStageIds = wonStageIds;
+    get(userId).stageWins = wonStageIds.length;
   }
   for (const l of ledger as any[]) if (Number(l.perfect ?? 0) > 0) get(l.user_id).perfectPicks += 1;
   for (const p of (pepites ?? []) as any[]) {
@@ -195,7 +214,18 @@ export async function computeSharedBadges(supabase: SupabaseClient, seasonId: st
     b.pepites += 1;
     if (p.sex === "F" || p.sex === "H") b.pepiteSexes = Array.from(new Set([...(b.pepiteSexes ?? []), p.sex])).sort() as ("F" | "H")[];
   }
-  return Array.from(badges);
+  return {
+    players: Array.from(badges),
+    stagePoints: Array.from(totals).map(([stageId, byUser]) => [stageId, Array.from(byUser)]),
+  };
+}
+
+function wonStagesByUser(winners: Map<string, Set<string>>): Map<string, string[]> {
+  const byUser = new Map<string, string[]>();
+  for (const [stageId, userIds] of Array.from(winners)) {
+    for (const userId of Array.from(userIds)) byUser.set(userId, [...(byUser.get(userId) ?? []), stageId]);
+  }
+  return byUser;
 }
 
 /**
@@ -212,7 +242,13 @@ export function splitStageWins(b: PlayerBadges, freshStageId: string | null): Pl
  * Pictos de tous les joueurs : partie commune en cache (src/lib/publicCache.ts), plus les ×2 lus avec
  * la session du joueur (ses propres ×2 sur des courses pas encore parties ne sont visibles que de lui).
  */
-export async function getPlayerBadges(supabase: SupabaseClient, seasonId: string, now: Date): Promise<Map<string, PlayerBadges>> {
+export async function getPlayerBadges(
+  supabase: SupabaseClient,
+  seasonId: string,
+  now: Date,
+  /** Membres d'une ligue : les dossards rouges sont alors ceux de la ligue (mêmes règles). */
+  leagueMemberIds?: string[]
+): Promise<Map<string, PlayerBadges>> {
   const [shared, { data: x2 }, { data: stages }] = await Promise.all([
     getCachedSharedBadges(seasonId),
     supabase
@@ -232,7 +268,19 @@ export async function getPlayerBadges(supabase: SupabaseClient, seasonId: string
     })),
     now
   );
-  const badges = new Map<string, PlayerBadges>(shared.map(([userId, b]) => [userId, splitStageWins(b, freshStageId)]));
+  const players = shared.players.map(([userId, b]): [string, PlayerBadges] => [userId, { ...b }]);
+  if (leagueMemberIds) {
+    const leagueWins = wonStagesByUser(
+      winnersByStage(new Map(shared.stagePoints.map(([stageId, rows]) => [stageId, new Map(rows)])), new Set(leagueMemberIds))
+    );
+    const known = new Set(players.map(([userId]) => userId));
+    for (const userId of Array.from(leagueWins.keys())) if (!known.has(userId)) players.push([userId, { ...NO_BADGES }]);
+    for (const [userId, b] of players) {
+      b.wonStageIds = leagueWins.get(userId) ?? [];
+      b.stageWins = b.wonStageIds.length;
+    }
+  }
+  const badges = new Map<string, PlayerBadges>(players.map(([userId, b]) => [userId, splitStageWins(b, freshStageId)]));
   for (const p of (x2 ?? []) as any[]) {
     let entry = badges.get(p.user_id);
     if (!entry) badges.set(p.user_id, (entry = { ...NO_BADGES }));

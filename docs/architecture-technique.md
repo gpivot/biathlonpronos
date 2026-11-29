@@ -1943,3 +1943,8 @@ Parades :
   porte toujours le grand dossard rouge. En « Par étapes », seul le leader de l'étape affichée le porte.
   *À confirmer* : la 2e ligne compte les étapes gagnées hors celle encore affichée à côté du pseudo
   (pas de doublon), et le picto apparaît avant ⚡.
+- **Ligues entre amis** (Guillaume, 29/11/2026) : même dossard rouge, mais entre membres de la
+  ligue (`winnersByStage` avec les membres, à partir des points par étape gardés en cache dans
+  `SharedBadges.stagePoints`). Appliqué au Classement onglet « Ligue » (y compris le leader de
+  l'étape en cours) et à la page de la ligue, qui affiche désormais aussi les pictos. Le pop-up
+  d'un joueur garde ses dossards du classement général.
