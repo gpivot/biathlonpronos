@@ -241,7 +241,7 @@
     "oddsLow": "cote basse",
     "oddsHigh": "cote haute",
     "oddsOutsider": "Outsider",
-    "oddsWhen": "Les cotes sont réévaluées à des moments clés de la saison : pause de Noël, fin janvier, après les Mondiaux ou les JO.",
+    "oddsWhen": "Les cotes sont réajustées après chaque étape, pour suivre la forme des biathlètes tout au long de la saison.",
     "oddsShort": "cote",
     "pursuitTitle": "La cote poursuite",
     "pursuitBody": "Après le sprint, la cote poursuite se recalcule automatiquement : +5 par tranche de 20 s de retard sur le vainqueur. La 1re tranche est neutre, et la cote est plafonnée à 50.",

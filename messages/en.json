@@ -241,7 +241,7 @@
     "oddsLow": "low odds",
     "oddsHigh": "high odds",
     "oddsOutsider": "Outsider",
-    "oddsWhen": "Odds are reassessed at key moments of the season: Christmas break, end of January, after the World Championships or Olympics.",
+    "oddsWhen": "Odds are readjusted after each stage, to follow the athletes' form throughout the season.",
     "oddsShort": "odds",
     "pursuitTitle": "Pursuit odds",
     "pursuitBody": "After the sprint, pursuit odds are recalculated automatically: +5 for every 20 s behind the winner. The first 20 s are neutral, and odds are capped at 50.",

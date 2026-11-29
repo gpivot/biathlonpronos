@@ -54,10 +54,7 @@ Chaque biathlète possède une cote correspondant à son niveau sur chaque type 
 
 Les favoris possèdent les cotes les plus faibles. Les outsiders ont des cotes plus élevées et peuvent donc rapporter beaucoup plus de points.
 
-Les cotes sont réévaluées plusieurs fois pendant la saison, notamment lors des grandes pauses du circuit :
-- pause de Noël ;
-- fin janvier ;
-- après les Championnats du Monde ou les Jeux Olympiques.
+Les cotes sont réajustées après chaque étape de la Coupe du Monde (et après les Championnats du Monde ou les Jeux Olympiques).
 
 Elles reflètent ainsi l'évolution de la hiérarchie au fil de l'hiver.
 

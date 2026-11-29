@@ -241,7 +241,7 @@
     "oddsLow": "niedrige Quote",
     "oddsHigh": "hohe Quote",
     "oddsOutsider": "Außenseiter",
-    "oddsWhen": "Die Quoten werden zu wichtigen Zeitpunkten der Saison neu bewertet: Weihnachtspause, Ende Januar, nach der WM oder Olympia.",
+    "oddsWhen": "Die Quoten werden nach jeder Etappe angepasst, um die Form der Athletinnen und Athleten die ganze Saison über abzubilden.",
     "oddsShort": "Quote",
     "pursuitTitle": "Die Verfolgungsquote",
     "pursuitBody": "Nach dem Sprint wird die Verfolgungsquote automatisch neu berechnet: +5 pro 20 s Rückstand auf den Sieger. Die ersten 20 s sind neutral, und die Quote ist auf 50 begrenzt.",

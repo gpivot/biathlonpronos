@@ -81,7 +81,7 @@ retenus dans `src/lib/scoring/individualRace.ts`, confirmés par Guillaume le 20
 
 - **Cotes de relais** (`relais_h`, `relais_f`, `relais_mixte`, `relais_mixte_simple`, ajoutées à
   l'enum `odds_format` par les migrations 0008/0009) : ce sont des cotes **course**, par nation,
-  réévaluées aux mêmes pauses de saison que sprint/individuel/mass start — *pas* des cotes saison
+  réajustées après chaque étape, comme sprint/individuel/mass start (règle modifiée par Guillaume le 29/11/2026, auparavant « aux pauses de saison ») — *pas* des cotes saison
   fixes. Implémenté dans `src/lib/scoring/relay.ts` (`computeRelayScore`) : cote × multiplicateur
   de rang (§5, top 5 uniquement), coefficient Mondiaux/JO et bonus ×2 personnel (§7 : utilisable
   sur un relais), mutuellement exclusifs comme pour les courses individuelles. Aucun bonus de

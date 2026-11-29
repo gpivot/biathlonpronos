@@ -241,7 +241,7 @@
     "oddsLow": "cuota baja",
     "oddsHigh": "cuota alta",
     "oddsOutsider": "Outsider",
-    "oddsWhen": "Las cuotas se revisan en momentos clave de la temporada: parón de Navidad, finales de enero, tras el Mundial o los JJ. OO.",
+    "oddsWhen": "Las cuotas se reajustan después de cada etapa, para seguir la forma de los biatletas a lo largo de la temporada.",
     "oddsShort": "cuota",
     "pursuitTitle": "La cuota de persecución",
     "pursuitBody": "Tras el sprint, la cuota de persecución se recalcula automáticamente: +5 por cada 20 s de retraso sobre el ganador. Los primeros 20 s son neutros y la cuota tiene un tope de 50.",
