@@ -7,6 +7,7 @@ import { nationFlagEmoji } from "@/lib/nationFlags";
 import { CsvImportPanel } from "../_components/CsvImportPanel";
 import { createAthlete, createNation, importOdds, updateOddsRow } from "./actions";
 import { AdminForm, SubmitButton } from "../_components/AdminForm";
+import { DISCIPLINES, DisciplineView } from "./DisciplineView";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ const inputClass = "rounded border border-border bg-bg px-2 py-1.5 text-sm";
 const oddsInputClass = "w-14 rounded border border-border bg-card px-1.5 py-1 text-sm";
 
 type OddsMap = Record<string, number>;
+
 
 /**
  * Clé React qui change dès que les cotes en base changent (import CSV, autre onglet…). Les champs
@@ -76,9 +78,10 @@ function NationOddsForm({
 export default async function AdminAthletesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ nation?: string; sexe?: string }>;
+  searchParams: Promise<{ nation?: string; sexe?: string; discipline?: string }>;
 }) {
-  const { nation: nationFilter = "", sexe: sexFilter = "" } = await searchParams;
+  const { nation: nationFilter = "", sexe: sexFilter = "", discipline: disciplineFilter = "" } = await searchParams;
+  const discipline = DISCIPLINES.find((d) => d.value === disciplineFilter);
   const admin = createAdminClient();
 
   const { data: season } = await admin.from("seasons").select("id, label").eq("status", "active").maybeSingle();
@@ -158,6 +161,14 @@ export default async function AdminAthletesPage({
             </option>
           ))}
         </select>
+        <select name="discipline" defaultValue={discipline?.value ?? ""} className={inputClass}>
+          <option value="">Toutes les disciplines (par nation)</option>
+          {DISCIPLINES.map((d) => (
+            <option key={d.value} value={d.value}>
+              {d.label} (triée par cote)
+            </option>
+          ))}
+        </select>
         <select name="sexe" defaultValue={sexFilter} className={inputClass}>
           <option value="">Femmes et hommes</option>
           <option value="F">Femmes</option>
@@ -166,7 +177,7 @@ export default async function AdminAthletesPage({
         <button type="submit" className="rounded bg-ice px-4 py-1.5 text-sm font-bold text-on-ice">
           Filtrer
         </button>
-        {(nationFilter || sexFilter) && (
+        {(nationFilter || sexFilter || discipline) && (
           <Link href="/admin/athletes" className="text-xs text-text-dim underline">
             Tout afficher
           </Link>
@@ -203,6 +214,17 @@ export default async function AdminAthletesPage({
         </AdminForm>
       </details>
 
+      {discipline ? (
+        <DisciplineView
+          discipline={discipline}
+          seasonId={season.id}
+          sexes={discipline.kind === "mixed" ? [] : shownSexes}
+          nations={shownNations}
+          athletes={(athletes ?? []).filter((a) => !nationFilter || a.nation_code === nationFilter)}
+          athleteOdds={athleteOdds}
+          nationOdds={nationOdds}
+        />
+      ) : (
       <div className="flex flex-col gap-2">
         {shownNations.map((nation) => {
           const mixed = nationOdds.get(`${nation.code}|`) ?? {};
@@ -322,6 +344,8 @@ export default async function AdminAthletesPage({
           <p className="text-sm text-text-dim">Aucun athlète ni cote pour cette saison : importe le CSV des cotes.</p>
         )}
       </div>
+      )}
     </div>
   );
 }
+
