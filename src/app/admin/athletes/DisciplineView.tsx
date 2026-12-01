@@ -60,12 +60,12 @@ function AthleteDisciplineRow({
     >
       <input type="hidden" name="season_id" value={seasonId} />
       <input type="hidden" name="athlete_id" value={athlete.id} />
-      <span className="w-6 text-right text-xs text-text-dim">{rank ?? ""}</span>
-      <span className={`min-w-0 flex-1 truncate ${value == null ? "text-text-dim" : ""}`}>
+      <span className="w-6 shrink-0 text-right text-xs text-text-dim">{rank ?? ""}</span>
+      <span className={`min-w-0 flex-1 break-words ${value == null ? "text-text-dim" : ""}`}>
         {nationFlagEmoji(athlete.nation_code)} {name} <span className="text-xs text-text-dim">{athlete.nation_code}</span>
       </span>
-      <input name={`odds_${format}`} type="number" min={1} defaultValue={value ?? ""} className={oddsInputClass} aria-label={`Cote de ${name}`} />
-      <SubmitButton pendingLabel="…" savedLabel="✓" className="rounded border border-border px-2 py-1 text-xs">
+      <input name={`odds_${format}`} type="number" min={1} defaultValue={value ?? ""} className={`shrink-0 ${oddsInputClass}`} aria-label={`Cote de ${name}`} />
+      <SubmitButton pendingLabel="…" savedLabel="✓" className="shrink-0 rounded border border-border px-2 py-1 text-xs">
         OK
       </SubmitButton>
     </AdminForm>
@@ -97,12 +97,12 @@ function NationDisciplineRow({
       <input type="hidden" name="season_id" value={seasonId} />
       <input type="hidden" name="nation_code" value={nation.code} />
       <input type="hidden" name="nation_sex" value={nationSex} />
-      <span className="w-6 text-right text-xs text-text-dim">{rank ?? ""}</span>
-      <span className={`min-w-0 flex-1 truncate ${value == null ? "text-text-dim" : ""}`}>
+      <span className="w-6 shrink-0 text-right text-xs text-text-dim">{rank ?? ""}</span>
+      <span className={`min-w-0 flex-1 break-words ${value == null ? "text-text-dim" : ""}`}>
         {nationFlagEmoji(nation.code)} {nation.name} <span className="text-xs text-text-dim">{nation.code}</span>
       </span>
-      <input name={`odds_${format}`} type="number" min={1} defaultValue={value ?? ""} className={oddsInputClass} aria-label={`Cote ${nation.name}`} />
-      <SubmitButton pendingLabel="…" savedLabel="✓" className="rounded border border-border px-2 py-1 text-xs">
+      <input name={`odds_${format}`} type="number" min={1} defaultValue={value ?? ""} className={`shrink-0 ${oddsInputClass}`} aria-label={`Cote ${nation.name}`} />
+      <SubmitButton pendingLabel="…" savedLabel="✓" className="shrink-0 rounded border border-border px-2 py-1 text-xs">
         OK
       </SubmitButton>
     </AdminForm>
@@ -127,7 +127,7 @@ function SortedOddsList<T>({
 }) {
   const { withOdds, without } = sortByOdds(rows, oddsOf, nameOf);
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+    <section className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3">
       <h2 className="text-sm font-semibold">
         {title} <span className="font-normal text-text-dim">· {withOdds.length} avec cote</span>
       </h2>
@@ -187,7 +187,7 @@ export function DisciplineView({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {sexes.map((sex) => {
         const title = `${discipline.label} — ${sex.value === "F" ? "Femmes" : "Hommes"}`;
         if (discipline.kind === "team") {
