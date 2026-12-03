@@ -504,7 +504,6 @@
     "playerError": "Dieser Spieler kann nicht angezeigt werden.",
     "playerHiddenHint": "Die Tipps erscheinen beim Start jedes Rennens.",
     "playerFavoriteTeam": "Lieblingsteam",
-    "playerFavoriteTeam": "Lieblingsteam",
     "filterGeneral": "Gesamt",
     "filterLeague": "Liga",
     "filterSeason": "Saison",
@@ -520,7 +519,10 @@
     "playerPepiteRevealed": "{sex, select, F {Versteckter Rohdiamant Frauen aufgedeckt:} other {Versteckter Rohdiamant Männer aufgedeckt:}}",
     "playerPepiteLabel": "{sex, select, F {Versteckter Rohdiamant Frauen} other {Versteckter Rohdiamant Männer}}",
     "playerSeasonPicksHidden": "Die Kugeln erscheinen beim Start des ersten getippten Rennens, spätestens am {date} (wie bei einem Rennen: sichtbar, sobald sie nicht mehr geändert werden können).",
-    "playerSeasonPicksHiddenNoDate": "Die Kugeln erscheinen beim Start des ersten getippten Rennens."
+    "playerSeasonPicksHiddenNoDate": "Die Kugeln erscheinen beim Start des ersten getippten Rennens.",
+    "searchPlayer": "Spieler suchen",
+    "searchClear": "Suche löschen",
+    "searchNoResult": "Kein Spieler passt zu „{query}“."
   },
   "Courses": {
     "title": "Meine Saison",

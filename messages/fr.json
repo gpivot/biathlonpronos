@@ -504,7 +504,6 @@
     "playerError": "Impossible d'afficher ce joueur.",
     "playerHiddenHint": "Ses pronostics apparaissent au départ de chaque course.",
     "playerFavoriteTeam": "Équipe favorite",
-    "playerFavoriteTeam": "Équipe favorite",
     "filterGeneral": "Général",
     "filterLeague": "Ligue",
     "filterSeason": "Saison",
@@ -520,7 +519,10 @@
     "playerPepiteRevealed": "{sex, select, F {Pépite cachée Femmes révélée :} other {Pépite cachée Hommes révélée :}}",
     "playerPepiteLabel": "{sex, select, F {Pépite cachée Femmes} other {Pépite cachée Hommes}}",
     "playerSeasonPicksHidden": "Ses globes apparaîtront au départ de sa première course pronostiquée, au plus tard le {date} (comme pour une course : visibles une fois qu'il ne peut plus les modifier).",
-    "playerSeasonPicksHiddenNoDate": "Ses globes apparaîtront au départ de sa première course pronostiquée."
+    "playerSeasonPicksHiddenNoDate": "Ses globes apparaîtront au départ de sa première course pronostiquée.",
+    "searchPlayer": "Rechercher un joueur",
+    "searchClear": "Effacer la recherche",
+    "searchNoResult": "Aucun joueur ne correspond à « {query} »."
   },
   "Courses": {
     "title": "Ma saison",

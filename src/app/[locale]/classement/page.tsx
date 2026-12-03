@@ -23,6 +23,7 @@ import {
   type StandingsRow,
 } from "@/lib/standings";
 import { PlayerSeasonButton } from "./PlayerSeasonButton";
+import { StandingsList } from "./StandingsList";
 import { StandingsFilters, type StandingsFilterOptions, type StandingsFilterState } from "./StandingsFilters";
 import { seasonHasFinishedRace } from "@/lib/streakCounter";
 import { getPlayerJokers } from "@/lib/seasonView";
@@ -216,58 +217,61 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
         ) : rows.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-5 text-[13px] text-text-dim">{emptyMessage}</div>
         ) : (
-          <div className="flex flex-col gap-2">
-            {rows.map((row) => (
-              <PlayerSeasonButton
-                key={row.userId}
-                userId={row.userId}
-                stage={
-                  period === "stages" && stage
-                    ? { stageId: stage.id, rank: row.rank, points: row.points, leader: !race && stage.countsInStandings !== false && row.rank === 1 && row.points > 0, singleRace: !!race, raceId: race?.id ?? null }
-                    : null
-                }
-                className={`flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 ${
-                  row.userId === userId ? "border-ice/60 bg-ice-soft" : "border-border bg-card"
-                }`}
-              >
-                <div
-                  className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
-                    row.rank === 1 ? "bg-gold-soft text-gold" : "bg-ice-soft text-ice"
+          <StandingsList
+            items={rows.map((row) => ({
+              key: row.userId,
+              pseudo: row.pseudo,
+              node: (
+                <PlayerSeasonButton
+                  userId={row.userId}
+                  stage={
+                    period === "stages" && stage
+                      ? { stageId: stage.id, rank: row.rank, points: row.points, leader: !race && stage.countsInStandings !== false && row.rank === 1 && row.points > 0, singleRace: !!race, raceId: race?.id ?? null }
+                      : null
+                  }
+                  className={`flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 ${
+                    row.userId === userId ? "border-ice/60 bg-ice-soft" : "border-border bg-card"
                   }`}
                 >
-                  {row.rank}
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span className="max-w-full truncate text-sm font-semibold">{row.pseudo}</span>
-                    {/* Dossard jaune réservé à la saison ; sur une étape entière, son leader porte le rouge. */}
-                    <PlayerBadgesRow
-                      // « Par étapes » : seul le leader de l'étape affichée porte le dossard rouge.
-                      badges={period === "stages" ? { ...NO_BADGES, ...badges.get(row.userId), freshStageWin: false } : badges.get(row.userId)}
-                      leader={period === "season" && row.rank === 1 && row.points > 0}
-                      stageLeader={
-                        period === "stages"
-                          ? !race && stage?.countsInStandings !== false && row.rank === 1 && row.points > 0
-                          : ongoingStageLeaders.has(row.userId)
-                      }
-                      streak={period === "season" ? streaks.get(row.userId) ?? null : null}
-                      part="main"
-                    />
+                  <div
+                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
+                      row.rank === 1 ? "bg-gold-soft text-gold" : "bg-ice-soft text-ice"
+                    }`}
+                  >
+                    {row.rank}
                   </div>
-                  {/* 2e ligne, en petit : équipe favorite puis ⚡ ⭐ ❄️ (allège la ligne du pseudo, Guillaume, 28/11/2026). */}
-                  <div className="flex min-w-0 items-center gap-2 text-[11px] text-text-dim empty:hidden">
-                    {favoriteTeams.has(row.userId) && (
-                      <span className="truncate">
-                        {nationFlagEmoji(favoriteTeams.get(row.userId)!.nationCode)} {favoriteTeams.get(row.userId)!.label}
-                      </span>
-                    )}
-                    <PlayerBadgesRow badges={badges.get(row.userId)} part="extra" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="max-w-full truncate text-sm font-semibold">{row.pseudo}</span>
+                      {/* Dossard jaune réservé à la saison ; sur une étape entière, son leader porte le rouge. */}
+                      <PlayerBadgesRow
+                        // « Par étapes » : seul le leader de l'étape affichée porte le dossard rouge.
+                        badges={period === "stages" ? { ...NO_BADGES, ...badges.get(row.userId), freshStageWin: false } : badges.get(row.userId)}
+                        leader={period === "season" && row.rank === 1 && row.points > 0}
+                        stageLeader={
+                          period === "stages"
+                            ? !race && stage?.countsInStandings !== false && row.rank === 1 && row.points > 0
+                            : ongoingStageLeaders.has(row.userId)
+                        }
+                        streak={period === "season" ? streaks.get(row.userId) ?? null : null}
+                        part="main"
+                      />
+                    </div>
+                    {/* 2e ligne, en petit : équipe favorite puis ⚡ ⭐ ❄️ (allège la ligne du pseudo, Guillaume, 28/11/2026). */}
+                    <div className="flex min-w-0 items-center gap-2 text-[11px] text-text-dim empty:hidden">
+                      {favoriteTeams.has(row.userId) && (
+                        <span className="truncate">
+                          {nationFlagEmoji(favoriteTeams.get(row.userId)!.nationCode)} {favoriteTeams.get(row.userId)!.label}
+                        </span>
+                      )}
+                      <PlayerBadgesRow badges={badges.get(row.userId)} part="extra" />
+                    </div>
                   </div>
-                </div>
-                <div className="whitespace-nowrap font-display text-sm font-bold text-ice">{row.points} pts</div>
-              </PlayerSeasonButton>
-            ))}
-          </div>
+                  <div className="whitespace-nowrap font-display text-sm font-bold text-ice">{row.points} pts</div>
+                </PlayerSeasonButton>
+              ),
+            }))}
+          />
         )}
       </div>
 

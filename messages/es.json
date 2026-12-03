@@ -504,7 +504,6 @@
     "playerError": "No se puede mostrar este jugador.",
     "playerHiddenHint": "Sus pronósticos aparecen al inicio de cada carrera.",
     "playerFavoriteTeam": "Equipo favorito",
-    "playerFavoriteTeam": "Equipo favorito",
     "filterGeneral": "General",
     "filterLeague": "Liga",
     "filterSeason": "Temporada",
@@ -520,7 +519,10 @@
     "playerPepiteRevealed": "{sex, select, F {Diamante oculto femenino revelado:} other {Diamante oculto masculino revelado:}}",
     "playerPepiteLabel": "{sex, select, F {Diamante oculto femenino} other {Diamante oculto masculino}}",
     "playerSeasonPicksHidden": "Sus globos aparecerán en la salida de su primera carrera pronosticada, a más tardar el {date} (como en una carrera: visibles cuando ya no pueda modificarlos).",
-    "playerSeasonPicksHiddenNoDate": "Sus globos aparecerán en la salida de su primera carrera pronosticada."
+    "playerSeasonPicksHiddenNoDate": "Sus globos aparecerán en la salida de su primera carrera pronosticada.",
+    "searchPlayer": "Buscar un jugador",
+    "searchClear": "Borrar la búsqueda",
+    "searchNoResult": "Ningún jugador coincide con «{query}»."
   },
   "Courses": {
     "title": "Mi temporada",

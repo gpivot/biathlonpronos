@@ -503,7 +503,6 @@
     "playerLoading": "Loading…",
     "playerError": "This player can't be displayed.",
     "playerHiddenHint": "Their picks appear when each race starts.",
-    "playerFavoriteTeam": "Favorite team",
     "playerFavoriteTeam": "Favourite team",
     "filterGeneral": "Overall",
     "filterLeague": "League",
@@ -520,7 +519,10 @@
     "playerPepiteRevealed": "{sex, select, F {Women's Hidden Diamond revealed:} other {Men's Hidden Diamond revealed:}}",
     "playerPepiteLabel": "{sex, select, F {Women's Hidden Diamond} other {Men's Hidden Diamond}}",
     "playerSeasonPicksHidden": "Their globes will appear when their first predicted race starts, on {date} at the latest (just like a race: visible once they can no longer change them).",
-    "playerSeasonPicksHiddenNoDate": "Their globes will appear when their first predicted race starts."
+    "playerSeasonPicksHiddenNoDate": "Their globes will appear when their first predicted race starts.",
+    "searchPlayer": "Search for a player",
+    "searchClear": "Clear search",
+    "searchNoResult": "No player matches “{query}”."
   },
   "Courses": {
     "title": "My season",
