@@ -307,13 +307,17 @@ export default async function RacePage({
       );
     myBonusPoints = (bonusLedger ?? []).reduce((sum: number, row: any) => sum + Number(row.points), 0);
   }
-  // Avant le départ : seulement les questions « avant le départ », une fois les pronostics ouverts.
+  // Avant le départ : les questions « avant le départ » une fois les pronostics ouverts, et les questions live déjà lancées.
   // Total de la course : pronostic + questions bonus (déjà additionnés par getRaceResult).
   // Sans pronostic, la révélation de la Pépite cachée rapporte quand même ses points.
   const pointsEarned = raceResult?.prediction?.points ?? (raceResult?.pepite?.points ?? 0) + myBonusPoints;
 
+  // Question live lancée (ou programmée) avant l'heure officielle du départ (départ retardé, horloge
+  // simulée de l'admin) : affichée quand même, comme dans la notification (correctif du 04/12/2026).
   const visibleBonusQuestions =
-    displayStatus === "upcoming" ? (predictionsOpen ? bonusQuestions.filter((q) => q.kind === "pre_race") : []) : bonusQuestions;
+    displayStatus === "upcoming"
+      ? bonusQuestions.filter((q) => (q.kind === "pre_race" && predictionsOpen) || q.kind === "live")
+      : bonusQuestions;
   const bonusQuestionsBlock = (
     <BonusQuestions questions={visibleBonusQuestions} remainingMs={bonusRemainingMs} signedIn={Boolean(user && !user.is_anonymous)} />
   );
