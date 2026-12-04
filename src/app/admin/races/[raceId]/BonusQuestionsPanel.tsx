@@ -7,7 +7,9 @@ import {
   createBonusQuestion,
   deleteBonusQuestion,
   launchLiveQuestion,
+  scheduleLiveQuestion,
   setBonusQuestionAnswer,
+  unscheduleLiveQuestion,
   type BonusQuestionActionResult,
 } from "./bonusQuestionActions";
 import {
@@ -17,6 +19,7 @@ import {
   type BonusQuestionKind,
   type BonusQuestionState,
 } from "@/lib/bonusQuestions";
+import { DISPLAY_TIME_ZONE, toParisWallTime } from "@/lib/displayTimeZone";
 
 const inputClass = "rounded border border-border bg-bg px-2 py-1.5 text-sm";
 
@@ -26,6 +29,8 @@ export interface AdminBonusQuestion {
   question: string;
   options: string[];
   state: BonusQuestionState;
+  /** Ouverture d'une question live (lancée ou programmée), null pour un brouillon. */
+  opensAt: string | null;
   closesAt: string | null;
   correctOption: number | null;
   /** Nombre de réponses par option. */
@@ -39,12 +44,33 @@ const STATE_LABELS: Record<BonusQuestionState, string> = {
   closed: "Fermée",
 };
 
+/** « samedi 5 décembre à 14:20 », heure de Paris. */
+function formatParis(iso: string): string {
+  return new Date(iso).toLocaleString("fr-FR", {
+    timeZone: DISPLAY_TIME_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 /**
  * Questions bonus d'une course : création (avant le départ ou live), lancement d'une question live
- * (avec notification), fermeture, saisie de la bonne réponse (BONUS_QUESTION_POINTS pts pour chaque
+ * (avec notification) tout de suite ou programmé à une heure donnée (heure de Paris), fermeture, saisie de la bonne réponse (BONUS_QUESTION_POINTS pts pour chaque
  * joueur qui l'a trouvée) et suppression.
  */
-export function BonusQuestionsPanel({ raceId, questions }: { raceId: string; questions: AdminBonusQuestion[] }) {
+export function BonusQuestionsPanel({
+  raceId,
+  raceLocksAt,
+  questions,
+}: {
+  raceId: string;
+  /** Départ de la course : heure proposée par défaut pour programmer une question live. */
+  raceLocksAt: string;
+  questions: AdminBonusQuestion[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<BonusQuestionActionResult | null>(null);
@@ -52,6 +78,8 @@ export function BonusQuestionsPanel({ raceId, questions }: { raceId: string; que
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<string[]>(["", "", "", ""]);
   const [minutes, setMinutes] = useState<Record<string, number>>({});
+  const [scheduleAt, setScheduleAt] = useState<Record<string, string>>({});
+  const defaultScheduleAt = toParisWallTime(new Date(raceLocksAt));
 
   const run = (action: () => Promise<BonusQuestionActionResult>, onSuccess?: () => void) => {
     setResult(null);
@@ -87,6 +115,12 @@ export function BonusQuestionsPanel({ raceId, questions }: { raceId: string; que
                   {q.kind === "live" && q.closesAt && q.state === "open" && (
                     <span className="text-text-dim">
                       jusqu&apos;à {new Date(q.closesAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                    </span>
+                  )}
+                  {q.kind === "live" && q.opensAt && q.closesAt && q.state === "scheduled" && (
+                    <span className="font-semibold text-gold">
+                      {formatParis(q.opensAt)} (heure de Paris), pendant{" "}
+                      {Math.round((new Date(q.closesAt).getTime() - new Date(q.opensAt).getTime()) / 60_000)} min
                     </span>
                   )}
                   <span className="text-text-dim">· {total} réponse(s)</span>
@@ -126,30 +160,66 @@ export function BonusQuestionsPanel({ raceId, questions }: { raceId: string; que
                 )}
                 <div className="flex flex-wrap items-center gap-2">
                   {q.state === "draft" && (
-                    <>
-                      <input
-                        type="number"
-                        min={1}
-                        max={LIVE_QUESTION_MAX_MINUTES}
-                        value={minutes[q.id] ?? LIVE_QUESTION_DEFAULT_MINUTES}
-                        onChange={(e) => setMinutes({ ...minutes, [q.id]: Number(e.target.value) })}
-                        className={`${inputClass} w-20`}
-                        aria-label="Durée en minutes"
-                      />
-                      <span className="text-xs text-text-dim">min</span>
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => {
-                          const duration = minutes[q.id] ?? LIVE_QUESTION_DEFAULT_MINUTES;
-                          if (!window.confirm(`Lancer la question pendant ${duration} min et envoyer la notification à tous les joueurs ?`)) return;
-                          run(() => launchLiveQuestion(q.id, duration));
-                        }}
-                        className="rounded bg-red px-3 py-1.5 text-sm font-bold text-white disabled:opacity-60"
-                      >
-                        Lancer + notifier
-                      </button>
-                    </>
+                    <div className="flex w-full flex-col gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-text-dim">Durée</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={LIVE_QUESTION_MAX_MINUTES}
+                          value={minutes[q.id] ?? LIVE_QUESTION_DEFAULT_MINUTES}
+                          onChange={(e) => setMinutes({ ...minutes, [q.id]: Number(e.target.value) })}
+                          className={`${inputClass} w-20`}
+                          aria-label="Durée en minutes"
+                        />
+                        <span className="text-xs text-text-dim">min</span>
+                        <button
+                          type="button"
+                          disabled={pending}
+                          onClick={() => {
+                            const duration = minutes[q.id] ?? LIVE_QUESTION_DEFAULT_MINUTES;
+                            if (!window.confirm(`Lancer la question pendant ${duration} min et envoyer la notification à tous les joueurs ?`)) return;
+                            run(() => launchLiveQuestion(q.id, duration));
+                          }}
+                          className="rounded bg-red px-3 py-1.5 text-sm font-bold text-white disabled:opacity-60"
+                        >
+                          Lancer + notifier
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-text-dim">ou programmer la publication le</span>
+                        <input
+                          type="datetime-local"
+                          value={scheduleAt[q.id] ?? defaultScheduleAt}
+                          onChange={(e) => setScheduleAt({ ...scheduleAt, [q.id]: e.target.value })}
+                          className={inputClass}
+                          aria-label="Date et heure de publication (heure de Paris)"
+                        />
+                        <span className="text-xs text-text-dim">(heure de Paris)</span>
+                        <button
+                          type="button"
+                          disabled={pending}
+                          onClick={() => {
+                            const duration = minutes[q.id] ?? LIVE_QUESTION_DEFAULT_MINUTES;
+                            const at = scheduleAt[q.id] ?? defaultScheduleAt;
+                            run(() => scheduleLiveQuestion(q.id, at, duration));
+                          }}
+                          className="rounded border border-red/60 px-3 py-1.5 text-sm font-bold text-red disabled:opacity-60"
+                        >
+                          Programmer la publication
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {q.state === "scheduled" && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => run(() => unscheduleLiveQuestion(q.id))}
+                      className="rounded border border-border px-3 py-1.5 text-sm disabled:opacity-60"
+                    >
+                      Annuler la programmation
+                    </button>
                   )}
                   {q.kind === "live" && q.state === "open" && (
                     <button
@@ -231,7 +301,8 @@ export function BonusQuestionsPanel({ raceId, questions }: { raceId: string; que
         </button>
         <p className="text-xs text-text-dim">
           Avant le départ : visible sur la page de la course dès l&apos;ouverture des pronostics, réponses possibles jusqu&apos;au
-          départ. Live : prépare-la à l&apos;avance, puis clique sur « Lancer + notifier » pendant la course. Une fois la
+          départ. Live : prépare-la à l&apos;avance, puis clique sur « Lancer + notifier » pendant la course, ou programme
+          sa publication à une heure précise (la notification part alors à cette heure-là, à la minute près). Une fois la
           question fermée, saisis la bonne réponse : les points sont alors attribués.
         </p>
       </div>

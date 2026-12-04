@@ -1307,6 +1307,15 @@ Décisions de Guillaume du 01/11/2026 (PR à fusionner, migrations 0029 à 0031)
   réelle même si l'horloge est simulée).
 - **Back-office** : rubrique « Questions bonus » de `/admin/races/[id]` (création, « Lancer +
   notifier », « Fermer maintenant », bonne réponse, suppression, nombre de réponses par option).
+- **Publication programmée (04/12/2026, demande de Guillaume, migration 0054)** : une question
+  live en brouillon peut aussi être programmée à une date et heure de Paris (champ datetime-local,
+  converti par `fromParisWallTime`), pour la même durée de 1 à 60 min, au plus 30 jours à l'avance.
+  `opens_at` est alors dans le futur (état « Programmée », annulable tant qu'elle n'est pas ouverte).
+  La règle de lecture `bonus_questions: read published` ne montre plus aux joueurs une question live
+  avant `opens_at <= now()`. Notification à l'heure dite : colonne `push_sent_at`, tâche pg_cron
+  `questions-live-programmees` chaque minute qui n'appelle `/api/live-questions/cron` que si une
+  question vient de s'ouvrir sans notification (marquage atomique avant envoi, jamais deux fois) ;
+  secours dans le cron du quart d'heure. La notification part donc avec moins d'une minute de retard.
 - **Réponse du joueur** : fonction `answer_bonus_question` (security definer, migration 0033) qui
   vérifie que la question est ouverte ; réponse modifiable tant qu'elle l'est. Un invité non
   confirmé ne peut pas répondre (comme pour les pronostics).

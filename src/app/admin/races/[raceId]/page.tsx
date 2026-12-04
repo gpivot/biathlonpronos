@@ -199,7 +199,7 @@ export default async function AdminRacePage({ params }: { params: Promise<{ race
         />
       )}
 
-      <BonusQuestionsPanel raceId={race.id} questions={bonusQuestions} />
+      <BonusQuestionsPanel raceId={race.id} raceLocksAt={race.locks_at} questions={bonusQuestions} />
 
       {candidates.length === 0 ? (
         <p className="text-sm text-text-dim">
@@ -273,6 +273,7 @@ async function getAdminBonusQuestions(
       question: q.question,
       options: q.options,
       state: bonusQuestionState(q, race.locks_at, now, new Date()),
+      opensAt: q.opens_at,
       closesAt: q.closes_at,
       correctOption: q.correct_option ?? null,
       counts,

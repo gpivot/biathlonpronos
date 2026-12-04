@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { runReminders, runWeeklyRecap } from "@/lib/notifications/jobs";
 import { runStartListOpening } from "@/lib/admin/startListOpening";
+import { pushDueLiveQuestions } from "@/lib/admin/liveQuestionPush";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -10,7 +11,8 @@ export const maxDuration = 60;
  * Appelé tous les quarts d'heure par Supabase (pg_cron + pg_net, voir docs/notifications.md) :
  * rappels de pronostic 2 h avant les courses, le lundi matin, récap de la semaine par e-mail, et
  * le lundi à partir de 15 h, liste de départ provisoire des étapes qui ouvrent à 17 h (top 60 du
- * général, voir startListOpening.ts).
+ * général, voir startListOpening.ts). En secours, notification des questions live programmées
+ * (normalement envoyée dans la minute par /api/live-questions/cron).
  * Protégé par le secret CRON_SECRET (variable d'environnement Vercel), envoyé en en-tête
  * « Authorization: Bearer … ».
  */
@@ -23,7 +25,7 @@ async function handle(request: Request) {
   const admin = createAdminClient();
   const now = new Date();
   const report: string[] = [];
-  for (const job of [runStartListOpening, runReminders, runWeeklyRecap]) {
+  for (const job of [runStartListOpening, runReminders, runWeeklyRecap, pushDueLiveQuestions]) {
     try {
       report.push(await job(admin, now));
     } catch (error) {

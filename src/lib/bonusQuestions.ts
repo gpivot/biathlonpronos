@@ -5,13 +5,16 @@ import { fetchAll } from "./admin/fetchAll";
  * Questions bonus (02/11/2026, cf. supabase/migrations/0033_bonus_questions.sql) :
  * - « pre_race » : avant le départ, 2 à 4 réponses, on répond jusqu'au départ de la course ;
  * - « live » : pendant la course, 2 réponses, ouverte quelques minutes après son lancement par l'admin
- *   (notification push à l'appui).
+ *   (notification push à l'appui), ou à l'heure où il l'a programmée (04/12/2026, migration 0054).
  * Une bonne réponse rapporte BONUS_QUESTION_POINTS au classement général, une mauvaise 0 (décision de
  * Guillaume, 02/11/2026). L'admin saisit la bonne réponse une fois la question fermée.
  */
 export const BONUS_QUESTION_POINTS = 20;
 export const LIVE_QUESTION_DEFAULT_MINUTES = 5;
 export const LIVE_QUESTION_MAX_MINUTES = 60;
+
+/** Une question live se programme au plus 30 jours à l'avance. */
+export const LIVE_QUESTION_MAX_SCHEDULE_DAYS = 30;
 
 export type BonusQuestionKind = "pre_race" | "live";
 
@@ -44,6 +47,23 @@ export function bonusQuestionState(
   if (!question.opens_at || !question.closes_at) return "draft";
   if (realNow < new Date(question.opens_at)) return "scheduled";
   return realNow < new Date(question.closes_at) ? "open" : "closed";
+}
+
+/**
+ * Contrôle d'une programmation de question live : ouverture `opensAt` (déjà convertie depuis l'heure
+ * de Paris) dans le futur, au plus LIVE_QUESTION_MAX_SCHEDULE_DAYS jours, durée de 1 à
+ * LIVE_QUESTION_MAX_MINUTES minutes. Renvoie le message d'erreur, ou null si tout va bien.
+ */
+export function liveScheduleError(opensAt: Date, minutes: number, now: Date): string | null {
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > LIVE_QUESTION_MAX_MINUTES) {
+    return `Durée entre 1 et ${LIVE_QUESTION_MAX_MINUTES} minutes.`;
+  }
+  if (Number.isNaN(opensAt.getTime())) return "Date et heure de publication invalides.";
+  if (opensAt.getTime() <= now.getTime()) return "L'heure de publication est déjà passée : choisis une heure à venir, ou lance la question tout de suite.";
+  if (opensAt.getTime() > now.getTime() + LIVE_QUESTION_MAX_SCHEDULE_DAYS * 86_400_000) {
+    return `Programmation au plus ${LIVE_QUESTION_MAX_SCHEDULE_DAYS} jours à l'avance.`;
+  }
+  return null;
 }
 
 /** Nettoie les réponses saisies dans le back-office : vides retirées, 2 à 4 (exactement 2 en live). */
@@ -105,7 +125,12 @@ export async function getRaceBonusQuestions(
     console.error("getRaceBonusQuestions:", error.message);
     return [];
   }
-  const questions = ((data ?? []) as BonusQuestionRow[]).filter((q) => q.kind === "pre_race" || q.opens_at);
+  // Question live : visible à partir de son ouverture (heure réelle), pas pendant qu'elle est
+  // programmée (la règle de lecture de la migration 0054 fait de même côté base).
+  const realNow = Date.now();
+  const questions = ((data ?? []) as BonusQuestionRow[]).filter(
+    (q) => q.kind === "pre_race" || (q.opens_at && new Date(q.opens_at).getTime() <= realNow)
+  );
   const answers = userId && questions.length ? await getMyAnswers(supabase, userId, questions.map((q) => q.id)) : new Map();
   return questions.map((q) => toPlayerQuestion(q, race.locks_at, now, answers.get(q.id) ?? null));
 }
