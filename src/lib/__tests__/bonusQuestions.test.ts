@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bonusQuestionLedgerRows, bonusQuestionState, cleanOptions } from "../bonusQuestions";
+import { bonusQuestionLedgerRows, bonusQuestionState, cleanOptions, liveScheduleError } from "../bonusQuestions";
+import { fromParisWallTime } from "../displayTimeZone";
 
 const locksAt = "2026-12-05T13:00:00Z";
 
@@ -55,5 +56,24 @@ describe("bonusQuestionLedgerRows", () => {
     );
     expect(rows.map((r) => r.user_id)).toEqual(["u1", "u3"]);
     expect(rows[0]).toMatchObject({ points: 20, bonus_question_id: "q", season_id: "s" });
+  });
+});
+
+describe("liveScheduleError", () => {
+  const now = new Date("2026-12-05T12:00:00Z");
+
+  it("accepte une heure à venir (heure de Paris) et une durée de 1 à 60 min", () => {
+    // 14:20 à Paris en décembre = 13:20 UTC.
+    const opensAt = fromParisWallTime("2026-12-05T14:20");
+    expect(opensAt.toISOString()).toBe("2026-12-05T13:20:00.000Z");
+    expect(liveScheduleError(opensAt, 5, now)).toBeNull();
+  });
+
+  it("refuse une heure passée, trop lointaine ou une durée hors limites", () => {
+    expect(liveScheduleError(new Date("2026-12-05T11:59:00Z"), 5, now)).toMatch(/déjà passée/);
+    expect(liveScheduleError(new Date("2027-02-01T12:00:00Z"), 5, now)).toMatch(/30 jours/);
+    expect(liveScheduleError(new Date("2026-12-05T13:00:00Z"), 0, now)).toMatch(/Durée/);
+    expect(liveScheduleError(new Date("2026-12-05T13:00:00Z"), 61, now)).toMatch(/Durée/);
+    expect(liveScheduleError(new Date("invalid"), 5, now)).toMatch(/invalides/);
   });
 });

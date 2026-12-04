@@ -58,6 +58,10 @@ et l'en-tête de désabonnement en un clic exigé par Gmail et Yahoo
    Pour vérifier : `select * from cron.job_run_details order by start_time desc limit 5;`.
    Pour arrêter : `select cron.unschedule('notifications-joueurs');`.
 
+La migration 0054 (questions live programmées) ajoute une seconde tâche, `questions-live-programmees`,
+chaque minute : elle reprend le mot de passe de `notifications-joueurs` et n'appelle
+`/api/live-questions/cron` que lorsqu'une question programmée vient de s'ouvrir.
+
 Vercel Hobby ne permet qu'une tâche planifiée par jour : c'est pour ça que l'horloge est confiée à
 Supabase (pg_cron), qui appelle le site tous les quarts d'heure.
 

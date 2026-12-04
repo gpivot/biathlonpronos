@@ -5,10 +5,12 @@ import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { recomputeSeasonStreaks } from "@/lib/admin/raceResults";
-import { sendPush } from "@/lib/push/send";
+import { sendLiveQuestionPush } from "@/lib/admin/liveQuestionPush";
+import { DISPLAY_TIME_ZONE, fromParisWallTime } from "@/lib/displayTimeZone";
 import {
   BONUS_QUESTION_POINTS,
   LIVE_QUESTION_MAX_MINUTES,
+  liveScheduleError,
   bonusQuestionLedgerRows,
   bonusQuestionState,
   cleanOptions,
@@ -85,26 +87,79 @@ export async function launchLiveQuestion(questionId: string, minutes: number): P
     const closesAt = new Date(opensAt.getTime() + minutes * 60_000);
     const { error } = await admin
       .from("bonus_questions")
-      .update({ opens_at: opensAt.toISOString(), closes_at: closesAt.toISOString() })
+      .update({ opens_at: opensAt.toISOString(), closes_at: closesAt.toISOString(), push_sent_at: opensAt.toISOString() })
       .eq("id", questionId)
       .is("opens_at", null);
     if (error) throw new Error(error.message);
     revalidate(question.race_id);
 
-    // La question est ouverte même si l'envoi échoue (Firebase pas encore configuré, par exemple) :
-    // les joueurs la voient alors sur l'accueil et en pop-up.
-    let pushNote: string;
-    try {
-      const report = await sendPush({
-        title: `🔴 Question live · +${BONUS_QUESTION_POINTS} pts`,
-        body: question.question,
-        url: `/courses/${question.race_id}`,
-      }, { preference: "live_push" });
-      pushNote = `Notification envoyée à ${report.sent} téléphone(s) sur ${report.devices}.`;
-    } catch (pushError) {
-      pushNote = `Notification non envoyée : ${pushError instanceof Error ? pushError.message : "erreur inconnue"}.`;
-    }
+    const pushNote = await sendLiveQuestionPush(question);
     return { ok: true, message: `Question ouverte pendant ${minutes} min. ${pushNote}` };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/**
+ * Programme une question live en brouillon : elle s'ouvrira à `wallTime` (heure de Paris, format
+ * d'un champ datetime-local « 2026-12-05T14:20 ») pendant `minutes` minutes. La notification part
+ * à l'heure dite (tâche pg_cron de la migration 0054, /api/live-questions/cron).
+ */
+export async function scheduleLiveQuestion(questionId: string, wallTime: string, minutes: number): Promise<BonusQuestionActionResult> {
+  try {
+    await requireAdmin();
+    if (typeof wallTime !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(wallTime)) {
+      return { ok: false, message: "Date et heure de publication invalides." };
+    }
+    const opensAt = fromParisWallTime(wallTime);
+    const invalid = liveScheduleError(opensAt, minutes, new Date());
+    if (invalid) return { ok: false, message: invalid };
+    const closesAt = new Date(opensAt.getTime() + minutes * 60_000);
+
+    const { data, error } = await createAdminClient()
+      .from("bonus_questions")
+      .update({ opens_at: opensAt.toISOString(), closes_at: closesAt.toISOString(), push_sent_at: null })
+      .eq("id", questionId)
+      .eq("kind", "live")
+      .is("opens_at", null)
+      .select("race_id")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return { ok: false, message: "Seule une question live en brouillon se programme." };
+    revalidate(data.race_id);
+    const when = opensAt.toLocaleString("fr-FR", {
+      timeZone: DISPLAY_TIME_ZONE,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return {
+      ok: true,
+      message: `Question programmée ${when} (heure de Paris), ouverte ${minutes} min. La notification partira à ce moment-là.`,
+    };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** Annule la programmation d'une question live pas encore ouverte : elle redevient un brouillon. */
+export async function unscheduleLiveQuestion(questionId: string): Promise<BonusQuestionActionResult> {
+  try {
+    await requireAdmin();
+    const { data, error } = await createAdminClient()
+      .from("bonus_questions")
+      .update({ opens_at: null, closes_at: null, push_sent_at: null })
+      .eq("id", questionId)
+      .eq("kind", "live")
+      .gt("opens_at", new Date().toISOString())
+      .select("race_id")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return { ok: false, message: "Trop tard : la question est déjà ouverte." };
+    revalidate(data.race_id);
+    return { ok: true, message: "Programmation annulée : la question est de nouveau en brouillon." };
   } catch (error) {
     return fail(error);
   }
