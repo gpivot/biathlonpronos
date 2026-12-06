@@ -11,6 +11,7 @@ import { applyFuseeGachetteRules, skiRankOf } from "./scoring/fuseeGachette";
 import { shortAthleteName } from "./athleteName";
 import { getUserBonusQuestionPointsByRace } from "./bonusQuestions";
 import { getRacePlayers } from "./racePlayers";
+import { applyRaceOdds, fetchRaceOddsOverrides } from "./raceOdds";
 import { computePepiteBonus } from "./scoring/seasonPredictions";
 
 /**
@@ -332,7 +333,11 @@ async function buildRaceResult(supabase: SupabaseClient, race: any, userId: stri
     .filter((r) => r.rank <= 3)
     .map((r) => ({ rank: r.rank as number, name: rowName(r), nationCode: rowNation(r) }));
 
-  const oddsByKey = new Map(((odds ?? []) as any[]).map((o) => [(relay ? o.nation_code : o.athlete_id) as string, o.value as number]));
+  // Poursuite : cote recalculée après le sprint de l'étape, propre à cette course (cf. scoreRace).
+  const raceOdds = relay ? new Map<string, number>() : await fetchRaceOddsOverrides(supabase, race);
+  const oddsByKey = new Map(
+    applyRaceOdds((odds ?? []) as any[], raceOdds).map((o: any) => [(relay ? o.nation_code : o.athlete_id) as string, o.value as number])
+  );
   const rankMultipliers = relay ? RELAY_RANK_MULTIPLIERS : RANK_MULTIPLIERS;
   const predictedKeys = new Set<string>(prediction?.nation_code ? [prediction.nation_code] : prediction?.athlete_ids ?? []);
   const scoredRows = resultRows.map((r) => ({

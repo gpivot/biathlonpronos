@@ -24,6 +24,7 @@ import { StartListPanel } from "./StartListPanel";
 import { BonusQuestionsPanel, type AdminBonusQuestion } from "./BonusQuestionsPanel";
 import { bonusQuestionState, type BonusQuestionRow } from "@/lib/bonusQuestions";
 import { AdminForm, SubmitButton } from "../../_components/AdminForm";
+import { applyRaceOdds, fetchRaceOddsOverrides } from "@/lib/raceOdds";
 
 const inputClass = "rounded border border-border bg-bg px-2 py-1.5 text-sm";
 
@@ -84,12 +85,17 @@ export default async function AdminRacePage({ params }: { params: Promise<{ race
   } else {
     const resultByAthleteId = new Map((existingResults ?? []).map((r) => [r.athlete_id, r]));
 
-    const { data: odds } = await admin
-      .from("odds")
-      .select("athlete_id, value, athletes(first_name, last_name, nation_code, sex)")
-      .eq("season_id", stage.season_id)
-      .eq("format", race.format)
-      .is("valid_until", null);
+    const [{ data: baseOdds }, raceOdds] = await Promise.all([
+      admin
+        .from("odds")
+        .select("athlete_id, value, athletes(first_name, last_name, nation_code, sex)")
+        .eq("season_id", stage.season_id)
+        .eq("format", race.format)
+        .is("valid_until", null),
+      // Poursuite : cote recalculée après le sprint de l'étape, propre à cette course.
+      fetchRaceOddsOverrides(admin, race),
+    ]);
+    const odds = applyRaceOdds((baseOdds ?? []) as any[], raceOdds);
 
     candidates = (odds ?? [])
       .filter((o: any) => !race.sex || o.athletes?.sex === race.sex)

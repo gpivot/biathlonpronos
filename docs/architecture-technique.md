@@ -585,8 +585,9 @@ format, réimportable.
   plus proposés aux joueurs, et sont marqués « sans cote » dans le tableau.
 - **À confirmer** : la cote « meilleure nation » (par sexe) est placée sur la ligne Équipe, avec
   la cote relais du même sexe.
-- Attention : réimporter entre le sprint et la poursuite d'une étape écrase les cotes poursuite
-  recalculées à partir des écarts du sprint (§4) par celles du fichier.
+- Réimporter entre le sprint et la poursuite d'une étape ne touche plus les cotes poursuite
+  recalculées (rangées à part dans `race_odds` depuis le 06/12/2026, voir la dernière section) ;
+  mais une nouvelle cote poursuite de base n'est prise en compte qu'à la prochaine saisie du sprint.
 - Corrigé au passage : `setCurrentOdds` filtrait les relais mixtes sur `nation_sex = undefined` au
   lieu de `nation_sex is null` (requête invalide pour les cotes mixtes).
 - Les lectures de cotes passent par `fetchAll` : Supabase plafonne une requête à 1000 lignes, seuil
@@ -657,9 +658,9 @@ Guillaume, ex. disqualification après le premier classement IBU).**
   compté (comme avant). Remplace la mise à jour incrémentale, qui réincrémentait la série à chaque
   ressaisie. `cards_earned` est recalculé aussi ; une carte déjà choisie par un joueur reste acquise
   même si le recalcul lui en retire le crédit (à confirmer).
-- **Cotes poursuite** : avant de remplacer ou d'effacer les résultats d'un sprint, la cote poursuite
-  de chaque athlète qui avait un écart reprend sa dernière valeur antérieure à la saisie précédente
-  (`restorePursuitOdds`), puis le recalcul se fait avec les nouveaux écarts. Si la poursuite de
+- **Cotes poursuite** : avant de remplacer ou d'effacer les résultats d'un sprint, les cotes
+  recalculées de la poursuite de l'étape sont effacées (`restorePursuitOdds`, table `race_odds`
+  depuis le 06/12/2026), puis le recalcul se fait avec les nouveaux écarts. Si la poursuite de
   l'étape était déjà notée, elle est renotée automatiquement avec ses nouvelles cotes.
 - **Notation rejouable** : `scoreRace` efface d'abord les points de la course et rend le bonus Pépite
   gagné dessus. Corrigé au passage : le bonus Pépite était écrasé par les points du pronostic quand
@@ -1957,3 +1958,38 @@ Parades :
   `SharedBadges.stagePoints`). Appliqué au Classement onglet « Ligue » (y compris le leader de
   l'étape en cours) et à la page de la ligue, qui affiche désormais aussi les pictos. Le pop-up
   d'un joueur garde ses dossards du classement général.
+
+## Cote poursuite recalculée rangée à part, course par course (06/12/2026)
+
+Signalé par Guillaume : en voulant modifier ses cotes poursuite, l'admin affichait les cotes
+recalculées de la poursuite d'Hochfilzen au lieu de celles de son CSV. « Le CSV de base ne doit pas
+être touché : pour chaque poursuite, on part du CSV de base et on ajoute la plus-value du temps. »
+
+- **Cause** : `cascadePursuitOdds` écrivait la cote recalculée à la place de la cote courante de
+  la table `odds` (la cote de base restait seulement dans l'historique). Admin, export CSV et
+  éligibilité Pépite voyaient donc la cote de la dernière poursuite.
+- **Deuxième écart corrigé** : le recalcul partait de la cote **sprint** (103 biathlètes sur 443
+  ont une cote sprint différente de leur cote poursuite dans le fichier du 25/11). Il part
+  désormais de la **cote poursuite de base** (colonne Poursuite du CSV), comme le demande
+  Guillaume. Le §4 du règlement (« cote de base ») est lu dans ce sens.
+- **Nouveau modèle** (migration **0055**) : table `race_odds (race_id, athlete_id, value)`, lecture
+  publique, écriture par la clé service. Après la saisie d'un sprint, la cote de la poursuite de
+  l'étape (même sexe) y est écrite pour chaque biathlète classé avec un écart et une cote poursuite
+  de base. `odds` n'est plus modifiée par le recalcul. Lecture : `src/lib/raceOdds.ts`
+  (`fetchRaceOddsOverrides` + `applyRaceOdds`), utilisé par la notation (`scoreRace`, bonus Pépite),
+  la page de la course, la page admin de la course et le détail du dernier résultat. Avantage
+  annexe : le détail d'une ancienne poursuite affiche ses propres cotes, plus celles de la dernière.
+- **Reprise des données** (dans 0055) : les cotes recalculées des poursuites déjà concernées sont
+  recopiées dans `race_odds` telles qu'elles étaient au départ de chaque course (points inchangés) ;
+  puis la cote poursuite de base est remise dans `odds`. Repérage des lignes recalculées : un import
+  CSV écrit toutes ses lignes avec le même horodatage, une saisie admin une ligne isolée, la saisie
+  d'un sprint une ligne par biathlète à son heure (≥ 10 cotes poursuite en 2 minutes). Aperçu
+  préalable : `sql/cotes-poursuite/1-apercu-cotes-poursuite.sql` (dossier du projet). Testé sur une
+  base Postgres locale (import, saisie manuelle, sprint corrigé).
+- **Poursuites déjà jouées** (Kontiolahti, Hochfilzen) : gardent leurs points calculés avec la
+  cote sprint + écart, affichée aux joueurs au moment de leurs choix (**à confirmer**). Attention :
+  corriger maintenant les résultats d'un de ces sprints recalcule la poursuite avec la cote
+  poursuite de base.
+- Un biathlète sans cote poursuite de base n'a pas de cote recalculée (avant, il en recevait une à
+  partir de sa cote sprint) et n'est donc pas proposé en poursuite.
+

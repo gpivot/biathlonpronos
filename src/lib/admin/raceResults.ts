@@ -12,9 +12,9 @@ import {
   type NationRaceResult,
 } from "@/lib/scoring";
 import { TOUR_DE_PENA_EMPTY_PICK_LAPS, TOUR_DE_PENA_MALUS_PER_LAP } from "@/lib/scoring/constants";
-import { clearCurrentOdds, setCurrentOdds } from "./odds";
 import { totalMisses } from "@/lib/shootings";
 import { fetchAll } from "./fetchAll";
+import { applyRaceOdds, fetchRaceOddsOverrides } from "@/lib/raceOdds";
 import {
   cardsOnRace,
   computeEquipeBonus,
@@ -91,56 +91,34 @@ export async function saveRaceResults(
 }
 
 /**
- * Annule le recalcul des cotes poursuite fait à partir des résultats actuels d'un sprint : pour
- * chaque athlète classé avec un écart, la cote poursuite reprend la dernière valeur antérieure à
- * la saisie de ces résultats (cote importée, ou restaurée lors d'une correction précédente).
+ * Correction ou effacement des résultats d'un sprint : les cotes poursuite recalculées de la
+ * poursuite de l'étape (table race_odds) sont effacées, puis recalculées avec les nouveaux écarts
+ * le cas échéant. La cote poursuite de base (table odds) n'est jamais touchée.
  */
 async function restorePursuitOdds(
   admin: SupabaseClient,
   sprint: { id: string; stage_id: string; sex: string | null },
-  seasonId: string
+  _seasonId: string
 ): Promise<void> {
-  const { data: previous } = await admin
-    .from("race_results")
-    .select("athlete_id, time_gap_seconds, created_at")
-    .eq("race_id", sprint.id);
-  const cascaded = (previous ?? []).filter((r) => r.athlete_id && r.time_gap_seconds != null);
-  if (cascaded.length === 0) return;
-
-  const { data: pursuitRace } = await admin
-    .from("races")
-    .select("id")
-    .eq("stage_id", sprint.stage_id)
-    .eq("format", "poursuite")
-    .eq("sex", sprint.sex)
-    .maybeSingle();
+  const pursuitRace = await findPursuitRace(admin, sprint.stage_id, sprint.sex);
   if (!pursuitRace) return;
-
-  const savedAt = cascaded.map((r) => r.created_at as string).sort()[0];
-  const athleteIds = cascaded.map((r) => r.athlete_id as string);
-  const history = await fetchAll((from, to) =>
-    admin
-      .from("odds")
-      .select("athlete_id, value, valid_from")
-      .eq("season_id", seasonId)
-      .eq("format", "poursuite")
-      .in("athlete_id", athleteIds)
-      .lt("valid_from", savedAt)
-      .order("valid_from", { ascending: false })
-      .range(from, to)
-  );
-  const baseByAthleteId = new Map<string, number>();
-  for (const row of history) {
-    if (!baseByAthleteId.has(row.athlete_id)) baseByAthleteId.set(row.athlete_id, row.value);
-  }
-
-  for (const athleteId of athleteIds) {
-    const base = baseByAthleteId.get(athleteId);
-    if (base != null) await setCurrentOdds(admin, { seasonId, format: "poursuite", athleteId, value: base });
-    else await clearCurrentOdds(admin, { seasonId, format: "poursuite", athleteId });
-  }
+  const { error } = await admin.from("race_odds").delete().eq("race_id", pursuitRace.id);
+  if (error) throw new Error(error.message);
 }
 
+async function findPursuitRace(admin: SupabaseClient, stageId: string, sex: string | null): Promise<{ id: string } | null> {
+  let query = admin.from("races").select("id").eq("stage_id", stageId).eq("format", "poursuite");
+  query = sex ? query.eq("sex", sex) : query.is("sex", null);
+  const { data } = await query.maybeSingle();
+  return (data as { id: string } | null) ?? null;
+}
+
+/**
+ * §4 : cote de la poursuite de l'étape = cote poursuite de base (celle du CSV ou de l'admin) +
+ * 5 par tranche de 20 s de retard au sprint. Enregistrée dans race_odds, pour cette poursuite
+ * seulement (demande de Guillaume du 06/12/2026 : le recalcul écrasait la cote de base et
+ * partait de la cote sprint).
+ */
 async function cascadePursuitOdds(
   admin: SupabaseClient,
   stageId: string,
@@ -148,37 +126,34 @@ async function cascadePursuitOdds(
   seasonId: string,
   sprintEntries: ResultEntryInput[]
 ): Promise<void> {
-  const { data: pursuitRace } = await admin
-    .from("races")
-    .select("id")
-    .eq("stage_id", stageId)
-    .eq("format", "poursuite")
-    .eq("sex", sex)
-    .maybeSingle();
+  const pursuitRace = await findPursuitRace(admin, stageId, sex);
   if (!pursuitRace) return;
 
-  const athleteIds = sprintEntries.map((e) => e.athleteId!).filter(Boolean);
-  const { data: sprintOdds } = await admin
-    .from("odds")
-    .select("athlete_id, value")
-    .eq("season_id", seasonId)
-    .eq("format", "sprint")
-    .is("valid_until", null)
-    .in("athlete_id", athleteIds);
-
-  const baseOddsByAthleteId = new Map((sprintOdds ?? []).map((o) => [o.athlete_id as string, o.value as number]));
-
-  const toUpdate = sprintEntries.filter(
-    (e) => e.athleteId && e.timeGapSeconds != null && baseOddsByAthleteId.has(e.athleteId)
+  const withGap = sprintEntries.filter((e) => e.athleteId && e.timeGapSeconds != null);
+  if (withGap.length === 0) return;
+  const athleteIds = withGap.map((e) => e.athleteId!);
+  const baseOdds = await fetchAll((from, to) =>
+    admin
+      .from("odds")
+      .select("athlete_id, value")
+      .eq("season_id", seasonId)
+      .eq("format", "poursuite")
+      .is("valid_until", null)
+      .in("athlete_id", athleteIds)
+      .range(from, to)
   );
-  for (const entry of toUpdate) {
-    await setCurrentOdds(admin, {
-      seasonId,
-      format: "poursuite",
-      athleteId: entry.athleteId!,
-      value: computePursuitOdds(baseOddsByAthleteId.get(entry.athleteId!)!, entry.timeGapSeconds!),
-    });
-  }
+  const baseOddsByAthleteId = new Map((baseOdds as any[]).map((o) => [o.athlete_id as string, o.value as number]));
+
+  const rows = withGap
+    .filter((e) => baseOddsByAthleteId.has(e.athleteId!))
+    .map((e) => ({
+      race_id: pursuitRace.id,
+      athlete_id: e.athleteId!,
+      value: computePursuitOdds(baseOddsByAthleteId.get(e.athleteId!)!, e.timeGapSeconds!),
+    }));
+  if (rows.length === 0) return;
+  const { error } = await admin.from("race_odds").upsert(rows, { onConflict: "race_id,athlete_id" });
+  if (error) throw new Error(error.message);
 }
 
 export interface ScoreRaceSummary {
@@ -483,7 +458,10 @@ async function applyPepiteBonuses(
     .eq("format", raceFormat)
     .is("valid_until", null)
     .in("athlete_id", athleteIds);
-  const oddsByAthleteId = new Map((odds ?? []).map((o) => [o.athlete_id as string, o.value as number]));
+  const raceOdds = await fetchRaceOddsOverrides(admin, race);
+  const oddsByAthleteId = new Map(
+    applyRaceOdds((odds ?? []) as { athlete_id: string; value: number }[], raceOdds).map((o) => [o.athlete_id, o.value])
+  );
   const rankByAthleteId = new Map(top10Results.map((r) => [r.athlete_id as string, r.rank as number]));
   // Bonus ×2 perso posé sur cette course : il double aussi les points de la Pépite (26/11/2026).
   const { data: x2Rows } = await admin
@@ -583,12 +561,14 @@ async function scoreIndividualPredictions(
       .in("athlete_id", Array.from(athleteIds)),
     loadPlayedCards(admin, stage.season_id),
   ]);
+  // Poursuite : cote recalculée après le sprint de l'étape, propre à cette course.
+  const raceOdds = await fetchRaceOddsOverrides(admin, race);
 
   const athleteTeamByAthleteId: Record<string, { nationCode: string; sex: "H" | "F" }> = {};
   for (const a of athletes ?? []) athleteTeamByAthleteId[a.id] = { nationCode: a.nation_code, sex: a.sex };
 
   const oddsByAthleteId: Record<string, number> = {};
-  for (const o of odds ?? []) oddsByAthleteId[o.athlete_id as string] = o.value;
+  for (const o of applyRaceOdds((odds ?? []) as { athlete_id: string; value: number }[], raceOdds)) oddsByAthleteId[o.athlete_id] = o.value;
 
   const scoringResults: AthleteRaceResult[] = results
     .filter((r) => r.athlete_id)
