@@ -36,6 +36,7 @@ import { getRaceBonusQuestions } from "@/lib/bonusQuestions";
 import { getPickShares } from "@/lib/pickSharesData";
 import { PICK_SHARE_MIN_PLAYERS } from "@/lib/pickShares";
 import { PickShareBar } from "@/components/PickShareBar";
+import { applyRaceOdds, fetchRaceOddsOverrides } from "@/lib/raceOdds";
 
 export const dynamic = "force-dynamic";
 
@@ -169,12 +170,17 @@ export default async function RacePage({
       initialBonusX2 = existing?.bonus_x2_used ?? false;
     }
   } else {
-    const { data: odds } = await supabase
-      .from("odds")
-      .select("athlete_id, value, athletes(first_name, last_name, nation_code, sex)")
-      .eq("season_id", stage.season_id)
-      .eq("format", race.format)
-      .is("valid_until", null);
+    const [{ data: baseOdds }, raceOdds] = await Promise.all([
+      supabase
+        .from("odds")
+        .select("athlete_id, value, athletes(first_name, last_name, nation_code, sex)")
+        .eq("season_id", stage.season_id)
+        .eq("format", race.format)
+        .is("valid_until", null),
+      // Poursuite : cote recalculée après le sprint de l'étape, propre à cette course.
+      fetchRaceOddsOverrides(supabase, race),
+    ]);
+    const odds = applyRaceOdds((baseOdds ?? []) as any[], raceOdds);
 
     athletesWithOdds = (odds ?? [])
       .filter((o: any) => !race.sex || o.athletes?.sex === race.sex)
