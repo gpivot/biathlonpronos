@@ -2008,7 +2008,7 @@ zéro, même ceux qui jouaient déjà. Le classement général et les autres lig
   après. Étapes « Autre (×0) » exclues comme partout. Utilisée par la page de la ligue et par le
   Classement en portée Ligue / Saison (`src/lib/leagueStart.ts`).
 - En portée Ligue / Par étapes, les étapes d'avant le départ n'apparaissent pas dans le menu.
-- **À confirmer :** les points de fin de saison (globes, lignes `season_prediction_category`)
+- **Confirmé par Guillaume (08/12/2026) :** les points de fin de saison (globes, lignes `season_prediction_category`)
   comptent aussi dans la ligue, puisque les pronos de saison restent ouverts jusqu'au
   Grand-Bornand. Les jokers de fin de saison ne sont pas appliqués dans une telle ligue (ils portent
   sur toute la saison). Les dossards rouges et autres badges de la ligue restent ceux de la saison.
