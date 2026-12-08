@@ -2012,3 +2012,12 @@ zéro, même ceux qui jouaient déjà. Le classement général et les autres lig
   comptent aussi dans la ligue, puisque les pronos de saison restent ouverts jusqu'au
   Grand-Bornand. Les jokers de fin de saison ne sont pas appliqués dans une telle ligue (ils portent
   sur toute la saison). Les dossards rouges et autres badges de la ligue restent ceux de la saison.
+
+## Pop-up d'invitation à la ligue Grand Bo 2K26 (08/12/2026)
+
+Les joueurs qui créent leur compte pendant la campagne du Grand-Bornand (du 07/12 au 20/12/2026,
+dates dans `src/lib/leagueInvite.ts`) voient, sur n'importe quelle page sauf connexion/inscription,
+un pop-up « Bienvenue dans BiathlonPronos ! » avec un bouton qui les inscrit directement dans la
+ligue avec une étape de départ de la saison active (Grand Bornand 2K26). Rejoint ou « Plus tard » :
+il ne revient plus (mémorisé dans le navigateur). Date du compte : `account_completed_at` pour un
+invité devenu joueur, sinon la création du compte. Pas de migration.

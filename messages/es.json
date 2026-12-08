@@ -1287,5 +1287,12 @@
     "dossardRouge_d": "Lo lleva el mejor jugador de la etapa en curso. Cada fin de semana, todos vuelven a empezar de cero.",
     "ligue_t": "Liga",
     "ligue_d": "Una clasificación privada entre amigos, además de la general. Créala y comparte su código."
+  },
+  "LeagueInvite": {
+    "title": "¡Bienvenido a BiathlonPronos!",
+    "text": "Te invitamos a unirte a la Liga especial Grand Bo 2K26, ¡donde la batalla por los dorsales amarillo y rojo va a ser feroz!",
+    "joinButton": "Unirme a la liga",
+    "later": "Más tarde",
+    "error": "No se pudo unir a la liga ahora. Inténtalo de nuevo en un momento."
   }
 }

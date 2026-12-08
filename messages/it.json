@@ -1287,5 +1287,12 @@
     "dossardRouge_d": "Lo indossa il miglior giocatore della tappa in corso. Ogni weekend si riparte tutti da zero.",
     "ligue_t": "Lega",
     "ligue_d": "Una classifica privata tra amici, oltre alla generale. Creala e condividi il codice."
+  },
+  "LeagueInvite": {
+    "title": "Benvenuto su BiathlonPronos!",
+    "text": "Ti invitiamo a entrare nella Lega speciale Grand Bo 2K26, dove la battaglia per i pettorali giallo e rosso sarà accesissima!",
+    "joinButton": "Entra nella lega",
+    "later": "Più tardi",
+    "error": "Impossibile entrare nella lega ora. Riprova tra un attimo."
   }
 }

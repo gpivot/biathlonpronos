@@ -1287,5 +1287,12 @@
     "dossardRouge_d": "Trägt der beste Spieler der laufenden Etappe. Jedes Wochenende fangen alle bei null an.",
     "ligue_t": "Liga",
     "ligue_d": "Eine private Wertung mit Freunden, zusätzlich zur Gesamtwertung. Erstelle sie und teile den Code."
+  },
+  "LeagueInvite": {
+    "title": "Willkommen bei BiathlonPronos!",
+    "text": "Tritt der Sonderliga Grand Bo 2K26 bei, in der der Kampf um das gelbe und das rote Trikot toben wird!",
+    "joinButton": "Liga beitreten",
+    "later": "Später",
+    "error": "Beitritt gerade nicht möglich. Versuche es gleich noch einmal."
   }
 }
