@@ -3,6 +3,7 @@ import {
   applyFuseeGachetteRules,
   computeIndividualRaceScore,
   computePepiteBonus,
+  isPepiteInPlay,
   computePursuitOdds,
   computeRelayScore,
   computeSeasonStreaks,
@@ -426,7 +427,8 @@ export async function recomputeSeasonStreaks(admin: SupabaseClient, seasonId: st
  * où elle termine dans le Top 10 pour la 1re fois de la saison, son score
  * (cote de la course × multiplicateur de rang, §1) s'ajoute en bonus. Elle
  * n'est ensuite plus réévaluée (bonus_claimed = true), sauf carte Talent : une Pépite réactivée
- * ou choisie avec Talent ne compte qu'à partir des courses parties après (active_from).
+ * ou choisie avec Talent ne compte qu'à partir des courses parties après (active_from). Toute
+ * Pépite ne compte que sur les courses parties après son choix (picked_at, migration 0057).
  */
 async function applyPepiteBonuses(
   admin: SupabaseClient,
@@ -444,11 +446,12 @@ async function applyPepiteBonuses(
 
   const { data: pepites } = await admin
     .from("pepites")
-    .select("user_id, sex, athlete_id, active_from")
+    .select("user_id, sex, athlete_id, active_from, picked_at")
     .eq("season_id", seasonId)
     .eq("bonus_claimed", false)
     .in("athlete_id", athleteIds);
-  const inPlay = (pepites ?? []).filter((p) => !p.active_from || new Date(p.active_from) <= new Date(race.locks_at));
+  // Choisie (picked_at) ou réactivée par Talent (active_from) après le départ : pas en jeu ici.
+  const inPlay = (pepites ?? []).filter((p) => isPepiteInPlay(p, race.locks_at));
   if (inPlay.length === 0) return;
 
   const { data: odds } = await admin

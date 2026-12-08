@@ -47,6 +47,20 @@ export function isPepiteEligibleOdds(allOdds: number[]): boolean {
   return allOdds.length > 0 && allOdds.every((v) => isPepiteEligible(Number(v)));
 }
 
+/**
+ * La Pépite est-elle en jeu sur une course partie à `raceLocksAt` ? Seulement si elle a été choisie
+ * (picked_at, migration 0057) et, pour la carte Talent, réactivée (active_from) avant le départ :
+ * pas de points rétroactifs sur une course renotée, ni de choix fait pendant la course.
+ * Une date absente (Pépites choisies avant 0057) ne restreint rien.
+ */
+export function isPepiteInPlay(
+  pepite: { picked_at?: string | null; active_from?: string | null },
+  raceLocksAt: string
+): boolean {
+  const start = new Date(raceLocksAt).getTime();
+  return [pepite.picked_at, pepite.active_from].every((d) => !d || new Date(d).getTime() <= start);
+}
+
 export function computePepiteBonus(oddsAtRace: number, rank: number, multiplier: 1 | 2 = 1): number {
   if (rank > 10) return 0;
   // Bonus ×2 perso du joueur sur la course, ou coefficient ×2 des Mondiaux/JO (non cumulables) :

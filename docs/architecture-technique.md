@@ -2021,3 +2021,20 @@ un pop-up « Bienvenue dans BiathlonPronos ! » avec un bouton qui les inscrit d
 ligue avec une étape de départ de la saison active (Grand Bornand 2K26). Rejoint ou « Plus tard » :
 il ne revient plus (mémorisé dans le navigateur). Date du compte : `account_completed_at` pour un
 invité devenu joueur, sinon la création du compte. Pas de migration.
+
+## Pépite : pas de points rétroactifs (08/12/2026, migration 0057)
+
+Contexte : réclamation d'une joueuse (Pépite déjà révélée et payée sur une course précédente, donc
+pas de bug). En vérifiant, un trou est apparu : la table `pepites` ne gardait pas la date du choix,
+et le bonus est calculé à la saisie des résultats avec les Pépites existant à cet instant. Une
+course passée ressaisie après coup pouvait donc payer une Pépite choisie après elle, et un joueur
+pouvait choisir sa Pépite pendant une course, avant la saisie des résultats.
+
+- Colonne `pepites.picked_at`, fixée par la base (trigger `pepites_picked_at`, horloge
+  `effective_now()`) à chaque insertion ou changement d'athlète, jamais par le joueur.
+- `applyPepiteBonuses` ne garde que les Pépites choisies (et, carte Talent, réactivées via
+  `active_from`) avant le départ de la course : `isPepiteInPlay` dans
+  `src/lib/scoring/seasonPredictions.ts`.
+- Pépites choisies avant la migration : `picked_at` vide, aucune restriction (comportement d'avant).
+- Confirmé par Guillaume : la Pépite ne se révèle qu'au premier top 10 après le choix ; les top 10
+  d'avant l'inscription ne comptent pas.
