@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { computePepiteBonus, computeSeasonPredictionScore, isPepiteEligible, isPepiteEligibleOdds } from "../seasonPredictions";
+import {
+  computePepiteBonus,
+  computeSeasonPredictionScore,
+  isPepiteEligible,
+  isPepiteEligibleOdds,
+  isPepiteInPlay,
+} from "../seasonPredictions";
 
 describe("computeSeasonPredictionScore", () => {
   it("applique le barème large du gros globe (1re à 5e)", () => {
@@ -43,5 +49,28 @@ describe("computePepiteBonus", () => {
 
   it("ne rapporte rien hors Top 10", () => {
     expect(computePepiteBonus(35, 11)).toBe(0);
+  });
+});
+
+describe("isPepiteInPlay", () => {
+  const race = "2026-12-04T13:15:00Z";
+
+  it("compte une Pépite choisie avant le départ", () => {
+    expect(isPepiteInPlay({ picked_at: "2026-11-24T22:40:00Z" }, race)).toBe(true);
+  });
+
+  it("ignore une Pépite choisie après le départ (course renotée, ou choix pendant la course)", () => {
+    expect(isPepiteInPlay({ picked_at: "2026-12-04T13:30:00Z" }, race)).toBe(false);
+    expect(isPepiteInPlay({ picked_at: "2026-12-05T09:00:00Z" }, race)).toBe(false);
+  });
+
+  it("ne restreint rien sans date (Pépites choisies avant la migration 0057)", () => {
+    expect(isPepiteInPlay({ picked_at: null, active_from: null }, race)).toBe(true);
+    expect(isPepiteInPlay({}, race)).toBe(true);
+  });
+
+  it("garde la règle de la carte Talent (active_from)", () => {
+    expect(isPepiteInPlay({ picked_at: "2026-11-24T22:40:00Z", active_from: "2026-12-05T09:00:00Z" }, race)).toBe(false);
+    expect(isPepiteInPlay({ picked_at: "2026-11-24T22:40:00Z", active_from: "2026-12-01T09:00:00Z" }, race)).toBe(true);
   });
 });
