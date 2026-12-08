@@ -1287,5 +1287,12 @@
     "dossardRouge_d": "Porté par le meilleur joueur de l'étape en cours. Chaque week-end, tout le monde repart de zéro pour le gagner.",
     "ligue_t": "Ligue",
     "ligue_d": "Un classement privé entre amis, en plus du général. Crée-la et partage son code."
+  },
+  "LeagueInvite": {
+    "title": "Bienvenue dans BiathlonPronos !",
+    "text": "On t'invite à rejoindre la Ligue spéciale Grand Bo 2K26, où la bataille pour les dossards jaune et rouge va faire rage !",
+    "joinButton": "Rejoindre la ligue",
+    "later": "Plus tard",
+    "error": "Impossible de rejoindre la ligue pour le moment. Réessaie dans un instant."
   }
 }

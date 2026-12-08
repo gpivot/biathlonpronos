@@ -1287,5 +1287,12 @@
     "dossardRouge_d": "Worn by the best player of the current stage. Every weekend, everyone starts from zero to win it.",
     "ligue_t": "League",
     "ligue_d": "A private ranking with friends, on top of the overall one. Create it and share its code."
+  },
+  "LeagueInvite": {
+    "title": "Welcome to BiathlonPronos!",
+    "text": "Join the special Grand Bo 2K26 League, where the battle for the yellow and red bibs is going to be fierce!",
+    "joinButton": "Join the league",
+    "later": "Later",
+    "error": "Couldn't join the league right now. Please try again in a moment."
   }
 }

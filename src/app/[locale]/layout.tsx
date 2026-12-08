@@ -4,6 +4,7 @@ import { NavigationTracker } from "@/components/NavigationTracker";
 import { PushRegistrar } from "@/components/PushRegistrar";
 import { LiveQuestionPopup } from "@/components/LiveQuestionInvite";
 import { LocaleSync } from "@/components/LocaleSync";
+import { LeagueInvitePopup } from "@/components/LeagueInvitePopup";
 import { GuestNavGuard } from "@/components/GuestNavGuard";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -71,6 +72,8 @@ export default async function LocaleLayout({
           <LocaleSync />
           {/* Invité « Je joue » : navigation grisée et pop-up d'inscription (10/11/2026). */}
           <GuestNavGuard />
+          {/* Nouveaux joueurs de la campagne du Grand-Bornand : invitation à la ligue Grand Bo 2K26 (08/12/2026). */}
+          <LeagueInvitePopup />
           {children}
         </NextIntlClientProvider>
         {/* Mesure d'audience Vercel Web Analytics (24/11/2026) : sans cookie, à activer dans le tableau de bord
