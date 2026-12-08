@@ -8,6 +8,7 @@ import { getClock } from "@/lib/clock";
 import { getPlayerBadges, type PlayerBadges } from "@/lib/playerBadges";
 import { getRacesStandings, getStandingsStages, isStageOngoing } from "@/lib/standings";
 import { PlayerBadgesRow } from "@/components/PlayerBadgesRow";
+import { getLeagueStart, getLeagueStartTotals, stagesFromLeagueStart, type LeagueStart } from "@/lib/leagueStart";
 import { CopyInviteButton } from "./CopyInviteButton";
 
 export const dynamic = "force-dynamic";
@@ -34,26 +35,32 @@ export default async function LeagueDetailPage({ params }: { params: Promise<{ l
   let leaderboard: { userId: string; pseudo: string; points: number }[] = [];
   let badges = new Map<string, PlayerBadges>();
   let ongoingStageLeaders = new Set<string>();
+  let leagueStart: LeagueStart | null = null;
   if (isMember && memberships && memberships.length > 0) {
     const memberIds = memberships.map((m) => m.user_id);
     const pseudoByUserId = new Map(memberships.map((m: any) => [m.user_id, m.profiles?.pseudo ?? "?"]));
 
     // Même total que le classement général (jokers de fin de saison compris une fois appliqués).
     const { now } = await getClock();
-    const [general, leagueBadges, stages] = await Promise.all([
-      getLeaderboard(supabase, league.season_id),
+    leagueStart = await getLeagueStart(supabase, leagueId);
+    const [general, leagueBadges, allStages] = await Promise.all([
+      // Ligue avec une étape de départ : ses propres totaux, à partir de cette étape.
+      leagueStart ? Promise.resolve([]) : getLeaderboard(supabase, league.season_id),
       // Dossards rouges de la ligue : mêmes règles que le Classement, entre membres seulement.
       getPlayerBadges(supabase, league.season_id, now, memberIds),
       getStandingsStages(supabase, league.season_id, now),
     ]);
     badges = leagueBadges;
+    const stages = stagesFromLeagueStart(allStages, leagueStart);
     const ongoingStage = stages.find((s) => s.countsInStandings !== false && isStageOngoing(s));
     if (ongoingStage) {
       const members = memberIds.map((userId) => ({ userId, pseudo: pseudoByUserId.get(userId) ?? "?" }));
       const rows = await getRacesStandings(supabase, ongoingStage.races, members, false);
       ongoingStageLeaders = new Set(rows.filter((r) => r.rank === 1 && r.points > 0).map((r) => r.userId));
     }
-    const totals = new Map(general.map((row) => [row.userId, row.points]));
+    const totals = leagueStart
+      ? await getLeagueStartTotals(supabase, leagueId)
+      : new Map(general.map((row) => [row.userId, row.points]));
 
     leaderboard = memberIds
       .map((userId) => ({ userId, pseudo: pseudoByUserId.get(userId) ?? "?", points: totals.get(userId) ?? 0 }))
@@ -83,6 +90,12 @@ export default async function LeagueDetailPage({ params }: { params: Promise<{ l
               </div>
               <CopyInviteButton leagueName={league.name} code={league.invite_code} />
             </div>
+
+            {leagueStart && (
+              <div className="-mt-1 px-1 text-[12px] text-text-dim">
+                {t("startStageInfo", { location: leagueStart.location })}
+              </div>
+            )}
 
             <div className="flex flex-col gap-2">
               {leaderboard.map((row, index) => (

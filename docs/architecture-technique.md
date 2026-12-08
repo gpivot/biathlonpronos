@@ -1993,3 +1993,22 @@ recalculées de la poursuite d'Hochfilzen au lieu de celles de son CSV. « Le CS
 - Un biathlète sans cote poursuite de base n'a pas de cote recalculée (avant, il en recevait une à
   partir de sa cote sprint) et n'est donc pas proposé en poursuite.
 
+
+## Ligue avec une étape de départ (décembre 2026, migration 0056)
+
+Demande de Guillaume (08/12/2026) pour la campagne du Grand-Bornand : la ligue « Grand Bornand
+2K26 » ne compte que les étapes à partir du Grand-Bornand, pour que tous ses membres y partent de
+zéro, même ceux qui jouaient déjà. Le classement général et les autres ligues ne changent pas.
+
+- Colonne `leagues.start_stage_id` (vide = toute la saison, cas de toutes les autres ligues). La
+  migration 0056 la règle pour la ligue Grand Bornand 2K26. Pas d'écran admin pour l'instant :
+  pour une autre ligue, une ligne SQL `update leagues set start_stage_id = …`.
+- Fonction SQL `league_points(league_id)` : somme du `score_ledger` des membres, restreinte aux
+  courses (et à leurs questions bonus) des étapes qui commencent le jour de l'étape de départ ou
+  après. Étapes « Autre (×0) » exclues comme partout. Utilisée par la page de la ligue et par le
+  Classement en portée Ligue / Saison (`src/lib/leagueStart.ts`).
+- En portée Ligue / Par étapes, les étapes d'avant le départ n'apparaissent pas dans le menu.
+- **À confirmer :** les points de fin de saison (globes, lignes `season_prediction_category`)
+  comptent aussi dans la ligue, puisque les pronos de saison restent ouverts jusqu'au
+  Grand-Bornand. Les jokers de fin de saison ne sont pas appliqués dans une telle ligue (ils portent
+  sur toute la saison). Les dossards rouges et autres badges de la ligue restent ceux de la saison.

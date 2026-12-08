@@ -28,6 +28,7 @@ import { StandingsFilters, type StandingsFilterOptions, type StandingsFilterStat
 import { seasonHasFinishedRace } from "@/lib/streakCounter";
 import { getPlayerJokers } from "@/lib/seasonView";
 import { JokersCard } from "@/components/JokersCard";
+import { getLeagueStart, getLeagueStartTotals, stagesFromLeagueStart } from "@/lib/leagueStart";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,9 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
   // Filtres demandés dans l'URL, ramenés à des valeurs valides.
   const scope: StandingsFilterState["scope"] = query.portee === "ligue" ? "league" : "general";
   const leagueId = scope === "league" ? leagues.find((l) => l.id === query.ligue)?.id ?? leagues[0]?.id ?? null : null;
+  // Ligue avec une étape de départ (ex. Grand Bornand 2K26) : les étapes d'avant n'y existent pas.
+  const leagueStart = leagueId ? await getLeagueStart(supabase, leagueId) : null;
+  if (leagueStart) stages = stagesFromLeagueStart(stages, leagueStart);
   const period: StandingsFilterState["period"] = query.periode === "etapes" ? "stages" : "season";
   const stage = period === "stages" ? stages.find((s) => s.id === query.etape) ?? stages.find((s) => s.id === pickDefaultStandingsStageId(stages)) ?? null : null;
   const race = stage?.races.find((r) => r.id === query.course) ?? null;
@@ -141,13 +145,18 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
       ]);
       streaks = currentStreaks;
       ongoingStageLeaders = new Set(ongoingRows.filter((r) => r.rank === 1 && r.points > 0).map((r) => r.userId));
-      rows = buildStandings([...leaderboard, ...registered.map((p) => ({ ...p, points: 0 }))], members, null);
+      const seasonEntries =
+        leagueId && leagueStart
+          ? Array.from(await getLeagueStartTotals(supabase, leagueId)).map(([id, points]) => ({ userId: id, pseudo: members?.find((m) => m.userId === id)?.pseudo ?? "?", points }))
+          : leaderboard;
+      rows = buildStandings([...seasonEntries, ...registered.map((p) => ({ ...p, points: 0 }))], members, null);
     } else if (stage) {
       // Pronostics jamais affichés sous le pseudo : on les voit dans le pop-up du joueur (Guillaume, 26/11/2026).
       rows = await getRacesStandings(supabase, race ? [race] : stage.races, members, false);
     }
   }
 
+  const leagueStartInfo = leagueStart ? t("leagueStartInfo", { location: leagueStart.location }) : null;
   const emptyMessage = period === "season" ? t("emptyState") : stage ? t("emptyStage") : t("noStages");
 
   return (
@@ -199,6 +208,8 @@ export default async function ClassementPage({ searchParams }: { searchParams: P
         )}
 
         <StandingsFilters state={state} options={options} />
+
+        {leagueStartInfo && <div className="-mt-2 px-1 text-[12px] text-text-dim">{leagueStartInfo}</div>}
 
         {period === "stages" && stage?.countsInStandings === false && (
           <div className="-mt-2 px-1 text-[12px] text-text-dim">{t("offStandingsStageInfo")}</div>
