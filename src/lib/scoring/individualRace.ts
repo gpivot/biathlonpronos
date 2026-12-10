@@ -153,11 +153,13 @@ export function computeIndividualRaceScore(
   // Les valeurs par biathlète du breakdown restent brutes ; le total, lui, est multiplié.
   const fuseeGachetteBonus = (fuseeCardBonus + gachetteCardBonus) * cardMultiplier;
 
+  // Bonus ×2 perso ou coefficient Mondiaux/JO : ils doublent le total de la course, bonus Top 3 /
+  // Top 5 / Top 10 et Prono parfait compris (Guillaume, 10/12/2026). Les montants du breakdown restent
+  // bruts (100/50/20/200) ; le total, lui, est multiplié. La question bonus reste à part (hors moteur).
   const total =
     Object.values(perAthlete).reduce((sum, v) => sum + v, 0) +
     fuseeGachetteBonus +
-    combinationBonus +
-    pronoParfaitBonus +
+    (combinationBonus + pronoParfaitBonus) * globalMultiplier +
     specialMalus;
 
   return {
@@ -167,6 +169,8 @@ export function computeIndividualRaceScore(
       base,
       combinationBonus,
       pronoParfaitBonus,
+      // Bonus Top 3/5/10 et Prono parfait doublés dans le total (repère pour la migration 0058).
+      ...(globalMultiplier === 2 && combinationBonus + pronoParfaitBonus > 0 ? { bonusesDoubled: true } : {}),
       specialMalus,
       ...(missingPicks > 0 ? { missingPicks } : {}),
       fuseeGachetteBonus,

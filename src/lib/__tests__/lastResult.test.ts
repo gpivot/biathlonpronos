@@ -57,7 +57,10 @@ function expectSameAsEngine(input: IndividualRaceScoringInput) {
   }
   const extras = computeIndividualExtras(engine.breakdown).reduce((s, e) => s + e.points, 0);
   const picks = Object.values(rebuilt).reduce<number>((s, v) => s + (v ?? 0), 0);
-  expect(picks + extras).toBe(engine.total);
+  // Bonus ×2 / coeff. Mondiaux : Top 3/5/10 et Prono parfait doublés, le doublement va sur la ligne ×2.
+  const doubled = input.stageCoefficient === 2 || input.bonusX2Active;
+  const bonusGain = doubled ? (engine.breakdown.combinationBonus ?? 0) + (engine.breakdown.pronoParfaitBonus ?? 0) : 0;
+  expect(picks + extras + bonusGain).toBe(engine.total);
 }
 
 describe("encart Dernier résultat : points par athlète", () => {
@@ -82,6 +85,8 @@ describe("encart Dernier résultat : points par athlète", () => {
       baseInput({ specialRule: "fete_nationale", nationalDayTeam: { nationCode: "FRA", sex: "H" }, bonusX2Active: true })
     ));
   it("podium complet (bonus de combinaison)", () => expectSameAsEngine(baseInput({ predictedAthleteIds: ["a", "b", "e"] })));
+  it("podium complet avec le bonus ×2 (bonus Top 3 et Prono parfait doublés)", () =>
+    expectSameAsEngine(baseInput({ predictedAthleteIds: ["a", "b", "e"], bonusX2Active: true })));
 });
 
 describe("points du barème dans le classement d'une course", () => {
