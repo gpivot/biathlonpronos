@@ -601,6 +601,7 @@
     "noPredictionMessage": "Non hai fatto un pronostico per questa gara.",
     "bonusX2Badge": "Bonus ×2 attivo",
     "adminEnterResultsButton": "Inserisci i risultati (admin)",
+    "adminPredictionCount": "Admin · {count, plural, =0 {nessun pronostico} one {# pronostico inserito} other {# pronostici inseriti}}",
     "pointsEarnedLabel": "I tuoi punti in questa gara",
     "resultsTitle": "Risultati",
     "noResultsMessage": "Risultati non ancora inseriti.",

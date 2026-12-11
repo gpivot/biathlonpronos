@@ -601,6 +601,7 @@
     "noPredictionMessage": "You didn't make a prediction for this race.",
     "bonusX2Badge": "×2 bonus active",
     "adminEnterResultsButton": "Enter results (admin)",
+    "adminPredictionCount": "Admin · {count, plural, =0 {no predictions yet} one {# prediction entered} other {# predictions entered}}",
     "pointsEarnedLabel": "Your points for this race",
     "resultsTitle": "Results",
     "noResultsMessage": "Results not entered yet.",

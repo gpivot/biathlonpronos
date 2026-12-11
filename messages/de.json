@@ -601,6 +601,7 @@
     "noPredictionMessage": "Du hast für dieses Rennen keinen Tipp abgegeben.",
     "bonusX2Badge": "×2-Bonus aktiv",
     "adminEnterResultsButton": "Ergebnisse eintragen (Admin)",
+    "adminPredictionCount": "Admin · {count, plural, =0 {noch keine Tipps} one {# Tipp abgegeben} other {# Tipps abgegeben}}",
     "pointsEarnedLabel": "Deine Punkte für dieses Rennen",
     "resultsTitle": "Ergebnisse",
     "noResultsMessage": "Ergebnisse noch nicht eingetragen.",

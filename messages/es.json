@@ -601,6 +601,7 @@
     "noPredictionMessage": "No hiciste ningún pronóstico para esta carrera.",
     "bonusX2Badge": "Bonus ×2 activo",
     "adminEnterResultsButton": "Introducir resultados (admin)",
+    "adminPredictionCount": "Admin · {count, plural, =0 {ningún pronóstico} one {# pronóstico registrado} other {# pronósticos registrados}}",
     "pointsEarnedLabel": "Tus puntos en esta carrera",
     "resultsTitle": "Resultados",
     "noResultsMessage": "Resultados aún no introducidos.",

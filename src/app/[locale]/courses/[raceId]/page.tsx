@@ -432,6 +432,12 @@ export default async function RacePage({
               })}
             </div>
           )}
+          {/* Réservé aux admins : nombre de pronostics saisis (rendu côté serveur, jamais envoyé aux autres). */}
+          {isAdmin && pickShareData && (
+            <div className="w-fit rounded-full border border-ice/40 bg-ice/10 px-2.5 py-1 font-display text-[11px] font-bold text-ice">
+              {t("adminPredictionCount", { count: pickShareData.total })}
+            </div>
+          )}
         </div>
 
         {opinion && <RaceOpinion title={t("opinionTitle")} text={opinion} />}
