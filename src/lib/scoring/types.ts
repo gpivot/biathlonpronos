@@ -74,6 +74,8 @@ export interface IndividualRaceScoringResult {
     base: Record<string, number>;
     combinationBonus: number;
     pronoParfaitBonus: number;
+    /** Bonus ×2 perso ou coeff. Mondiaux/JO : combinationBonus et pronoParfaitBonus (montants simples) comptent double dans le total. */
+    bonusesDoubled?: boolean;
     specialMalus: number;
     /** Tour de péna : biathlètes non pronostiqués (5 tours d'office chacun), déjà compris dans specialMalus. */
     missingPicks?: number;

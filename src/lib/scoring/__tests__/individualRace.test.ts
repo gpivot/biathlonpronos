@@ -625,3 +625,43 @@ describe("computeIndividualRaceScore — Fête nationale", () => {
     expect(result.breakdown.nationalDayBoostedAthleteIds).toEqual([]);
   });
 });
+
+describe("computeIndividualRaceScore — bonus ×2 sur les bonus de combinaison (10/12/2026)", () => {
+  // Pronostic a (1er, cote 4), b (2e, cote 5), c (7e, cote 6) ; z (3e, cote 100) n'est pas choisi :
+  // 100 + 90 + 24 = 214 pts au barème, bonus Top 10 de 20.
+  const results: AthleteRaceResult[] = [
+    { athleteId: "a", rank: 1 },
+    { athleteId: "b", rank: 2 },
+    { athleteId: "z", rank: 3 },
+    { athleteId: "c", rank: 7 },
+  ];
+  const odds = { a: 4, b: 5, c: 6, z: 100 };
+  const input = (o: Partial<IndividualRaceScoringInput> = {}) =>
+    baseInput({ predictedAthleteIds: ["a", "b", "c"], results, oddsByAthleteId: odds, ...o });
+
+  it("sans ×2 : 214 + 20 = 234", () => {
+    expect(computeIndividualRaceScore(input()).total).toBe(234);
+  });
+
+  it("bonus ×2 perso : tout est doublé, bonus Top 10 compris (468, et non 448)", () => {
+    const result = computeIndividualRaceScore(input({ bonusX2Active: true }));
+    expect(result.total).toBe(468);
+    // Le détail garde le montant simple du palier (sert à l'afficher Top 3/5/10).
+    expect(result.breakdown.combinationBonus).toBe(20);
+  });
+
+  it("coefficient Mondiaux/JO : même chose, sans cumul avec le ×2 perso", () => {
+    expect(computeIndividualRaceScore(input({ stageCoefficient: 2 })).total).toBe(468);
+    expect(computeIndividualRaceScore(input({ stageCoefficient: 2, bonusX2Active: true })).total).toBe(468);
+  });
+
+  it("Prono parfait doublé : 200 devient 400", () => {
+    // a, b, c sont cette fois les 3 meilleurs scores possibles du Top 10.
+    const perfect = { a: 4, b: 5, c: 6, z: 1 };
+    const without = computeIndividualRaceScore(input({ oddsByAthleteId: perfect }));
+    const withX2 = computeIndividualRaceScore(input({ oddsByAthleteId: perfect, bonusX2Active: true }));
+    expect(without.breakdown.pronoParfaitBonus).toBe(200);
+    expect(without.total).toBe(214 + 200);
+    expect(withX2.total).toBe(2 * (214 + 200));
+  });
+});

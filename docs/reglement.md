@@ -124,7 +124,7 @@ Les pronostics Meilleur jeune et Meilleure nation utilisent un barème plus réd
 
 Chaque joueur dispose d'un Bonus ×2 utilisable 3 fois pendant la saison, sur les étapes de Coupe du Monde, pas sur les Championnats du Monde ou les JO qui comptent déjà double.
 
-Avant le départ d'une course individuelle ou d'un relais, tu peux décider de l'activer. Tous les points obtenus grâce à ton pronostic sur cette course sont alors doublés. À toi de choisir le bon moment. Une fois utilisé, le bonus est définitivement consommé.
+Avant le départ d'une course individuelle ou d'un relais, tu peux décider de l'activer. Tous les points obtenus grâce à ton pronostic sur cette course sont alors doublés, bonus Top 3 / Top 5 / Top 10 et Prono parfait compris (précisé le 10/12/2026). Seule la question bonus reste à part, jamais doublée. À toi de choisir le bon moment. Une fois utilisé, le bonus est définitivement consommé.
 
 Le bonus ×2 ne pourra pas être utilisé sur les courses « spéciales » avec un bonus ou un malus à la clé.
 

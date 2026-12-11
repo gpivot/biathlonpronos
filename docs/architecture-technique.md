@@ -29,6 +29,12 @@ Implémenté dans `supabase/migrations/0001_init.sql` — s'y référer pour le 
 4. Malus des courses spéciales (tour de péna / brouillard / t'es collé) si la course est marquée comme telle.
 5. Effets des bonus actifs de l'utilisateur : bonus ×2 saison, carte "Ça farte" (×3 sur un athlète), carte "Balle de pioche" (4 choix, 3 meilleurs comptent).
 6. Coefficient ×2 Mondiaux/JO appliqué à l'ensemble du score de la course (non cumulable avec le bonus ×2 personnel).
+   **Bonus ×2 perso et coefficient Mondiaux/JO doublent aussi le bonus Top 3/Top 5/Top 10 et le Prono
+   parfait** (Guillaume, 10/12/2026 ; jusque-là ils étaient ajoutés sans être doublés). La question
+   bonus reste hors multiplicateur. Le détail (`breakdown`) garde les montants simples (100/50/20/200,
+   pour reconnaître le palier) avec le repère `bonusesDoubled` ; l'écran de course range le doublement
+   dans la ligne « Bonus ×2 actif ». Migration 0058 : rattrapage des courses déjà notées. La carte
+   Équipe (cotes ajoutées) n'est pas doublée (à confirmer).
 7. **Bonus Team Nation** : si l'un des athlètes pronostiqués par l'utilisateur appartient à sa nation/sexe favori(te) ET que la course a lieu dans le pays de cette nation, les points obtenus via cet athlète (étapes 2-6 comprises) sont doublés.
 8. **Bonus Aspiration** : calculé indépendamment des choix de l'utilisateur, à partir du nombre d'athlètes de sa nation/sexe favori(te) classés Top 10 sur la course (2 → +20, 3 → +50, 4+ → +100), et ajouté à son score.
 9. Bonus Fusée / Gâchette si l'un des athlètes choisis correspond à la performance du jour.
