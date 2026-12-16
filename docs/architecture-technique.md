@@ -2077,3 +2077,28 @@ joueurs** :
 schéma, exposé dans Supabase > API > Exposed schemas), préférences de notification par sport, choix
 du sport à l'inscription et dans la navigation. **À confirmer** : quand un joueur devient-il
 joueur d'un sport (à l'inscription, au premier pronostic, ou en le choisissant) ?
+
+## Compartiment vélo : schéma Postgres `velo` (16/12/2026, migration 0060)
+
+Le jeu VéloPronos rejoint la même base, dans son propre schéma `velo`, sans toucher aux tables du
+biathlon (schéma `public`). `0060_compartiment_velo.sql` est l'état final de la base VéloPronos
+(migrations BiathlonPronos 0001-0041 + VéloPronos 0042-0060, dépôt `gpivot/velopronos` au 15/12),
+obtenu par `pg_dump` puis déplacé de `public` vers `velo`. Vérifié sur une copie locale : structure
+identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors objets communs.
+
+- **Communs, restent dans `public`** : `profiles`, `push_tokens`, `support_messages`,
+  `notification_preferences`, et les fonctions des comptes (`handle_new_user`, `is_guest`,
+  `limit_anonymous_signups`, `player_emails`, `protect_signup_pending`, `purge_anonymous_users`).
+  Les tables `velo.*` pointent vers `public.profiles`.
+- Fonctions `velo.*` en `search_path = velo, public`.
+- Le modèle coureurs/cotes de VéloPronos suit déjà celui du biathlon, comme le souhaite Guillaume
+  (16/12) : liste générale des coureurs de la saison (par équipe) avec leurs cotes par type
+  d'étape (`odds.stage_id` null), recopiées pour les engagés de chaque course (`stage_riders`).
+- Côté code : `supabase.schema('velo')`, ce qui demande d'ajouter `velo` aux « Exposed schemas »
+  de Supabase (Settings > API).
+- **À reprendre au portage du code** : `public.purge_anonymous_users` ne regarde que
+  `public.predictions` pour juger un invité actif ; un invité qui ne joue qu'au vélo serait purgé
+  au bout de 60 jours. Notifications (`notification_sends`, dans `velo`) et préférences (communes)
+  à revoir par sport.
+- Base de test `lesbonspronos-test` : migrations biathlon 0001-0059 puis 0060. Base de prod : pas
+  avant la fin du portage du code.
