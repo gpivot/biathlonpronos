@@ -61,7 +61,7 @@ export const getAuthUser = cache(() => createClient().auth.getUser());
 export function createAdminClient(): SupabaseClient {
   return createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    (process.env.TEST_SUPABASE_URL ? process.env.TEST_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY)!,
     { auth: { persistSession: false }, db: { schema: "velo" } }
   ) as unknown as SupabaseClient;
 }
