@@ -3,6 +3,7 @@ import {
   canPlayCard,
   cardsOnRace,
   computeEquipeBonus,
+  equipeBonusWithX2,
   isCardUnlocked,
   offeredCards,
   describeCard,
@@ -308,5 +309,12 @@ describe("Mondiaux / JO et cumul avec Ça farte (Guillaume, 04/11/2026)", () => 
     const withCaFarte = [card({ id: "g", card_type: "gachette" }), card({ id: "c", card_type: "ca_farte", status: "used", used_on_race_id: "poursuiteH" })];
     expect(canPlayStageCard("gachette", "etape1", withCaFarte, races, before)).toBe(false);
     expect(canPlayStageCard("gachette", "etape2", withCaFarte, races, before)).toBe(true);
+  });
+});
+
+describe("carte Équipe et bonus ×2 (16/12/2026)", () => {
+  it("doublée par le ×2 perso, comme tout le résultat de la course", () => {
+    expect(equipeBonusWithX2(44, true)).toBe(88);
+    expect(equipeBonusWithX2(44, false)).toBe(44);
   });
 });
