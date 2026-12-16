@@ -1,6 +1,6 @@
 {
   "Metadata": {
-    "title": "BiathlonPronos",
+    "title": "%BRAND%",
     "description": "Predict biathlon races. Challenge your friends."
   },
   "Nav": {
@@ -161,7 +161,7 @@
     "mockX2": "3 ×2 boosts",
     "faqEyebrow": "Questions?",
     "faqTitle": "Everything to know before the start",
-    "faq_free_q": "Is BiathlonPronos really free?",
+    "faq_free_q": "Is %BRAND% really free?",
     "faq_free_a": "Yes, 100%. No real money, no cash prizes: you play for fun, glory and the yellow bib.",
     "faq_account_q": "Do I need an account to start?",
     "faq_account_a": "Not right away. Tap \"I'm in\": the next race opens and you make your picks. You're only asked for an account when you confirm, with a simple code sent by email, no password.",
@@ -195,7 +195,7 @@
     "footerFaq": "FAQ",
     "footerSignIn": "Sign in",
     "footerLegal": "Legal",
-    "footerDisclaimer": "BiathlonPronos is an independent biathlon prediction game. No real money wagered. No financial winnings.",
+    "footerDisclaimer": "%BRAND% is an independent biathlon prediction game. No real money wagered. No financial winnings.",
     "footerSupport": "Support",
     "footerPrivacy": "Privacy policy",
     "footerTerms": "Terms",
@@ -400,14 +400,14 @@
     "emailTo": "Emails go to {email}",
     "appleRelay": "Address hidden by Apple: it forwards our emails to you.",
     "appInstalled": "App installed on {count, plural, one {# phone} other {# phones}}",
-    "getApp": "Install the BiathlonPronos app on your phone to also get alerts, including live bonus questions.",
+    "getApp": "Install the %BRAND% app on your phone to also get alerts, including live bonus questions.",
     "notificationsSaveError": "Setting not saved, please try again.",
     "deleteConfirmTitle": "Delete your account for good?",
     "deleteConfirmBody": "Your profile, predictions, points, cards and league places will be erased right away. Leagues you created pass to their longest-standing member. This cannot be undone.",
     "deleteConfirmButton": "Delete my account",
     "deleteCancel": "Cancel",
     "deleting": "Deleting…",
-    "deleteError": "Deletion failed. Try again, or write to contact@biathlonpronos.fr.",
+    "deleteError": "Deletion failed. Try again, or write to %CONTACT_EMAIL%.",
     "suggestChange": "Suggest a change",
     "suggestChangeHint": "Spotted a mistake or have an idea? Write to us, we reply here",
     "avatarChange": "Change picture",
@@ -488,7 +488,7 @@
     "inviteCopied": "Copied! Paste it into WhatsApp",
     "copyInviteHint": "A message ready to paste into WhatsApp, texts…",
     "inviteCopyError": "Copying didn't work: type the code in by hand.",
-    "inviteMessage": "🎯 Join my league \"{name}\" on BiathlonPronos, the biathlon prediction game!\n\n1. Sign up at {url}\n2. Go to the Leagues tab, \"Join with a code\"\n3. Enter the code: {code}\n\nYour turn to play! 🏆"
+    "inviteMessage": "🎯 Join my league \"{name}\" on %BRAND%, the biathlon prediction game!\n\n1. Sign up at {url}\n2. Go to the Leagues tab, \"Join with a code\"\n3. Enter the code: {code}\n\nYour turn to play! 🏆"
   },
   "Classement": {
     "title": "Standings",
@@ -654,7 +654,7 @@
     "countdownUnitHours": "h",
     "countdownUnitMinutes": "min",
     "countdownUnitSeconds": "s",
-    "opinionTitle": "BiathlonPronos' take",
+    "opinionTitle": "%BRAND%' take",
     "bonusQuestionsLine": "Bonus questions",
     "malusScale_tour_de_pena_4": "Biathlete not picked → 5 loops, -100 pts (no pick at all: -300)",
     "offStandingsNotice": "Unranked race: it has its own ranking, but its points don't count towards the season (no red bib, bonus card, ×2 or Hidden Diamond).",
@@ -746,7 +746,7 @@
     "subtitle": "We're here to help",
     "contactTitle": "Contact us",
     "contactBody": "For any question, technical issue or account deletion request, contact us directly by email.",
-    "email": "contact@biathlonpronos.fr",
+    "email": "%CONTACT_EMAIL%",
     "delayTitle": "Response time",
     "delayBody": "We usually reply within 24 to 48 hours on working days.",
     "typesTitle": "Types of requests",
@@ -777,25 +777,25 @@
       }
     ],
     "helpTitle": "Help & Rules",
-    "helpBody": "Read the rules for how the game works, points calculation, bonus cards and every BiathlonPronos feature.",
+    "helpBody": "Read the rules for how the game works, points calculation, bonus cards and every %BRAND% feature.",
     "helpButton": "See help",
     "back": "Home",
     "privacy": "Privacy policy",
     "terms": "Terms",
     "deleteTitle": "Delete your account",
     "deleteSteps": [
-      "In the app or on the website, open your profile, tap “Delete my account” and confirm. You can also write to contact@biathlonpronos.fr from your account's email address.",
+      "In the app or on the website, open your profile, tap “Delete my account” and confirm. You can also write to %CONTACT_EMAIL% from your account's email address.",
       "Your account and data are deleted immediately (within 30 days at most for an email request)."
     ],
     "deleteData": "Deleted: your account (email, first name, last name, username), your predictions and points, your league memberships, your settings and notification tokens. No personal data is kept after this period."
   },
   "SupportMessages": {
-    "title": "Conversation with BiathlonPronos",
-    "loginRequired": "Sign in to write to the BiathlonPronos team.",
+    "title": "Conversation with %BRAND%",
+    "loginRequired": "Sign in to write to the %BRAND% team.",
     "emptyTitle": "Suggest a change",
     "emptyBody": "A mistake in a result, an odd or a name? An idea to improve the game? Write to us here: we reply in the app, and you get a notification if you have it on your phone.",
     "placeholderFirst": "Write your message…",
-    "placeholderReply": "Reply to BiathlonPronos…",
+    "placeholderReply": "Reply to %BRAND%…",
     "send": "Send",
     "invalid": "Empty or too long message (2,000 characters max).",
     "tooMany": "Lots of messages in a short time: try again in an hour.",
@@ -809,7 +809,7 @@
       {
         "title": "1. Introduction",
         "paragraphs": [
-          "BiathlonPronos (\"the Application\") respects its users' privacy. This privacy policy explains what personal data is collected, how it is used, and what your rights are."
+          "%BRAND% (\"the Application\") respects its users' privacy. This privacy policy explains what personal data is collected, how it is used, and what your rights are."
         ]
       },
       {
@@ -896,13 +896,13 @@
       {
         "title": "1. Purpose",
         "paragraphs": [
-          "These Terms of Use govern the use of the BiathlonPronos web application (hereinafter \"the Application\"). By accessing the Application, you accept these Terms without reservation."
+          "These Terms of Use govern the use of the %BRAND% web application (hereinafter \"the Application\"). By accessing the Application, you accept these Terms without reservation."
         ]
       },
       {
         "title": "2. Description of the service",
         "paragraphs": [
-          "BiathlonPronos is a biathlon race prediction application allowing users to:"
+          "%BRAND% is a biathlon race prediction application allowing users to:"
         ],
         "bullets": [
           "Predict the best-placed biathletes and nations in each race",
@@ -930,7 +930,7 @@
       {
         "title": "4. Game rules",
         "paragraphs": [
-          "BiathlonPronos is a prediction game with no real money involved. No financial gain is associated with performance in the application. It is a prediction game for fun and community."
+          "%BRAND% is a prediction game with no real money involved. No financial gain is associated with performance in the application. It is a prediction game for fun and community."
         ],
         "link": {
           "href": "/regles",
@@ -955,7 +955,7 @@
       {
         "title": "6. Intellectual property",
         "paragraphs": [
-          "All elements of the Application (texts, graphics, logo, code) are the property of BiathlonPronos. Any reproduction, even partial, without written permission is prohibited."
+          "All elements of the Application (texts, graphics, logo, code) are the property of %BRAND%. Any reproduction, even partial, without written permission is prohibited."
         ]
       },
       {
@@ -971,7 +971,7 @@
       {
         "title": "8. Limitation of liability",
         "paragraphs": [
-          "BiathlonPronos strives to ensure the availability and reliability of the Application, but cannot guarantee uninterrupted availability. We cannot be held liable for technical failures beyond our control, nor for changes to the official race calendar or results."
+          "%BRAND% strives to ensure the availability and reliability of the Application, but cannot guarantee uninterrupted availability. We cannot be held liable for technical failures beyond our control, nor for changes to the official race calendar or results."
         ]
       },
       {
@@ -1108,7 +1108,7 @@
     "noRace": "No race is open for predictions right now.",
     "seeCalendar": "See the calendar",
     "lockedTitle": "Sign up to go further",
-    "lockedBody": "<link>Sign up for free by clicking here</link> to discover everything BiathlonPronos has to offer: standings, leagues with friends, season predictions, bonus cards…",
+    "lockedBody": "<link>Sign up for free by clicking here</link> to discover everything %BRAND% has to offer: standings, leagues with friends, season predictions, bonus cards…",
     "lockedSignUp": "Sign up for free",
     "lockedSignIn": "I already have an account",
     "lockedContinue": "Continue my prediction",
@@ -1161,17 +1161,17 @@
     "resultsPushTitle": "🏁 Results: {race}",
     "resultsPushBody": "{location}: you score {points, plural, one {# pt} other {# pts}}. See the details and the standings.",
     "weeklySubject": "🏁 Your biathlon week: {points, plural, one {# pt} other {# pts}}",
-    "weeklyTitle": "Your week on BiathlonPronos",
+    "weeklyTitle": "Your week on %BRAND%",
     "weeklyIntro": "Here are your points for this week's races.",
     "weeklyNotPlayed": "not played",
     "weeklyPoints": "{points, plural, one {# pt} other {# pts}}",
     "weeklyTotal": "Week total",
     "weeklyButton": "See the standings",
-    "newsButton": "Open BiathlonPronos",
-    "footer": "You're receiving this email because you play BiathlonPronos.",
+    "newsButton": "Open %BRAND%",
+    "footer": "You're receiving this email because you play %BRAND%.",
     "manage": "Manage my notifications",
     "unsubscribe": "Stop receiving these emails",
-    "supportReplyPushTitle": "💬 BiathlonPronos replied to you",
+    "supportReplyPushTitle": "💬 %BRAND% replied to you",
     "guestResultsSubject": "🏁 {race} in {location}: your score is ready",
     "guestResultsTitle": "Your score is ready!",
     "guestResultsBody": "The {race} in {location} is over. Discover your score and how your points were earned.",
@@ -1242,8 +1242,8 @@
   },
   "Social": {
     "title": "Follow us",
-    "instagram": "BiathlonPronos on Instagram (opens in a new tab)",
-    "facebook": "BiathlonPronos on Facebook (opens in a new tab)"
+    "instagram": "%BRAND% on Instagram (opens in a new tab)",
+    "facebook": "%BRAND% on Facebook (opens in a new tab)"
   },
   "Glossary": {
     "title": "Glossary",
@@ -1290,7 +1290,7 @@
     "ligue_d": "A private ranking with friends, on top of the overall one. Create it and share its code."
   },
   "LeagueInvite": {
-    "title": "Welcome to BiathlonPronos!",
+    "title": "Welcome to %BRAND%!",
     "text": "Join the special Grand Bo 2K26 League, where the battle for the yellow and red bibs is going to be fierce!",
     "joinButton": "Join the league",
     "later": "Later",

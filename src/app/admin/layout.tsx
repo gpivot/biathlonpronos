@@ -9,8 +9,9 @@ import { AdminNav } from "@/components/AdminNav";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { AdminFeedbackProvider } from "./_components/AdminFeedback";
 import "../globals.css";
+import { BRAND } from "@/config/brand";
 
-export const metadata: Metadata = { title: "BiathlonPronos — Admin" };
+export const metadata: Metadata = { title: `${BRAND.name} — Admin` };
 
 // Comme le reste du site : sans viewport-fit=cover, env(safe-area-inset-*) vaut 0 dans l'appli
 // iPhone et le haut de l'admin passe sous la barre d'état (flèche retour impossible à toucher).

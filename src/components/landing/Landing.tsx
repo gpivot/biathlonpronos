@@ -4,6 +4,7 @@ import { AppleIcon, LogoMark, PlayIcon } from "@/components/icons";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { FaqList } from "@/components/FaqList";
 import { SocialLinks } from "@/components/SocialLinks";
+import { BRAND } from "@/config/brand";
 import { LeagueMockup, PickMockup, ScoreMockup, StrategyMockup } from "./Mockups";
 
 // Page d'accueil visiteur (non connecté) : accroche avec les boutons « Je crée mon compte » (principal) / « Je teste le jeu », puis 4 points
@@ -214,9 +215,9 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   );
 }
 
-// Fiches des applis mobiles (identifiant « fr.biathlonpronos.app », cf. mobile/capacitor.config.ts).
-const APP_STORE_URL = "https://apps.apple.com/app/biathlonpronos/id6830079046";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=fr.biathlonpronos.app";
+// Fiches des applis mobiles (src/config/brand.ts, cf. mobile/capacitor.config.ts).
+const APP_STORE_URL = BRAND.appStoreUrl;
+const PLAY_STORE_URL = BRAND.playStoreUrl;
 
 function StoreBadge({ href, icon, caption, store }: { href: string; icon: React.ReactNode; caption: string; store: string }) {
   return (
