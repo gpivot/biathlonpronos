@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { resetSimulatedClock } from "@/app/admin/horloge/actions";
+import { resetSimulatedClock } from "@/app/(admin-biathlon)/admin/horloge/actions";
 import { SIMULATED_CLOCK_COOKIE, parseClockOffset } from "@/lib/simulatedClock";
 import { DISPLAY_TIME_ZONE } from "@/lib/displayTimeZone";
 

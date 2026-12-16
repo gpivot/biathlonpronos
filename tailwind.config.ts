@@ -27,6 +27,7 @@ const config: Config = {
         ice: "oklch(var(--c-ice) / <alpha-value>)",
         "ice-soft": "oklch(var(--c-ice-soft) / <alpha-value>)",
         gold: "oklch(var(--c-gold) / <alpha-value>)",
+        champ: "oklch(var(--c-champ) / <alpha-value>)",
         "gold-soft": "oklch(var(--c-gold-soft) / <alpha-value>)",
         red: "oklch(var(--c-red) / <alpha-value>)",
         frost: "rgb(var(--c-frost) / <alpha-value>)",
@@ -37,9 +38,9 @@ const config: Config = {
         // Fond de la barre de navigation basse (blanche en thème clair, comme VéloPronos).
         nav: "rgb(var(--c-nav) / <alpha-value>)",
         // Turquoise fixe des dégradés de marque (avatar, en-têtes) : ne change pas avec le thème.
-        teal: "oklch(0.8 0.12 200 / <alpha-value>)",
+        teal: "oklch(var(--c-teal) / <alpha-value>)",
         // Bleu vif des accents VéloPronos (dégradé du bouton d'appel à l'action, avec ice).
-        blue: "oklch(0.62 0.19 255 / <alpha-value>)",
+        blue: "oklch(var(--c-blue) / <alpha-value>)",
         // Vert des bonus de combinaison (Top 3/5/10, Prono parfait), comme le « Bonus Musette » VéloPronos.
         green: "oklch(0.78 0.15 155 / <alpha-value>)",
       },

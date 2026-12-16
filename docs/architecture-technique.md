@@ -2102,3 +2102,30 @@ identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors
   à revoir par sport.
 - Base de test `lesbonspronos-test` : migrations biathlon 0001-0059 puis 0060. Base de prod : pas
   avant la fin du portage du code.
+
+### Code vélo dans l'appli (16/12/2026)
+
+- **Copie du code VéloPronos** (dépôt `gpivot/velopronos`, 15/12) : `src/velo/lib` et
+  `src/velo/components` ; pages joueur sous `src/app/[locale]/velo/`, back-office sous
+  `src/app/(admin-velo)/admin/velo/`, tâches sous `src/app/api/velo/` ; textes dans
+  `messages/velo/`. Le back-office biathlon a été rangé dans le groupe `src/app/(admin-biathlon)/`
+  (adresses inchangées) : chaque back-office garde sa propre mise en page. Choix assumé : deux
+  copies du code, à rapprocher sport par sport ensuite plutôt que tout fusionner avant la saison
+  vélo.
+- **Clients Supabase du vélo** (`src/velo/lib/supabase`) sur le schéma `velo` ; les tables communes
+  passent par `.schema("public")`. La vue `velo.profiles` sert aux jointures (pseudo du joueur),
+  l'API Supabase ne suivant pas les liens d'un schéma à l'autre (vérifié avec PostgREST).
+- **Choix de l'univers** (`src/config/sport.ts`, `src/middleware.ts`) : `?sport=velo` (mémorisé en
+  cookie `sport`), sinon le cookie, sinon le domaine (`velopronos.*` = vélo), sinon biathlon. En
+  univers vélo, le middleware réécrit `/fr/courses` en `/fr/velo/courses` et `/admin/...` en
+  `/admin/velo/...` : les liens du code vélo restent ceux de VéloPronos. L'en-tête `x-sport`
+  choisit les textes (`src/i18n/request.ts`), les composants globaux et la palette
+  (`html[data-sport="velo"]` dans `globals.css` ; `teal`, `blue` et `champ` sont devenus des
+  variables).
+- **Joueurs par sport** : inscription vélo avec `sport: "velo"` ; tout premier pronostic dans un
+  sport ajoute ce sport au joueur (déclencheur `player_sports_join`, migration 0060). Classement,
+  rappels, annonces et notifications vélo ne visent que les joueurs du vélo.
+- **À faire** : liens des e-mails et notifications vélo (domaine velopronos.fr), tâches
+  programmées vélo (`/api/velo/...`), choix du sport dans le profil et préférences de
+  notification par sport, connexion Google/Apple (pas de sport transmis : le joueur rejoint le vélo
+  à son premier prono), `purge_anonymous_users` (cf. plus haut).

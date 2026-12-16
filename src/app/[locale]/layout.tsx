@@ -12,6 +12,14 @@ import { notFound } from "next/navigation";
 import { Poppins } from "next/font/google";
 import Script from "next/script";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
+import { headers } from "next/headers";
+import { SPORT_HEADER, VELO_SPORT } from "@/config/sport";
+import { NavigationTracker as VeloNavigationTracker } from "@/velo/components/NavigationTracker";
+import { PushRegistrar as VeloPushRegistrar } from "@/velo/components/PushRegistrar";
+import { LiveQuestionPopup as VeloLiveQuestionPopup } from "@/velo/components/LiveQuestionInvite";
+import { LocaleSync as VeloLocaleSync } from "@/velo/components/LocaleSync";
+import { GuestNavGuard as VeloGuestNavGuard } from "@/velo/components/GuestNavGuard";
+import { SimulatedClockBanner as VeloSimulatedClockBanner } from "@/velo/components/SimulatedClockBanner";
 import { routing, type Locale } from "@/i18n/routing";
 import "../globals.css";
 
@@ -52,8 +60,12 @@ export default async function LocaleLayout({
   setRequestLocale(locale as Locale);
   const messages = await getMessages();
 
+  // Univers du sport, choisi par le middleware (multi-sport, 16/12/2026) : couleurs (data-sport) et
+  // composants globaux propres à chaque jeu. Les pages vélo vivent sous [locale]/velo.
+  const velo = headers().get(SPORT_HEADER) === VELO_SPORT;
+
   return (
-    <html lang={locale} className={poppins.variable} suppressHydrationWarning>
+    <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : undefined} suppressHydrationWarning>
       <head>
         {/* Thème clair choisi dans le Profil : appliqué avant l'affichage pour éviter un flash sombre. */}
         <script
@@ -63,19 +75,35 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="bg-bg text-text font-body">
-        <SimulatedClockBanner />
-        <NextIntlClientProvider messages={messages}>
-          <NavigationTracker />
-          <PushRegistrar />
-          {/* Questions live ouvertes : pop-up sur toutes les pages (questions bonus, 02/11/2026). */}
-          <LiveQuestionPopup />
-          <LocaleSync />
-          {/* Invité « Je joue » : navigation grisée et pop-up d'inscription (10/11/2026). */}
-          <GuestNavGuard />
-          {/* Nouveaux joueurs de la campagne du Grand-Bornand : invitation à la ligue Grand Bo 2K26 (08/12/2026). */}
-          <LeagueInvitePopup />
-          {children}
-        </NextIntlClientProvider>
+        {velo ? (
+          <>
+            <VeloSimulatedClockBanner />
+            <NextIntlClientProvider messages={messages}>
+              <VeloNavigationTracker />
+              <VeloPushRegistrar />
+              <VeloLiveQuestionPopup />
+              <VeloLocaleSync />
+              <VeloGuestNavGuard />
+              {children}
+            </NextIntlClientProvider>
+          </>
+        ) : (
+          <>
+            <SimulatedClockBanner />
+            <NextIntlClientProvider messages={messages}>
+              <NavigationTracker />
+              <PushRegistrar />
+              {/* Questions live ouvertes : pop-up sur toutes les pages (questions bonus, 02/11/2026). */}
+              <LiveQuestionPopup />
+              <LocaleSync />
+              {/* Invité « Je joue » : navigation grisée et pop-up d'inscription (10/11/2026). */}
+              <GuestNavGuard />
+              {/* Nouveaux joueurs de la campagne du Grand-Bornand : invitation à la ligue Grand Bo 2K26 (08/12/2026). */}
+              <LeagueInvitePopup />
+              {children}
+            </NextIntlClientProvider>
+          </>
+        )}
         {/* Mesure d'audience Vercel Web Analytics (24/11/2026) : sans cookie, à activer dans le tableau de bord
             Vercel (onglet Analytics). Script servi par Vercel lui-même, il suit aussi les changements de page. */}
         {process.env.NODE_ENV === "production" && <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />}

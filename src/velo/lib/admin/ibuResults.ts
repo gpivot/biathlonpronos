@@ -1,0 +1,298 @@
+import { normalizeLabel, toCsv } from "./csv";
+import { ATHLETE_RESULTS_HEADERS, NATION_RESULTS_HEADERS } from "./resultsCsv";
+import { fuseeGachetteEligibility } from "../scoring/fuseeGachette";
+import { formatShootings, parseShootings, shootingCount, totalMisses } from "../shootings";
+
+/**
+ * Résultats officiels lus dans le datacenter de l'IBU (biathlonresults.com, API JSON publique
+ * utilisée par leur propre site). Le résultat est converti au format du CSV de résultats, pour
+ * passer par le même chemin que l'import : le tableau est pré-rempli, l'admin relit et valide.
+ */
+const IBU_API = "https://biathlonresults.com/modules/sportapi/api";
+
+export interface IbuEvent {
+  EventId: string;
+  StartDate: string;
+  EndDate: string;
+  Organizer?: string;
+  ShortDescription?: string;
+}
+
+export interface IbuCompetition {
+  RaceId: string;
+  StartTime: string;
+  catId?: string; // SW (femmes), SM (hommes), MX (mixte)
+  DisciplineId?: string; // SP, PU, IN, MS, RL, SR
+  ShortDescription?: string;
+}
+
+export interface IbuResultRow {
+  Rank?: string | number | null;
+  IRM?: string | null;
+  IsTeam?: boolean;
+  Leg?: number | null;
+  Nat?: string;
+  FamilyName?: string;
+  GivenName?: string;
+  Name?: string;
+  Behind?: string | null;
+  ShootingTotal?: string | number | null;
+  /** Fautes tir par tir : « 0+1+0+2 » (individuel), « 0+1 1+3 » (relais : péna + pioche par tir). */
+  Shootings?: string | null;
+  IBUId?: string;
+  /** Liste de départ : place dans l'ordre de départ et dossard. */
+  StartOrder?: string | number | null;
+  Bib?: string | number | null;
+}
+
+/** Saison « 2026-27 » → identifiant IBU « 2627 ». */
+export function ibuSeasonId(label: string): string | null {
+  const m = label.match(/(\d{2})(\d{2})\D+(\d{2,4})/);
+  if (!m) return null;
+  return `${m[2]}${m[3].slice(-2)}`;
+}
+
+/**
+ * Saison IBU d'après la date de l'étape (une saison va de juillet à juin) : « 2025-11-29 » → « 2526 ».
+ * Plus fiable que le label, une étape pouvant être rangée dans une autre saison du jeu (tests, reprise
+ * d'un calendrier passé).
+ */
+export function ibuSeasonIdForDate(isoDate: string): string | null {
+  const m = isoDate.match(/^(\d{4})-(\d{2})/);
+  if (!m) return null;
+  const start = Number(m[2]) >= 7 ? Number(m[1]) : Number(m[1]) - 1;
+  return `${String(start).slice(-2)}${String(start + 1).slice(-2)}`;
+}
+
+const DISCIPLINE_BY_FORMAT: Record<string, string> = {
+  sprint: "SP",
+  poursuite: "PU",
+  individuel: "IN",
+  mass_start: "MS",
+  relais_h: "RL",
+  relais_f: "RL",
+  relais_mixte: "RL",
+  relais_mixte_simple: "SR",
+};
+
+function categoryFor(format: string, sex: string | null): string {
+  if (format === "relais_mixte" || format === "relais_mixte_simple") return "MX";
+  if (format === "relais_f" || sex === "F") return "SW";
+  return "SM";
+}
+
+const DAY = 24 * 3600 * 1000;
+
+/** Événement IBU qui recouvre les dates de l'étape (le lieu sert à départager). */
+export function pickEvent(events: IbuEvent[], stage: { location: string; starts_on: string; ends_on: string }): IbuEvent | null {
+  const start = new Date(`${stage.starts_on}T00:00:00Z`).getTime();
+  const end = new Date(`${stage.ends_on}T23:59:59Z`).getTime();
+  const overlapping = events.filter(
+    (e) => new Date(e.StartDate).getTime() <= end + DAY && new Date(e.EndDate).getTime() >= start - DAY
+  );
+  // L'IBU écrit « Oestersund » : on compare aussi la forme translittérée (ö → oe).
+  const locations = [normalizeLabel(stage.location), normalizeLabel(stage.location.toLowerCase().replace(/[äöü]/g, (c) => `${c}e`))];
+  return (
+    overlapping.find((e) => {
+      const label = normalizeLabel(`${e.Organizer ?? ""} ${e.ShortDescription ?? ""}`);
+      return locations.some((l) => label.includes(l));
+    }) ??
+    (overlapping.length === 1 ? overlapping[0] : null)
+  );
+}
+
+/** Course IBU de même format et même catégorie, la plus proche de l'heure de départ (même jour). */
+export function pickCompetition(
+  competitions: IbuCompetition[],
+  race: { format: string; sex: string | null; locks_at: string }
+): IbuCompetition | null {
+  const discipline = DISCIPLINE_BY_FORMAT[race.format];
+  const category = categoryFor(race.format, race.sex);
+  const target = new Date(race.locks_at).getTime();
+  const candidates = competitions
+    .filter((c) => c.DisciplineId === discipline && c.catId === category)
+    .map((c) => ({ c, gap: Math.abs(new Date(c.StartTime).getTime() - target) }))
+    .filter(({ gap }) => gap < DAY)
+    .sort((a, b) => a.gap - b.gap);
+  return candidates[0]?.c ?? null;
+}
+
+/**
+ * Classement IBU → CSV de résultats. Tirs = fautes tir par tir, et leur somme en Tours de péna
+ * (nombre de fautes au tir, compté à la course « Tour de péna ») ; Gâchette = 0 faute au tir ;
+ * Rang ski = rang au temps de ski (`skiRankByIbuId`, lu dans l'analyse « temps de course » quand
+ * elle est disponible ; seul le top 3 compte pour la carte Fusée). Une chaîne seule = l'IBUId du
+ * meilleur temps (rang 1). `format` : format de la course, pour le nombre de tirs (2 ou 4).
+ */
+export function ibuResultsToCsv(
+  mode: "athlete" | "nation",
+  rows: IbuResultRow[],
+  skiRankByIbuId?: Map<string, number> | string | null,
+  format?: string
+): string {
+  const skiRanks =
+    typeof skiRankByIbuId === "string" ? new Map([[skiRankByIbuId, 1]]) : skiRankByIbuId ?? new Map<string, number>();
+  const count = format ? shootingCount(format) : undefined;
+  const ranked = rows.filter((r) => {
+    const rank = Number(r.Rank);
+    if (!Number.isInteger(rank) || rank < 1 || r.IRM) return false;
+    // Relais : seule la ligne de l'équipe compte, pas celles des relayeurs.
+    return mode === "nation" ? r.IsTeam !== false && !r.Leg : true;
+  });
+
+  if (mode === "nation") {
+    // Fautes de l'équipe : celles de sa ligne, à défaut la somme de ses relayeurs, tir par tir.
+    const legsByNation = new Map<string, number[][]>();
+    for (const r of rows) {
+      const shots = r.Leg ? parseShootings(r.Shootings, count) : null;
+      if (shots && r.Nat) legsByNation.set(r.Nat, [...(legsByNation.get(r.Nat) ?? []), shots]);
+    }
+    const teamShootings = (r: IbuResultRow) => {
+      const own = parseShootings(r.Shootings, count);
+      if (own) return own;
+      const legs = legsByNation.get(r.Nat ?? "") ?? [];
+      if (legs.length === 0 || legs.some((l) => l.length !== legs[0].length)) return null;
+      return legs[0].map((_, i) => legs.reduce((sum, l) => sum + l[i], 0));
+    };
+    return toCsv(NATION_RESULTS_HEADERS, ranked.map((r) => [Number(r.Rank), r.Nat, formatShootings(teamShootings(r))]));
+  }
+  return toCsv(
+    ATHLETE_RESULTS_HEADERS,
+    ranked.map((r) => {
+      const shots = parseShootings(r.Shootings, count);
+      const total = r.ShootingTotal == null || r.ShootingTotal === "" ? NaN : Number(r.ShootingTotal);
+      const misses = Number.isInteger(total) ? total : totalMisses(shots);
+      return [
+        Number(r.Rank),
+        r.FamilyName ?? r.Name ?? "",
+        r.GivenName ?? "",
+        r.Nat,
+        Number(r.Rank) === 1 ? "0" : (r.Behind ?? ""),
+        formatShootings(shots),
+        misses ?? "",
+        (r.IBUId && skiRanks.get(r.IBUId)) || "",
+        misses === 0 ? "oui" : "",
+      ];
+    })
+  );
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${IBU_API}/${path}`, { cache: "no-store", headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`IBU : réponse ${response.status} pour ${path}`);
+  return response.json() as Promise<T>;
+}
+
+export interface IbuFetchResult {
+  raceId: string;
+  description: string;
+  csv: string;
+  warnings: string[];
+}
+
+interface IbuRaceLookup {
+  seasonLabel: string;
+  stage: { location: string; starts_on: string; ends_on: string };
+  race: { format: string; sex: string | null; locks_at: string };
+  forcedRaceId?: string;
+}
+
+/** Identifiant IBU de la course : `forcedRaceId` s'il est fourni, sinon retrouvé par étape, format et heure. */
+async function findIbuRace({ seasonLabel, stage, race, forcedRaceId }: IbuRaceLookup): Promise<{ raceId: string; description: string }> {
+  const forced = forcedRaceId?.trim();
+  if (forced) return { raceId: forced, description: forced };
+
+  const seasonId = ibuSeasonIdForDate(stage.starts_on) ?? ibuSeasonId(seasonLabel);
+  if (!seasonId) throw new Error(`Saison « ${seasonLabel} » : identifiant IBU introuvable.`);
+  // Level 1 = Coupe du monde, Championnats du monde et JO compris.
+  const events = await getJson<IbuEvent[]>(`Events?SeasonId=${seasonId}&Level=1`);
+  const event = pickEvent(events, stage);
+  if (!event) throw new Error(`Aucune étape IBU trouvée pour ${stage.location} (${stage.starts_on}).`);
+
+  const competitions = await getJson<IbuCompetition[]>(`Competitions?EventId=${encodeURIComponent(event.EventId)}`);
+  const competition = pickCompetition(competitions, race);
+  if (!competition) throw new Error(`Course introuvable dans l'étape IBU ${event.EventId} : saisis son identifiant à la main.`);
+  return {
+    raceId: competition.RaceId,
+    description: `${event.ShortDescription ?? event.EventId} — ${competition.ShortDescription ?? competition.RaceId}`,
+  };
+}
+
+/** Retrouve la course IBU (ou utilise `forcedRaceId`) et renvoie son classement au format CSV. */
+export async function fetchIbuResults(params: IbuRaceLookup & { mode: "athlete" | "nation" }): Promise<IbuFetchResult> {
+  const { race, mode, forcedRaceId } = params;
+  const warnings: string[] = [];
+  const { raceId, description: foundDescription } = await findIbuRace(params);
+  let description = foundDescription;
+
+  const data = await getJson<{ Results?: IbuResultRow[]; Competition?: { ShortDescription?: string } }>(
+    `Results?RaceId=${encodeURIComponent(raceId)}`
+  );
+  const rows = data.Results ?? [];
+  if (rows.length === 0) throw new Error(`Pas encore de résultats publiés par l'IBU pour ${raceId}.`);
+  if (forcedRaceId) description = data.Competition?.ShortDescription ?? raceId;
+
+  const skiRankByIbuId = new Map<string, number>();
+  // Carte Fusée : top 3 du temps de ski, sur toutes les courses individuelles.
+  if (mode === "athlete" && fuseeGachetteEligibility(race.format).fusee) {
+    try {
+      const analysis = await getJson<{ Results?: IbuResultRow[] }>(
+        `AnalyticResults?RaceId=${encodeURIComponent(raceId)}&TypeId=CRST`
+      );
+      for (const r of analysis.Results ?? []) {
+        const rank = Number(r.Rank);
+        if (r.IBUId && Number.isInteger(rank) && rank >= 1 && rank <= 3) skiRankByIbuId.set(r.IBUId, rank);
+      }
+    } catch {
+      // Analyse parfois publiée plus tard : on laisse le rang ski à saisir à la main.
+    }
+    if (skiRankByIbuId.size === 0) warnings.push("Temps de ski indisponible : saisis le rang ski (1, 2, 3) à la main.");
+  }
+
+  return { raceId, description, csv: ibuResultsToCsv(mode, rows, skiRankByIbuId, race.format), warnings };
+}
+
+export interface IbuStartEntry {
+  position: number;
+  bib: number | null;
+  lastName: string;
+  firstName: string;
+  nation: string;
+}
+
+/**
+ * Lignes IBU → liste de départ, dans l'ordre de départ (`StartOrder`, à défaut le dossard). La
+ * même API sert la liste de départ avant la course et le classement après : les places de départ
+ * restent dans les deux cas.
+ */
+export function ibuRowsToStartList(rows: IbuResultRow[]): IbuStartEntry[] {
+  const toNumber = (v: string | number | null | undefined) => {
+    const n = Number(v);
+    return v == null || v === "" || !Number.isFinite(n) || n < 1 ? null : n;
+  };
+  return rows
+    .filter((r) => !r.IsTeam && !r.Leg && (r.FamilyName || r.Name))
+    .map((r) => ({ r, order: toNumber(r.StartOrder) ?? toNumber(r.Bib) }))
+    .filter((x): x is { r: IbuResultRow; order: number } => x.order != null)
+    .sort((a, b) => a.order - b.order)
+    .map(({ r }, index) => ({
+      position: index + 1,
+      bib: toNumber(r.Bib),
+      lastName: r.FamilyName ?? r.Name ?? "",
+      firstName: r.GivenName ?? "",
+      nation: r.Nat ?? "",
+    }));
+}
+
+/** Liste de départ officielle publiée par l'IBU (poursuite, mass start). */
+export async function fetchIbuStartList(params: IbuRaceLookup): Promise<{ raceId: string; description: string; entries: IbuStartEntry[] }> {
+  const { raceId, description: foundDescription } = await findIbuRace(params);
+  let description = foundDescription;
+  const data = await getJson<{ Results?: IbuResultRow[]; Competition?: { ShortDescription?: string } }>(
+    `Results?RaceId=${encodeURIComponent(raceId)}`
+  );
+  if (params.forcedRaceId) description = data.Competition?.ShortDescription ?? raceId;
+  const entries = ibuRowsToStartList(data.Results ?? []);
+  if (entries.length === 0) throw new Error(`L'IBU n'a pas encore publié la liste de départ de ${description}.`);
+  return { raceId, description, entries };
+}

@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
+import { SPORT_COOKIE, SPORT_HEADER, sportForRequest, sportRewritePath, VELO_SPORT } from "./config/sport";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -45,10 +46,38 @@ async function refreshSession(request: NextRequest) {
 
 export default async function middleware(request: NextRequest) {
   const cookies = await refreshSession(request);
-  // Back-office (hors [locale], non traduit) : seulement le renouvellement de session.
-  const response = request.nextUrl.pathname.startsWith("/admin")
-    ? NextResponse.next({ request: { headers: request.headers } })
-    : intlMiddleware(request);
+  const { pathname, searchParams } = request.nextUrl;
+  // Univers du sport (multi-sport, 16/12/2026) : `?sport=velo` (mémorisé en cookie), cookie, ou
+  // domaine velopronos.fr. Le vélo vit sous /[locale]/velo et /admin/velo, avec les liens de
+  // VéloPronos (/fr/courses…) : réécriture interne, l'adresse affichée ne change pas.
+  const querySport = searchParams.get("sport");
+  const sport = sportForRequest(request.headers.get("host"), request.cookies.get(SPORT_COOKIE)?.value, querySport);
+  const forced = pathname.match(/^\/[a-z]{2}\/velo(\/|$)/) || pathname.startsWith("/admin/velo") ? VELO_SPORT : sport;
+  request.headers.set(SPORT_HEADER, forced);
+
+  let response: NextResponse;
+  if (pathname.startsWith("/admin")) {
+    // Back-office (hors [locale], non traduit) : seulement le renouvellement de session.
+    const target = sportRewritePath(pathname, forced, routing.locales);
+    response = target
+      ? NextResponse.rewrite(new URL(target + request.nextUrl.search, request.url), { request: { headers: request.headers } })
+      : NextResponse.next({ request: { headers: request.headers } });
+  } else {
+    response = intlMiddleware(request);
+    const target = !response.headers.get("location") && sportRewritePath(pathname, forced, routing.locales);
+    if (target) {
+      const rewritten = NextResponse.rewrite(new URL(target + request.nextUrl.search, request.url), {
+        request: { headers: request.headers },
+      });
+      response.headers.forEach((value, key) => {
+        if (key.startsWith("x-middleware-request-") || key === "x-middleware-override-headers") return;
+        if (key === "set-cookie" || key === "link") rewritten.headers.append(key, value);
+      });
+      response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
+      response = rewritten;
+    }
+  }
+  if (querySport && querySport === sport) response.cookies.set(SPORT_COOKIE, sport, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   for (const { name, value, options } of cookies) response.cookies.set({ name, value, ...options });
   return response;
 }

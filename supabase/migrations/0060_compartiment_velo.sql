@@ -3158,10 +3158,57 @@ GRANT ALL ON TABLE velo.teams TO authenticated;
 GRANT ALL ON TABLE velo.teams TO service_role;
 
 
+-- Comptes communs vus depuis le schéma velo : l'API de Supabase ne suit pas les liens entre deux
+-- schémas (ex. velo.score_ledger -> public.profiles). Cette vue, soumise aux mêmes règles d'accès
+-- que public.profiles (security_invoker), permet aux requêtes vélo d'y joindre le pseudo du joueur.
+create or replace view velo.profiles with (security_invoker = true) as select * from public.profiles;
+grant select on velo.profiles to anon, authenticated, service_role;
+
+-- Un joueur entre dans le classement d'un sport à son premier pronostic dans ce sport (décision du
+-- 16/12/2026) : ligne ajoutée dans public.player_sports (migration 0059), une seule fois.
+create or replace function public.player_sports_join()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.player_sports (user_id, sport) values (new.user_id, tg_argv[0])
+  on conflict do nothing;
+  return new;
+end;
+$$;
+revoke execute on function public.player_sports_join() from public, anon, authenticated;
+
+do $$
+declare
+  t text[];
+begin
+  foreach t slice 1 in array array[
+    ['public', 'predictions', 'biathlon'], ['public', 'season_predictions', 'biathlon'],
+    ['velo', 'predictions', 'velo'], ['velo', 'season_predictions', 'velo'],
+    ['velo', 'course_predictions', 'velo'], ['velo', 'champion_predictions', 'velo']
+  ] loop
+    execute format('drop trigger if exists player_sports_join on %I.%I', t[1], t[2]);
+    execute format(
+      'create trigger player_sports_join after insert on %I.%I for each row execute function public.player_sports_join(%L)',
+      t[1], t[2], t[3]
+    );
+  end loop;
+end $$;
+
+-- Rattrapage : joueurs ayant déjà des pronostics vélo (aucun en base de test, mais sans risque).
+insert into public.player_sports (user_id, sport)
+select distinct user_id, 'velo' from (
+  select user_id from velo.predictions union select user_id from velo.season_predictions
+  union select user_id from velo.course_predictions union select user_id from velo.champion_predictions
+) p
+on conflict do nothing;
+
 -- Images des profils d'étape (stockage Supabase).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('stage-profiles', 'stage-profiles', true, 5242880, array['image/png', 'image/jpeg', 'image/webp'])
 on conflict (id) do nothing;
 
--- Vérification : doit afficher 29.
+-- Vérification : doit afficher 30 (29 tables et la vue profiles).
 select count(*) as tables_velo from information_schema.tables where table_schema = 'velo';

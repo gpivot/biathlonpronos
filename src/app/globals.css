@@ -51,6 +51,9 @@ body::before {
   --c-ice-soft: 0.3 0.06 200;
   --c-gold: 0.84 0.15 90;
   --c-gold-soft: 0.3 0.07 90;
+  --c-champ: 0.84 0.15 90;
+  --c-teal: 0.8 0.12 200;
+  --c-blue: 0.62 0.19 255;
   --c-red: 0.62 0.2 25;
   --c-on-ice: 6 32 36;
   --c-on-gold: 42 25 0;
@@ -74,9 +77,60 @@ html.light {
   --c-ice-soft: 0.95 0.025 250;
   --c-gold: 0.6 0.15 243;
   --c-gold-soft: 0.94 0.035 238;
+  --c-champ: 0.6 0.15 243;
   --c-red: 0.58 0.2 25;
   --c-on-ice: 255 255 255;
   --c-on-gold: 255 255 255;
+  --c-nav: 255 255 255;
+  color-scheme: light;
+}
+
+/* Univers VéloPronos (multi-sport, 16/12/2026) : même noms de variables, palette marron / jaune.
+   L'attribut data-sport est posé sur <html> par app/[locale]/layout.tsx. */
+html[data-sport="velo"] {
+  /* Sombre : fond marron très foncé, accent principal jaune maillot, accent secondaire ocre. */
+  --c-bg: 27 19 13;
+  --c-bg2: 35 25 17;
+  --c-card: 48 34 23;
+  --c-card2: 58 42 29;
+  --c-border: 86 64 45;
+  --c-text: 255 251 243;
+  --c-text-dim: 196 177 155;
+  --c-frost: 255 248 232;
+  --c-ice: 0.88 0.17 98;
+  --c-ice-soft: 0.32 0.06 90;
+  --c-gold: 0.74 0.14 65;
+  --c-gold-soft: 0.31 0.05 60;
+  /* Or des Championnats du monde, celui de Biathlonpronos. */
+  --c-champ: 0.84 0.15 90;
+  --c-red: 0.62 0.2 25;
+  --c-on-ice: 40 27 10;
+  --c-on-gold: 33 21 8;
+  --c-nav: 27 19 13;
+  color-scheme: dark;
+  --c-teal: 0.88 0.17 98;
+  --c-blue: 0.58 0.12 55;
+}
+
+html.light[data-sport="velo"] {
+  /* Clair : fond crème, cartes blanches, texte et accent principal marron (boutons, en-têtes),
+     accent secondaire jaune foncé (points, saison, mises en avant). */
+  --c-bg: 250 246 238;
+  --c-bg2: 243 236 224;
+  --c-card: 255 255 255;
+  --c-card2: 250 245 236;
+  --c-border: 230 218 200;
+  --c-text: 52 34 20;
+  --c-text-dim: 122 100 80;
+  --c-frost: 52 34 20;
+  --c-ice: 0.45 0.08 55;
+  --c-ice-soft: 0.95 0.02 80;
+  --c-gold: 0.72 0.15 80;
+  --c-gold-soft: 0.95 0.05 95;
+  --c-champ: 0.7 0.15 85;
+  --c-red: 0.58 0.2 25;
+  --c-on-ice: 255 255 255;
+  --c-on-gold: 40 27 10;
   --c-nav: 255 255 255;
   color-scheme: light;
 }
