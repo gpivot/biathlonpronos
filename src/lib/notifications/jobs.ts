@@ -14,6 +14,7 @@ import {
 } from "./preferences";
 import { areResultsFresh, isReminderWindow, offStartPicks, planReminders, REMINDER_LEAD_MS, sumPoints, weeklyRecapRef, type ReminderRace } from "./plan";
 import { notificationTexts, parisTime, raceName, type NotificationTexts } from "./texts";
+import { loadSportPlayerIds } from "../sportPlayers";
 
 /**
  * Envois automatiques : rappels 2 h avant les courses, résultats après chaque course, récap du
@@ -99,8 +100,11 @@ export async function runReminders(admin: SupabaseClient, now: Date): Promise<st
   if (predError) throw new Error(predError.message);
   const predicted = new Set((predictions ?? []).map((p) => `${p.race_id}:${p.user_id}`));
 
+  // Rappels réservés aux joueurs de ce sport (un compte seulement inscrit à un autre sport n'est pas concerné).
+  const sportPlayers = await loadSportPlayerIds(admin);
   const emails = await loadPlayerEmails(admin);
-  const phoneUsers = await pushUserIds(admin);
+  for (const id of [...emails.keys()]) if (!sportPlayers.has(id)) emails.delete(id);
+  const phoneUsers = (await pushUserIds(admin)).filter((id) => sportPlayers.has(id));
   const allUsers = [...new Set([...emails.keys(), ...phoneUsers])];
   const settings = await loadPlayerSettings(admin, allUsers);
   const notes: string[] = [];
@@ -501,7 +505,8 @@ export async function sendNewsEmail(
   if (!userIds) {
     const { data, error } = await admin.from("notification_preferences").select("user_id").eq("news_email", true);
     if (error) throw new Error(error.message);
-    userIds = (data ?? []).map((row) => row.user_id as string);
+    const sportPlayers = await loadSportPlayerIds(admin);
+    userIds = (data ?? []).map((row) => row.user_id as string).filter((id) => sportPlayers.has(id));
   }
   if (userIds.length === 0) return { recipients: 0, sent: 0 };
 

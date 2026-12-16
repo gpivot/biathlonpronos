@@ -1,5 +1,6 @@
 import { registerPlugin } from "@capacitor/core";
 import { nativePlatform } from "./firebaseMessaging";
+import { BRAND } from "@/config/brand";
 
 /**
  * Connexion Google / Apple dans l'appli Android / iOS, par la fenêtre native du téléphone (plugin
@@ -65,7 +66,7 @@ export async function nativeSignIn(provider: NativeProvider): Promise<{ idToken:
             skipAuthOnlyAuthorizationAfterSignIn: true,
           }
         : undefined,
-      apple: nativePlatform() === "ios" ? { clientId: "fr.biathlonpronos.app" } : undefined,
+      apple: nativePlatform() === "ios" ? { clientId: BRAND.appId } : undefined,
     });
     initialized = true;
   }

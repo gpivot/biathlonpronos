@@ -1,6 +1,6 @@
 {
   "Metadata": {
-    "title": "BiathlonPronos",
+    "title": "%BRAND%",
     "description": "Pronostica las carreras de biatlón. Reta a tus amigos."
   },
   "Nav": {
@@ -161,7 +161,7 @@
     "mockX2": "3 bonus ×2",
     "faqEyebrow": "¿Preguntas?",
     "faqTitle": "Todo lo que hay que saber antes de la salida",
-    "faq_free_q": "¿BiathlonPronos es realmente gratis?",
+    "faq_free_q": "¿%BRAND% es realmente gratis?",
     "faq_free_a": "Sí, al 100 %. Sin dinero real ni premios en metálico: se juega por diversión, por la gloria y por el dorsal amarillo.",
     "faq_account_q": "¿Necesito una cuenta para empezar?",
     "faq_account_a": "No enseguida. Pulsa «Me apunto»: se abre la próxima carrera y haces tu pronóstico. La cuenta solo se pide al validar, con un simple código recibido por correo, sin contraseña.",
@@ -195,7 +195,7 @@
     "footerFaq": "Preguntas frecuentes",
     "footerSignIn": "Iniciar sesión",
     "footerLegal": "Legal",
-    "footerDisclaimer": "BiathlonPronos es un juego independiente de pronósticos de biatlón. Sin apuestas con dinero real. Sin ganancias económicas.",
+    "footerDisclaimer": "%BRAND% es un juego independiente de pronósticos de biatlón. Sin apuestas con dinero real. Sin ganancias económicas.",
     "footerSupport": "Soporte",
     "footerPrivacy": "Política de privacidad",
     "footerTerms": "Condiciones de uso",
@@ -400,14 +400,14 @@
     "emailTo": "Los emails se envían a {email}",
     "appleRelay": "Dirección oculta por Apple: te reenvía nuestros emails.",
     "appInstalled": "App instalada en {count, plural, one {# teléfono} other {# teléfonos}}",
-    "getApp": "Instala la app BiathlonPronos en tu teléfono para recibir también los avisos, incluidas las preguntas bonus en directo.",
+    "getApp": "Instala la app %BRAND% en tu teléfono para recibir también los avisos, incluidas las preguntas bonus en directo.",
     "notificationsSaveError": "Ajuste no guardado, inténtalo de nuevo.",
     "deleteConfirmTitle": "¿Eliminar tu cuenta definitivamente?",
     "deleteConfirmBody": "Tu perfil, pronósticos, puntos, cartas y tu lugar en las ligas se borrarán de inmediato. Las ligas que creaste pasan al miembro más antiguo. Esta acción es irreversible.",
     "deleteConfirmButton": "Eliminar mi cuenta",
     "deleteCancel": "Cancelar",
     "deleting": "Eliminando…",
-    "deleteError": "No se pudo eliminar. Inténtalo de nuevo o escribe a contact@biathlonpronos.fr.",
+    "deleteError": "No se pudo eliminar. Inténtalo de nuevo o escribe a %CONTACT_EMAIL%.",
     "suggestChange": "Sugerir un cambio",
     "suggestChangeHint": "¿Un error, una idea? Escríbenos, te respondemos aquí",
     "avatarChange": "Cambiar icono",
@@ -488,7 +488,7 @@
     "inviteCopied": "¡Copiado! Pégalo en WhatsApp",
     "copyInviteHint": "Un mensaje listo para pegar en WhatsApp, SMS…",
     "inviteCopyError": "No se pudo copiar: escribe el código a mano.",
-    "inviteMessage": "🎯 ¡Únete a mi liga «{name}» en BiathlonPronos, el juego de pronósticos de biatlón!\n\n1. Regístrate en {url}\n2. Ve a la pestaña Ligas, «Unirse con un código»\n3. Introduce el código: {code}\n\n¡Te toca jugar! 🏆"
+    "inviteMessage": "🎯 ¡Únete a mi liga «{name}» en %BRAND%, el juego de pronósticos de biatlón!\n\n1. Regístrate en {url}\n2. Ve a la pestaña Ligas, «Unirse con un código»\n3. Introduce el código: {code}\n\n¡Te toca jugar! 🏆"
   },
   "Classement": {
     "title": "Clasificación",
@@ -654,7 +654,7 @@
     "countdownUnitHours": "h",
     "countdownUnitMinutes": "min",
     "countdownUnitSeconds": "s",
-    "opinionTitle": "La opinión de BiathlonPronos",
+    "opinionTitle": "La opinión de %BRAND%",
     "bonusQuestionsLine": "Preguntas extra",
     "malusScale_tour_de_pena_4": "Biatleta no pronosticado → 5 vueltas, -100 pts (sin pronóstico: -300)",
     "offStandingsNotice": "Carrera fuera de clasificación: tiene su propia clasificación, pero sus puntos no cuentan para la temporada (sin dorsal rojo, carta bonus, ×2 ni Diamante oculto).",
@@ -746,7 +746,7 @@
     "subtitle": "Estamos aquí para ayudarte",
     "contactTitle": "Contacta con nosotros",
     "contactBody": "Para cualquier pregunta, problema técnico o solicitud de eliminación de cuenta, escríbenos directamente por correo electrónico.",
-    "email": "contact@biathlonpronos.fr",
+    "email": "%CONTACT_EMAIL%",
     "delayTitle": "Tiempo de respuesta",
     "delayBody": "Normalmente respondemos en un plazo de 24 a 48 horas en días laborables.",
     "typesTitle": "Tipos de solicitudes",
@@ -777,25 +777,25 @@
       }
     ],
     "helpTitle": "Ayuda y reglas",
-    "helpBody": "Consulta las reglas para saber cómo funciona el juego, el cálculo de puntos, las cartas bonus y todas las funciones de BiathlonPronos.",
+    "helpBody": "Consulta las reglas para saber cómo funciona el juego, el cálculo de puntos, las cartas bonus y todas las funciones de %BRAND%.",
     "helpButton": "Ver la ayuda",
     "back": "Inicio",
     "privacy": "Política de privacidad",
     "terms": "Condiciones de uso",
     "deleteTitle": "Eliminar tu cuenta",
     "deleteSteps": [
-      "En la app o en la web, abre tu perfil, toca «Eliminar mi cuenta» y confirma. También puedes escribir a contact@biathlonpronos.fr desde el correo de tu cuenta.",
+      "En la app o en la web, abre tu perfil, toca «Eliminar mi cuenta» y confirma. También puedes escribir a %CONTACT_EMAIL% desde el correo de tu cuenta.",
       "Tu cuenta y tus datos se eliminan de inmediato (en un plazo máximo de 30 días si lo pides por correo)."
     ],
     "deleteData": "Se eliminan: tu cuenta (correo, nombre, apellido, apodo), tus pronósticos y puntos, tu participación en ligas, tus ajustes y tokens de notificación. No se conserva ningún dato personal después de este plazo."
   },
   "SupportMessages": {
-    "title": "Conversación con BiathlonPronos",
-    "loginRequired": "Inicia sesión para escribir al equipo de BiathlonPronos.",
+    "title": "Conversación con %BRAND%",
+    "loginRequired": "Inicia sesión para escribir al equipo de %BRAND%.",
     "emptyTitle": "Sugerir un cambio",
     "emptyBody": "¿Un error en un resultado, una cuota, un nombre? ¿Una idea para mejorar el juego? Escríbenos aquí: te respondemos en la app y recibes una notificación si la tienes en el móvil.",
     "placeholderFirst": "Escribe tu mensaje…",
-    "placeholderReply": "Responde a BiathlonPronos…",
+    "placeholderReply": "Responde a %BRAND%…",
     "send": "Enviar",
     "invalid": "Mensaje vacío o demasiado largo (2000 caracteres como máximo).",
     "tooMany": "Muchos mensajes en poco tiempo: vuelve a intentarlo en una hora.",
@@ -809,7 +809,7 @@
       {
         "title": "1. Introducción",
         "paragraphs": [
-          "BiathlonPronos (\"la Aplicación\") respeta la privacidad de sus usuarios. Esta política de privacidad explica qué datos personales se recopilan, cómo se utilizan y cuáles son sus derechos."
+          "%BRAND% (\"la Aplicación\") respeta la privacidad de sus usuarios. Esta política de privacidad explica qué datos personales se recopilan, cómo se utilizan y cuáles son sus derechos."
         ]
       },
       {
@@ -896,13 +896,13 @@
       {
         "title": "1. Objeto",
         "paragraphs": [
-          "Las presentes Condiciones de uso regulan la utilización de la aplicación web BiathlonPronos (en adelante, \"la Aplicación\"). Al acceder a la Aplicación, usted acepta estas Condiciones sin reservas."
+          "Las presentes Condiciones de uso regulan la utilización de la aplicación web %BRAND% (en adelante, \"la Aplicación\"). Al acceder a la Aplicación, usted acepta estas Condiciones sin reservas."
         ]
       },
       {
         "title": "2. Descripción del servicio",
         "paragraphs": [
-          "BiathlonPronos es una aplicación de pronósticos de carreras de biatlón que permite a los usuarios:"
+          "%BRAND% es una aplicación de pronósticos de carreras de biatlón que permite a los usuarios:"
         ],
         "bullets": [
           "Pronosticar los biatletas y las naciones mejor clasificados en cada carrera",
@@ -930,7 +930,7 @@
       {
         "title": "4. Reglas del juego",
         "paragraphs": [
-          "BiathlonPronos es un juego de pronósticos sin dinero real. El rendimiento en la aplicación no conlleva ninguna ganancia económica. Es un juego de pronósticos con fines lúdicos y comunitarios."
+          "%BRAND% es un juego de pronósticos sin dinero real. El rendimiento en la aplicación no conlleva ninguna ganancia económica. Es un juego de pronósticos con fines lúdicos y comunitarios."
         ],
         "link": {
           "href": "/regles",
@@ -955,7 +955,7 @@
       {
         "title": "6. Propiedad intelectual",
         "paragraphs": [
-          "Todos los elementos de la Aplicación (textos, gráficos, logotipo, código) son propiedad de BiathlonPronos. Queda prohibida cualquier reproducción, incluso parcial, sin autorización por escrito."
+          "Todos los elementos de la Aplicación (textos, gráficos, logotipo, código) son propiedad de %BRAND%. Queda prohibida cualquier reproducción, incluso parcial, sin autorización por escrito."
         ]
       },
       {
@@ -971,7 +971,7 @@
       {
         "title": "8. Limitación de responsabilidad",
         "paragraphs": [
-          "BiathlonPronos se esfuerza por garantizar la disponibilidad y fiabilidad de la Aplicación, pero no puede garantizar un funcionamiento ininterrumpido. No nos hacemos responsables de fallos técnicos ajenos a nuestro control, ni de cambios en el calendario o los resultados oficiales de las carreras."
+          "%BRAND% se esfuerza por garantizar la disponibilidad y fiabilidad de la Aplicación, pero no puede garantizar un funcionamiento ininterrumpido. No nos hacemos responsables de fallos técnicos ajenos a nuestro control, ni de cambios en el calendario o los resultados oficiales de las carreras."
         ]
       },
       {
@@ -1108,7 +1108,7 @@
     "noRace": "Ninguna carrera está abierta a pronósticos por ahora.",
     "seeCalendar": "Ver el calendario",
     "lockedTitle": "Regístrate para ir más allá",
-    "lockedBody": "<link>Regístrate gratis haciendo clic aquí</link> para descubrir todas las facetas de BiathlonPronos: clasificaciones, ligas entre amigos, pronósticos de temporada, cartas bonus…",
+    "lockedBody": "<link>Regístrate gratis haciendo clic aquí</link> para descubrir todas las facetas de %BRAND%: clasificaciones, ligas entre amigos, pronósticos de temporada, cartas bonus…",
     "lockedSignUp": "Registrarme gratis",
     "lockedSignIn": "Ya tengo una cuenta",
     "lockedContinue": "Seguir con mi pronóstico",
@@ -1161,17 +1161,17 @@
     "resultsPushTitle": "🏁 Resultados: {race}",
     "resultsPushBody": "{location}: sumas {points, plural, one {# pt} other {# pts}}. Descubre el detalle y la clasificación.",
     "weeklySubject": "🏁 Tu semana de biatlón: {points, plural, one {# pt} other {# pts}}",
-    "weeklyTitle": "Tu semana en BiathlonPronos",
+    "weeklyTitle": "Tu semana en %BRAND%",
     "weeklyIntro": "Estos son tus puntos en las carreras de la semana.",
     "weeklyNotPlayed": "no jugada",
     "weeklyPoints": "{points, plural, one {# pt} other {# pts}}",
     "weeklyTotal": "Total de la semana",
     "weeklyButton": "Ver la clasificación",
-    "newsButton": "Abrir BiathlonPronos",
-    "footer": "Recibes este email porque juegas a BiathlonPronos.",
+    "newsButton": "Abrir %BRAND%",
+    "footer": "Recibes este email porque juegas a %BRAND%.",
     "manage": "Gestionar mis notificaciones",
     "unsubscribe": "Dejar de recibir estos emails",
-    "supportReplyPushTitle": "💬 BiathlonPronos te ha respondido",
+    "supportReplyPushTitle": "💬 %BRAND% te ha respondido",
     "guestResultsSubject": "🏁 {race} en {location}: tu puntuación está lista",
     "guestResultsTitle": "¡Tu puntuación está lista!",
     "guestResultsBody": "La carrera {race} en {location} ha terminado. Descubre tu puntuación y el detalle de tus puntos.",
@@ -1242,8 +1242,8 @@
   },
   "Social": {
     "title": "Síguenos",
-    "instagram": "BiathlonPronos en Instagram (nueva pestaña)",
-    "facebook": "BiathlonPronos en Facebook (nueva pestaña)"
+    "instagram": "%BRAND% en Instagram (nueva pestaña)",
+    "facebook": "%BRAND% en Facebook (nueva pestaña)"
   },
   "Glossary": {
     "title": "Glosario",
@@ -1290,7 +1290,7 @@
     "ligue_d": "Una clasificación privada entre amigos, además de la general. Créala y comparte su código."
   },
   "LeagueInvite": {
-    "title": "¡Bienvenido a BiathlonPronos!",
+    "title": "¡Bienvenido a %BRAND%!",
     "text": "Te invitamos a unirte a la Liga especial Grand Bo 2K26, ¡donde la batalla por los dorsales amarillo y rojo va a ser feroz!",
     "joinButton": "Unirme a la liga",
     "later": "Más tarde",

@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { FacebookOutlineIcon, InstagramIcon } from "@/components/icons";
+import { BRAND } from "@/config/brand";
 
-// Comptes officiels de BiathlonPronos. Dans l'appli mobile (Capacitor), ces domaines ne sont pas
+// Comptes officiels de la marque (src/config/brand.ts). Dans l'appli mobile (Capacitor), ces domaines ne sont pas
 // dans « allowNavigation » (mobile/capacitor.config.ts) : les liens s'ouvrent dans le navigateur
 // du téléphone (ou l'appli Instagram/Facebook), sans quitter le jeu.
 export const SOCIAL_LINKS = [
-  { key: "instagram", href: "https://www.instagram.com/biathlonpronos/", Icon: InstagramIcon },
-  { key: "facebook", href: "https://www.facebook.com/biathlonpronos/", Icon: FacebookOutlineIcon },
+  { key: "instagram", href: BRAND.instagramUrl, Icon: InstagramIcon },
+  { key: "facebook", href: BRAND.facebookUrl, Icon: FacebookOutlineIcon },
 ] as const;
 
 /** Pastilles Instagram / Facebook, ouvertes dans un nouvel onglet. */

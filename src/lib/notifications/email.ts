@@ -6,8 +6,10 @@
  *   - NEXT_PUBLIC_SITE_URL (facultatif) : adresse du site, pour les liens des e-mails.
  */
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.biathlonpronos.fr").replace(/\/$/, "");
-const DEFAULT_FROM = "BiathlonPronos <notifications@biathlonpronos.fr>";
+import { BRAND } from "../../config/brand";
+
+export const SITE_URL = BRAND.siteUrl;
+const DEFAULT_FROM = BRAND.emailFrom;
 
 export interface OutgoingEmail {
   to: string;

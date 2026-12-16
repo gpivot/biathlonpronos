@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { copyText } from "@/lib/copyText";
+import { BRAND } from "@/config/brand";
 
 export function CopyInviteButton({ leagueName, code }: { leagueName: string; code: string }) {
   const t = useTranslations("Ligues");
@@ -15,7 +16,7 @@ export function CopyInviteButton({ leagueName, code }: { leagueName: string; cod
   }, [status]);
 
   async function handleCopy() {
-    const message = t("inviteMessage", { name: leagueName, code, url: "https://www.biathlonpronos.fr" });
+    const message = t("inviteMessage", { name: leagueName, code, url: BRAND.siteUrl });
     setStatus((await copyText(message)) ? "copied" : "error");
   }
 

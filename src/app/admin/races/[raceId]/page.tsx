@@ -25,6 +25,7 @@ import { BonusQuestionsPanel, type AdminBonusQuestion } from "./BonusQuestionsPa
 import { bonusQuestionState, type BonusQuestionRow } from "@/lib/bonusQuestions";
 import { AdminForm, SubmitButton } from "../../_components/AdminForm";
 import { applyRaceOdds, fetchRaceOddsOverrides } from "@/lib/raceOdds";
+import { BRAND } from "@/config/brand";
 
 const inputClass = "rounded border border-border bg-bg px-2 py-1.5 text-sm";
 
@@ -180,7 +181,7 @@ export default async function AdminRacePage({ params }: { params: Promise<{ race
       </AdminForm>
 
       <AdminForm action={updateRaceOpinion} successMessage="Avis enregistré ✓" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-        <div className="text-sm font-semibold">L&apos;avis de BiathlonPronos</div>
+        <div className="text-sm font-semibold">L&apos;avis de {BRAND.name}</div>
         <input type="hidden" name="race_id" value={race.id} />
         <textarea
           name="opinion"

@@ -6,12 +6,13 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import fr from "../../../messages/fr.json";
 import it from "../../../messages/it.json";
+import { withBrand } from "../../config/brand";
 
 /**
  * Textes des notifications et e-mails, dans la langue de chaque joueur. Hors d'une page : la
  * langue n'est pas celle de la requête, d'où un traducteur construit à la demande.
  */
-const MESSAGES = { fr, en, de, it, es } as const;
+const MESSAGES = withBrand({ fr, en, de, it, es } as const);
 
 export function normalizeLocale(value: string | null | undefined): Locale {
   return (locales as readonly string[]).includes(value ?? "") ? (value as Locale) : "fr";
