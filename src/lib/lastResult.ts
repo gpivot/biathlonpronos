@@ -498,6 +498,8 @@ async function buildRaceResult(supabase: SupabaseClient, race: any, userId: stri
     // Bonus Top 3/5/10 et Prono parfait doublés eux aussi (10/12/2026) : montant simple sur leur ligne,
     // le doublement rejoint la ligne ×2.
     if (multiplierKind) multiplierGain += (breakdown.combinationBonus ?? 0) + (breakdown.pronoParfaitBonus ?? 0);
+    // Carte Équipe doublée par le ×2 perso (16/12/2026) : même présentation.
+    if (multiplierKind === "bonusX2") multiplierGain += breakdown.equipeBonus ?? 0;
   }
 
   // Pépite doublée : ses points simples restent sur sa ligne, le doublement rejoint la ligne ×2.

@@ -19,6 +19,7 @@ import { applyRaceOdds, fetchRaceOddsOverrides } from "@/lib/raceOdds";
 import {
   cardsOnRace,
   computeEquipeBonus,
+  equipeBonusWithX2,
   getSeasonCardRaces,
   resolvePredictionCard,
   type CardRace,
@@ -636,7 +637,8 @@ async function scoreIndividualPredictions(
           []
         )
       : 0;
-    const totalPoints = result.total + equipeBonus;
+    // Carte Équipe doublée par le ×2 perso (16/12/2026) ; le détail garde le montant simple.
+    const totalPoints = result.total + equipeBonusWithX2(equipeBonus, prediction.bonus_x2_used && !offStandings);
 
     scoreLedgerRows.push({
       user_id: prediction.user_id,
@@ -712,7 +714,9 @@ async function scoreRelayPredictions(
           relayResults.map((r) => ({ rank: r.rank, nationCode: r.nationCode, odds: oddsByNationCode[r.nationCode] ?? 0 }))
         )
       : 0;
-    const totalPoints = result.total + equipeBonus;
+    // Carte Équipe doublée par le ×2 perso (16/12/2026) ; le détail garde le montant simple.
+    const totalPoints =
+      result.total + equipeBonusWithX2(equipeBonus, prediction.bonus_x2_used && stage.counts_in_standings !== false);
 
     scoreLedgerRows.push({
       user_id: prediction.user_id,

@@ -470,6 +470,14 @@ export function offeredCards(
 // --- Carte Équipe ------------------------------------------------------------------------------
 
 /**
+ * Points de la carte Équipe comptés dans le total : doublés par le bonus ×2 perso, comme tout le
+ * résultat de la course (Guillaume, 16/12/2026). Jamais aux Mondiaux/JO, où les cartes ne se jouent pas.
+ */
+export function equipeBonusWithX2(equipeBonus: number, bonusX2Active: boolean): number {
+  return equipeBonus * (bonusX2Active ? 2 : 1);
+}
+
+/**
  * Points de la carte Équipe sur une course : une fois la cote de chaque biathlète de l'équipe
  * favorite classé dans le Top 10 (course individuelle du même sexe), ou une fois la cote du relais
  * si la nation y finit dans le Top 10 (relais hommes ou femmes du sexe de l'équipe). Pas de

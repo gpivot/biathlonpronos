@@ -34,7 +34,8 @@ Implémenté dans `supabase/migrations/0001_init.sql` — s'y référer pour le 
    bonus reste hors multiplicateur. Le détail (`breakdown`) garde les montants simples (100/50/20/200,
    pour reconnaître le palier) avec le repère `bonusesDoubled` ; l'écran de course range le doublement
    dans la ligne « Bonus ×2 actif ». Migration 0058 : rattrapage des courses déjà notées. La carte
-   Équipe (cotes ajoutées) n'est pas doublée (à confirmer).
+   Équipe (cotes ajoutées) est doublée par le ×2 perso (Guillaume, 16/12/2026 : « on multiplie par 2
+   l'intégralité du résultat de l'étape ») ; le détail garde son montant simple.
 7. **Bonus Team Nation** : si l'un des athlètes pronostiqués par l'utilisateur appartient à sa nation/sexe favori(te) ET que la course a lieu dans le pays de cette nation, les points obtenus via cet athlète (étapes 2-6 comprises) sont doublés.
 8. **Bonus Aspiration** : calculé indépendamment des choix de l'utilisateur, à partir du nombre d'athlètes de sa nation/sexe favori(te) classés Top 10 sur la course (2 → +20, 3 → +50, 4+ → +100), et ajouté à son score.
 9. Bonus Fusée / Gâchette si l'un des athlètes choisis correspond à la performance du jour.
