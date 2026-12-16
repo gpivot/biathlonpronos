@@ -175,7 +175,7 @@ async function CompactPicks({ picks, extras }: { picks: LastResultPick[]; extras
   return (
     <div className="flex flex-col gap-1">
       {picks.map((pick) => (
-        <div key={pick.key} className={`flex items-center gap-2 text-[13px] ${pick.points == null ? "opacity-60" : ""}`}>
+        <div key={pick.key} title={pick.points == null ? t("lastResultNotCountedHint") : undefined} className={`flex items-center gap-2 text-[13px] ${pick.points == null ? "opacity-60" : ""}`}>
           <span className="w-7 flex-shrink-0 font-display font-bold text-text-dim">
             {pick.rank != null ? `${pick.rank}.` : t("lastResultUnranked")}
           </span>
@@ -188,6 +188,8 @@ async function CompactPicks({ picks, extras }: { picks: LastResultPick[]; extras
               <FuseeGachetteBadges skiRank={pick.skiRank} gachette={pick.gachette} />
             </span>
             {pick.penalty && <PenaltyLine penalty={pick.penalty} />}
+            {/* Téléphone : pas de survol, l'explication de la Balle de pioche est écrite sous le nom. */}
+            {pick.points == null && <span className="text-[11px] font-normal text-text-dim sm:hidden">{t("lastResultNotCountedHint")}</span>}
           </span>
           <span
             className={`whitespace-nowrap font-display text-[12px] font-bold ${

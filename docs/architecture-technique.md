@@ -65,9 +65,14 @@ retenus dans `src/lib/scoring/individualRace.ts`, confirmés par Guillaume le 20
   calcul), sur l'ensemble des biathlètes réellement pronostiqués. Le filtrage "3 meilleurs sur
   4" de la carte "Balle de pioche" s'applique **après** l'ajout de ce bonus — un athlète
   auteur d'un sans-faute peut donc être "sauvé" par ce bonus au moment de la sélection.
-- **Carte "Balle de pioche"** : le 4e choix exclu est celui dont le score (cote × rang + malus
-  éventuels + Fusée/Gâchette) est le plus faible des 4 — pas nécessairement celui avec le plus
-  mauvais classement brut.
+- **Carte "Balle de pioche"** : **depuis le 16/12/2026, le moteur teste les 4 trios possibles et
+  garde celui qui donne le meilleur total de la course**, bonus Top 3/Top 5/Top 10 et Prono parfait
+  compris (doublés par le ×2). À total égal, il garde les 3 meilleurs scores individuels. Cas qui a
+  motivé le changement (Fête nationale) : 2e, 3e, 5e et 6e trouvés, le 6e doublé rapportait 29 pts
+  de plus que le 5e, mais garder le 5e donnait le bonus Top 5 au lieu du Top 10 (+30) : 2-3-5 gagne
+  d'1 pt. Avant, le 4e choix exclu était simplement le plus faible score individuel (cote × rang +
+  malus + Fusée/Gâchette, multiplicateurs compris). Pour renoter une course déjà notée, réenregistrer
+  ses résultats dans l'admin (les notifications ne repartent pas).
 - **Prono parfait** : évalué en comparant les 3 athlètes effectivement comptés (donc, avec la
   Balle de pioche, les 3 meilleurs des 4 choix — puisque ce sont mécaniquement les 3 qui
   comptent pour l'étape) à la combinaison des 3 athlètes du Top 10 qui rapportent objectivement

@@ -210,7 +210,7 @@ Aucune carte ne se joue sur les Mondiaux ou les JO (§8). L'organisateur peut ac
 Tu poses un ×3 sur un seul biathlète de ton choix avant une course individuelle (pas sur un relais). Seuls les points de ce biathlète sont triplés. Le reste de ton pronostic conserve son barème normal. Bonus valable une fois sur un biathlète uniquement. Tu peux la garder en main et la jouer sur la course de ton choix. Il ne se cumule pas avec un ×2 : le biathlète ciblé reste à ×3, jamais ×6.
 
 ### Balle de pioche (anciennement « 4e choix », renommée le 04/11/2026)
-Dès que tu la choisis, elle s'active automatiquement sur les 4 prochaines courses individuelles (2 hommes et 2 femmes, relais exclus) : tu peux sélectionner 4 biathlètes au lieu de 3. Mais seuls les résultats de tes 3 meilleurs biathlètes sont comptabilisés. Tu peux y ajouter Ça farte (×3 sur un des 4 choix), mais pas Aspiration.
+Dès que tu la choisis, elle s'active automatiquement sur les 4 prochaines courses individuelles (2 hommes et 2 femmes, relais exclus) : tu peux sélectionner 4 biathlètes au lieu de 3. Mais seuls 3 biathlètes sont comptabilisés : ceux qui te rapportent le meilleur total sur la course, bonus Top 3 / Top 5 / Top 10 et Prono parfait compris (précisé le 16/12/2026). Tu peux y ajouter Ça farte (×3 sur un des 4 choix), mais pas Aspiration.
 
 ### Aspiration (à partir de la 4e étape)
 Sur une course individuelle de ton choix, chacun de tes biathlètes compte une place plus haut : un 5e est compté 4e, un 11e devient 10e et marque, le 1er reste 1er. Les bonus Top 3 / Top 5 / Top 10 suivent ces places.
