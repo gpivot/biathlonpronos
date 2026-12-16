@@ -43,6 +43,10 @@ export function PlayerRaceBars({ detail }: { detail: PlayerRaceDetail }) {
           </div>
         </div>
       ))}
+      {/* Téléphone : pas de survol, l'explication de la Balle de pioche est écrite sous les biathlètes. */}
+      {detail.picks.some((p) => p.points == null) && (
+        <div className="text-[11px] text-text-dim sm:hidden">{t("lastResultNotCountedHint")}</div>
+      )}
       {detail.pepite && (
         <div className="grid grid-cols-[2rem_1fr_3.25rem] items-center gap-2 text-[12.5px]">
           <div className="font-display text-xs font-bold text-ice">{rankLabel(detail.pepite.rank)}</div>

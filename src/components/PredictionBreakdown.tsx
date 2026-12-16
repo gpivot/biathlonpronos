@@ -98,6 +98,8 @@ export function PredictionBreakdown({
               </div>
               {showCalc && <CalcDetail odds={pick.odds} rankMultiplier={pick.rankMultiplier} cardBonus={pick.cardBonus} />}
               {pick.penalty && <PenaltyLine penalty={pick.penalty} />}
+              {/* Téléphone : pas de survol, l'explication de la Balle de pioche est écrite sous le nom. */}
+              {pick.points == null && <span className="text-[11px] font-normal text-text-dim sm:hidden">{t("lastResultNotCountedHint")}</span>}
             </div>
             <ShootingDots shootings={pick.shootings} />
             <div

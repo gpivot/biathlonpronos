@@ -188,6 +188,8 @@ async function CompactPicks({ picks, extras }: { picks: LastResultPick[]; extras
               <FuseeGachetteBadges skiRank={pick.skiRank} gachette={pick.gachette} />
             </span>
             {pick.penalty && <PenaltyLine penalty={pick.penalty} />}
+            {/* Téléphone : pas de survol, l'explication de la Balle de pioche est écrite sous le nom. */}
+            {pick.points == null && <span className="text-[11px] font-normal text-text-dim sm:hidden">{t("lastResultNotCountedHint")}</span>}
           </span>
           <span
             className={`whitespace-nowrap font-display text-[12px] font-bold ${
