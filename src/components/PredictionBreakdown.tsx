@@ -80,6 +80,7 @@ export function PredictionBreakdown({
         return (
           <div
             key={pick.key}
+            title={pick.points == null ? t("lastResultNotCountedHint") : undefined}
             className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] ${
               negative ? "border-red/50 bg-red/10" : "border-transparent bg-card2"
             } ${pick.points == null ? "opacity-60" : ""}`}

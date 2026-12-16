@@ -39,7 +39,7 @@ export function PlayerRaceBars({ detail }: { detail: PlayerRaceDetail }) {
               pick.points ? (pick.points > 0 ? "text-gold" : "text-red") : "text-text-dim"
             }`}
           >
-            {pick.points == null ? "–" : pick.points ? signed(pick.points) : "0"}
+            {pick.points == null ? <span title={t("lastResultNotCountedHint")}>–</span> : pick.points ? signed(pick.points) : "0"}
           </div>
         </div>
       ))}

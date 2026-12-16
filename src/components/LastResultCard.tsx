@@ -175,7 +175,7 @@ async function CompactPicks({ picks, extras }: { picks: LastResultPick[]; extras
   return (
     <div className="flex flex-col gap-1">
       {picks.map((pick) => (
-        <div key={pick.key} className={`flex items-center gap-2 text-[13px] ${pick.points == null ? "opacity-60" : ""}`}>
+        <div key={pick.key} title={pick.points == null ? t("lastResultNotCountedHint") : undefined} className={`flex items-center gap-2 text-[13px] ${pick.points == null ? "opacity-60" : ""}`}>
           <span className="w-7 flex-shrink-0 font-display font-bold text-text-dim">
             {pick.rank != null ? `${pick.rank}.` : t("lastResultUnranked")}
           </span>
