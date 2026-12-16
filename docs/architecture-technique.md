@@ -2044,3 +2044,36 @@ pouvait choisir sa Pépite pendant une course, avant la saisie des résultats.
 - Pépites choisies avant la migration : `picked_at` vide, aucune restriction (comportement d'avant).
 - Confirmé par Guillaume : la Pépite ne se révèle qu'au premier top 10 après le choix ; les top 10
   d'avant l'inscription ne comptent pas.
+
+## Préparation multi-sport : marque et joueurs par sport (16/12/2026, migration 0059)
+
+Décision de Guillaume (15-16/12/2026) : BiathlonPronos devient une appli multi-sport (nom à
+choisir : SportPronos, LesBonsPronos…). Le vélo entre dans **la même base Supabase**, dans son
+propre compartiment (schéma Postgres `velo`, tables aux mêmes noms que celles du biathlon sans
+conflit), pendant la pause de Noël. Tennis, rugby puis F1 suivront. Étude complète : docs Claude
+« SportPronos : un socle commun » et « Appli multi-sport : conflits de code et règles tennis-rugby ».
+
+Ce qui est fait dans le biathlon pour préparer l'arrivée du vélo, **sans rien changer pour les
+joueurs** :
+
+- **Fiche de marque** `src/config/brand.ts` : nom, adresse du site, expéditeur des e-mails, adresse
+  de contact, identifiant des applis, liens des stores et des réseaux. Dans `messages/*.json`, le
+  nom s'écrit `%BRAND%` et l'adresse de contact `%CONTACT_EMAIL%`, remplacés au chargement
+  (`withBrand`, dans `src/i18n/request.ts` et `src/lib/notifications/texts.ts`). Renommer l'appli
+  = modifier ce fichier (plus les fiches stores, Capacitor et les domaines).
+- **Joueurs par sport** : table `player_sports (user_id, sport, joined_at)`. Tous les comptes
+  existants sont « biathlon » ; un nouveau compte prend le sport de sa métadonnée d'inscription
+  `sport`, à défaut « biathlon » (trigger `profiles_add_sport` sur `profiles`). Le sport de l'appli
+  est `SPORT` dans `src/config/sport.ts`.
+- Ne s'adressent plus qu'aux joueurs du sport (`loadSportPlayerIds`, `src/lib/sportPlayers.ts`) :
+  la liste des inscrits du classement (`getRegisteredPlayers`), les rappels avant course, les
+  e-mails d'annonce et toutes les notifications envoyées sans liste précise (annonces de l'admin,
+  questions live). Le reste (résultats, récap de la semaine, statistiques) part déjà des
+  pronostics, donc des seuls joueurs du sport.
+- **Pas touché** : la liste « Joueurs & rôles » de l'admin montre tous les comptes (gestion des
+  comptes, commune à tous les sports). Les tables du biathlon ne sont pas renommées.
+
+À faire ensuite (janvier) : compartiment `velo` (tables et fonctions du vélo rejouées dans ce
+schéma, exposé dans Supabase > API > Exposed schemas), préférences de notification par sport, choix
+du sport à l'inscription et dans la navigation. **À confirmer** : quand un joueur devient-il
+joueur d'un sport (à l'inscription, au premier pronostic, ou en le choisissant) ?

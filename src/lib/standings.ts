@@ -4,6 +4,7 @@ import { fetchAll } from "./admin/fetchAll";
 import { shortAthleteName } from "./athleteName";
 import { getBonusQuestionLedger } from "./bonusQuestions";
 import { getRaceDisplayStatus, type RaceDisplayStatus } from "./raceStatus";
+import { SPORT } from "../config/sport";
 
 /**
  * Classement filtré de l'onglet Classement : général ou d'une ligue, sur la saison, une étape
@@ -117,6 +118,7 @@ export async function getLeagueMembers(
 /**
  * Tous les joueurs inscrits : le classement général de la saison les montre tous, à 0 point tant
  * qu'ils n'ont rien marqué, même avant la 1re course (pour donner envie de rejoindre le jeu).
+ * Seuls les comptes qui jouent à ce sport sont listés (player_sports, migration 0059).
  * Exclus : les invités anonymes du bouton « Jouer » (profil « Invité », compte Supabase anonyme,
  * reconnu seulement via la clé service) et les invités « e-mail seulement » (`signup_pending`).
  * `admin` : client clé service_role (côté serveur uniquement).
@@ -135,7 +137,13 @@ export async function getRegisteredPlayers(
       if (users.length < 1000) break;
     }
     const rows = await fetchAll<any>((from, to) =>
-      supabase.from("profiles").select("id, pseudo").eq("signup_pending", false).order("id").range(from, to)
+      supabase
+        .from("profiles")
+        .select("id, pseudo, player_sports!inner(sport)")
+        .eq("signup_pending", false)
+        .eq("player_sports.sport", SPORT)
+        .order("id")
+        .range(from, to)
     );
     return rows
       .filter((p) => !anonymousIds.has(p.id))

@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { DEFAULT_PREFERENCES, type PreferenceKey } from "@/lib/notifications/preferences";
 import { readServiceAccount, sendToToken, type PushMessage } from "./fcm";
+import { loadSportPlayerIds } from "../sportPlayers";
 
 export interface PushReport {
   devices: number;
@@ -18,7 +19,7 @@ export interface PushReport {
 export type PushContent = PushMessage | ((target: { userId: string; locale: string }) => PushMessage | null);
 
 export interface SendPushOptions {
-  /** Ne viser que ces joueurs (sinon : tous les téléphones enregistrés). */
+  /** Ne viser que ces joueurs (sinon : les téléphones de tous les joueurs de ce sport). */
   userIds?: string[];
   /** Réglage du profil à respecter : les joueurs qui l'ont coupé sont exclus. */
   preference?: PreferenceKey;
@@ -41,12 +42,10 @@ export async function sendPush(content: PushContent, options: SendPushOptions = 
 
   const admin = createAdminClient();
   const rows: { token: string; user_id: string; locale: string }[] = [];
-  const targets = options.userIds;
-  const chunks = targets ? chunk(targets, 500) : [null];
-  for (const ids of chunks) {
-    let query = admin.from("push_tokens").select("token, user_id, locale");
-    if (ids) query = query.in("user_id", ids);
-    const { data, error } = await query;
+  // Sans liste : tous les joueurs de ce sport (pas les comptes inscrits seulement à un autre sport).
+  const targets = options.userIds ?? [...(await loadSportPlayerIds(admin))];
+  for (const ids of chunk(targets, 500)) {
+    const { data, error } = await admin.from("push_tokens").select("token, user_id, locale").in("user_id", ids);
     if (error) throw new Error(error.message);
     rows.push(...(data ?? []));
   }
