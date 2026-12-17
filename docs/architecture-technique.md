@@ -2083,3 +2083,66 @@ joueurs** :
 schéma, exposé dans Supabase > API > Exposed schemas), préférences de notification par sport, choix
 du sport à l'inscription et dans la navigation. **À confirmer** : quand un joueur devient-il
 joueur d'un sport (à l'inscription, au premier pronostic, ou en le choisissant) ?
+
+## Compartiment vélo : schéma Postgres `velo` (16/12/2026, migration 0060)
+
+Le jeu VéloPronos rejoint la même base, dans son propre schéma `velo`, sans toucher aux tables du
+biathlon (schéma `public`). `0060_compartiment_velo.sql` est l'état final de la base VéloPronos
+(migrations BiathlonPronos 0001-0041 + VéloPronos 0042-0060, dépôt `gpivot/velopronos` au 15/12),
+obtenu par `pg_dump` puis déplacé de `public` vers `velo`. Vérifié sur une copie locale : structure
+identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors objets communs.
+
+- **Communs, restent dans `public`** : `profiles`, `push_tokens`, `support_messages`,
+  `notification_preferences`, et les fonctions des comptes (`handle_new_user`, `is_guest`,
+  `limit_anonymous_signups`, `player_emails`, `protect_signup_pending`, `purge_anonymous_users`).
+  Les tables `velo.*` pointent vers `public.profiles`.
+- Fonctions `velo.*` en `search_path = velo, public`.
+- Le modèle coureurs/cotes de VéloPronos suit déjà celui du biathlon, comme le souhaite Guillaume
+  (16/12) : liste générale des coureurs de la saison (par équipe) avec leurs cotes par type
+  d'étape (`odds.stage_id` null), recopiées pour les engagés de chaque course (`stage_riders`).
+- Côté code : `supabase.schema('velo')`, ce qui demande d'ajouter `velo` aux « Exposed schemas »
+  de Supabase (Settings > API).
+- **À reprendre au portage du code** : `public.purge_anonymous_users` ne regarde que
+  `public.predictions` pour juger un invité actif ; un invité qui ne joue qu'au vélo serait purgé
+  au bout de 60 jours. Notifications (`notification_sends`, dans `velo`) et préférences (communes)
+  à revoir par sport.
+- Base de test `lesbonspronos-test` : migrations biathlon 0001-0059 puis 0060. Base de prod : pas
+  avant la fin du portage du code.
+
+### Code vélo dans l'appli (16/12/2026)
+
+- **Copie du code VéloPronos** (dépôt `gpivot/velopronos`, 15/12) : `src/velo/lib` et
+  `src/velo/components` ; pages joueur sous `src/app/[locale]/velo/`, back-office sous
+  `src/app/(admin-velo)/admin/velo/`, tâches sous `src/app/api/velo/` ; textes dans
+  `messages/velo/`. Le back-office biathlon a été rangé dans le groupe `src/app/(admin-biathlon)/`
+  (adresses inchangées) : chaque back-office garde sa propre mise en page. Choix assumé : deux
+  copies du code, à rapprocher sport par sport ensuite plutôt que tout fusionner avant la saison
+  vélo.
+- **Clients Supabase du vélo** (`src/velo/lib/supabase`) sur le schéma `velo` ; les tables communes
+  passent par `.schema("public")`. La vue `velo.profiles` sert aux jointures (pseudo du joueur),
+  l'API Supabase ne suivant pas les liens d'un schéma à l'autre (vérifié avec PostgREST).
+- **Choix de l'univers** (`src/config/sport.ts`, `src/middleware.ts`) : `?sport=velo` (mémorisé en
+  cookie `sport`), sinon le cookie, sinon le domaine (`velopronos.*` = vélo), sinon biathlon. En
+  univers vélo, le middleware réécrit `/fr/courses` en `/fr/velo/courses` et `/admin/...` en
+  `/admin/velo/...` : les liens du code vélo restent ceux de VéloPronos. L'en-tête `x-sport`
+  choisit les textes (`src/i18n/request.ts`), les composants globaux et la palette
+  (`html[data-sport="velo"]` dans `globals.css` ; `teal`, `blue` et `champ` sont devenus des
+  variables).
+- **Joueurs par sport** : inscription vélo avec `sport: "velo"` ; tout premier pronostic dans un
+  sport ajoute ce sport au joueur (déclencheur `player_sports_join`, migration 0060). Classement,
+  rappels, annonces et notifications vélo ne visent que les joueurs du vélo.
+- **À faire** : liens des e-mails et notifications vélo (domaine velopronos.fr), tâches
+  programmées vélo (`/api/velo/...`), choix du sport dans le profil et préférences de
+  notification par sport, connexion Google/Apple (pas de sport transmis : le joueur rejoint le vélo
+  à son premier prono), `purge_anonymous_users` (cf. plus haut).
+
+### Accueil LesBonsPronos et changement de sport (17/12/2026)
+
+- Page commune `/[locale]/sports` (`src/app/[locale]/sports/page.tsx`) : une carte par sport
+  (BiathlonPronos, VéloPronos ; TennisPronos orange terre battue, RugbyPronos vert, F1Pronos noir et blanc, « bientôt »), textes dans l'espace
+  `Hub` des fichiers de messages. Un clic ouvre `/[locale]?sport=…`, que le middleware mémorise.
+- La racine `/fr` ouvre cet accueil sur lesbonspronos.*, les sites de test (`*.vercel.app`) et en
+  local, tant qu'aucun sport n'est mémorisé. biathlonpronos.fr et velopronos.fr ouvrent toujours
+  leur sport.
+- Rond « changer de sport » (`SportSwitchButton`) dans les boutons du haut de chaque univers et sur
+  les pages d'accueil visiteur.

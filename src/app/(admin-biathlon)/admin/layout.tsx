@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "@/components/AdminNav";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { AdminFeedbackProvider } from "./_components/AdminFeedback";
-import "../globals.css";
+import "../../globals.css";
 import { BRAND } from "@/config/brand";
 
 export const metadata: Metadata = { title: `${BRAND.name} — Admin` };

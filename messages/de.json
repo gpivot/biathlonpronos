@@ -1296,5 +1296,24 @@
     "joinButton": "Liga beitreten",
     "later": "Später",
     "error": "Beitritt gerade nicht möglich. Versuche es gleich noch einmal."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Tippspiele mit Freunden, eine Sportart nach der anderen.",
+    "choose": "Wähle deine Sportart",
+    "play": "Spielen",
+    "soon": "Demnächst",
+    "biathlon": "Biathlon",
+    "velo": "Radsport",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Biathlon-Weltcup: Rennen, Staffeln und Kugeln.",
+    "veloText": "Klassiker, Etappenrennen und Grand Tours.",
+    "tennisText": "Die Grand-Slam-Turniere.",
+    "rugbyText": "Die Rugby-Weltmeisterschaft.",
+    "account": "Ein Konto für alle Sportarten.",
+    "switch": "Sportart wechseln",
+    "f1": "Formel 1",
+    "f1Text": "Die Formel-1-Grands-Prix."
   }
 }

@@ -1296,5 +1296,24 @@
     "joinButton": "Join the league",
     "later": "Later",
     "error": "Couldn't join the league right now. Please try again in a moment."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Prediction games with friends, one sport after another.",
+    "choose": "Choose your sport",
+    "play": "Play",
+    "soon": "Coming soon",
+    "biathlon": "Biathlon",
+    "velo": "Cycling",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Biathlon World Cup: races, relays and globes.",
+    "veloText": "Classics, stage races and Grand Tours.",
+    "tennisText": "The Grand Slam tournaments.",
+    "rugbyText": "The Rugby World Cup.",
+    "account": "One account for every sport.",
+    "switch": "Switch sport",
+    "f1": "Formula 1",
+    "f1Text": "The Formula 1 Grands Prix."
   }
 }

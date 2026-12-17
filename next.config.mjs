@@ -1,5 +1,13 @@
 import createNextIntlPlugin from "next-intl/plugin";
 
+// Site de test multi-sport (16/12/2026) : Vercel refuse de redéfinir pour une seule branche une
+// variable déjà définie pour toutes. Les variables TEST_SUPABASE_* (Preview, branche de test)
+// remplacent donc celles de la vraie base ; la clé service_role est lue dans lib/supabase/server.ts.
+if (process.env.TEST_SUPABASE_URL) {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = process.env.TEST_SUPABASE_URL;
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = process.env.TEST_SUPABASE_ANON_KEY;
+}
+
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
