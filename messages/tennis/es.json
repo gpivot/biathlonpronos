@@ -1,0 +1,43 @@
+{
+  "Metadata": {
+    "title": "TennisPronos",
+    "description": "Pronostica los partidos de Roland-Garros. Reta a tus amigos."
+  },
+  "Tennis": {
+    "brand": "TennisPronos",
+    "tagline": "Un pronóstico por partido, ronda a ronda.",
+    "tournaments": "Torneos",
+    "noTournament": "Todavía no hay torneos.",
+    "open": "Abrir",
+    "men": "Hombres",
+    "women": "Mujeres",
+    "round1": "1.ª ronda",
+    "round2": "2.ª ronda",
+    "round3": "3.ª ronda",
+    "round4": "Octavos",
+    "round5": "Cuartos",
+    "round6": "Semifinales",
+    "round7": "Final",
+    "locksAt": "Pronósticos hasta el {date}",
+    "locked": "Pronósticos cerrados",
+    "notScheduled": "Horario de la ronda por llegar",
+    "noMatch": "El cuadro de esta ronda aún no se conoce.",
+    "toDecide": "Por decidir",
+    "save": "Guardar mis pronósticos",
+    "saved": "Pronósticos guardados",
+    "saving": "Guardando…",
+    "signInToPlay": "Inicia sesión para jugar",
+    "picked": "Tu elección",
+    "noPick": "Sin pronóstico",
+    "points": "{points} pts",
+    "winner": "Ganador",
+    "walkover": "Walkover",
+    "retired": "Retirada",
+    "picksCount": "{done} / {total} partidos pronosticados",
+    "rules": "Reglamento",
+    "back": "Volver",
+    "seed": "Cabeza {seed}",
+    "errorLocked": "Ronda cerrada: pronóstico no guardado.",
+    "error": "No se puede guardar por ahora."
+  }
+}

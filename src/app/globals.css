@@ -135,6 +135,51 @@ html.light[data-sport="velo"] {
   color-scheme: light;
 }
 
+/* Univers TennisPronos (17/12/2026) : orange terre battue, vert Roland-Garros en second accent. */
+html[data-sport="tennis"] {
+  --c-bg: 30 16 12;
+  --c-bg2: 38 21 16;
+  --c-card: 52 28 21;
+  --c-card2: 62 34 26;
+  --c-border: 96 54 40;
+  --c-text: 255 247 240;
+  --c-text-dim: 204 174 158;
+  --c-frost: 255 242 232;
+  --c-ice: 0.68 0.16 45;
+  --c-ice-soft: 0.32 0.07 45;
+  --c-gold: 0.72 0.13 150;
+  --c-gold-soft: 0.3 0.05 150;
+  --c-champ: 0.84 0.15 90;
+  --c-teal: 0.68 0.16 45;
+  --c-blue: 0.55 0.12 150;
+  --c-red: 0.62 0.2 25;
+  --c-on-ice: 33 14 6;
+  --c-on-gold: 10 30 18;
+  --c-nav: 30 16 12;
+  color-scheme: dark;
+}
+
+html.light[data-sport="tennis"] {
+  --c-bg: 250 243 236;
+  --c-bg2: 244 233 222;
+  --c-card: 255 255 255;
+  --c-card2: 251 244 238;
+  --c-border: 234 214 199;
+  --c-text: 60 28 18;
+  --c-text-dim: 130 96 80;
+  --c-frost: 60 28 18;
+  --c-ice: 0.58 0.17 42;
+  --c-ice-soft: 0.95 0.03 50;
+  --c-gold: 0.5 0.12 150;
+  --c-gold-soft: 0.95 0.03 150;
+  --c-champ: 0.7 0.15 85;
+  --c-red: 0.58 0.2 25;
+  --c-on-ice: 255 255 255;
+  --c-on-gold: 255 255 255;
+  --c-nav: 255 255 255;
+  color-scheme: light;
+}
+
 /* Invité « Je joue » sans vrai compte : onglets et boutons de navigation grisés (GuestNavGuard). */
 html.guest-mode [data-guest-lock] {
   opacity: 0.35;

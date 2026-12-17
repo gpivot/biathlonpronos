@@ -53,3 +53,27 @@ describe("accueil LesBonsPronos", () => {
     expect(sportRewritePath("/fr/sports", "velo", L)).toBeNull();
   });
 });
+
+import { sportFromPath } from "../../config/sport";
+
+describe("tennis", () => {
+  it("domaine, réécriture et chemin", () => {
+    expect(sportForRequest("www.tennispronos.fr", null)).toBe("tennis");
+    expect(sportRewritePath("/fr", "tennis", L)).toBe("/fr/tennis");
+    expect(sportRewritePath("/fr/tournois/1", "tennis", L)).toBe("/fr/tennis/tournois/1");
+    expect(sportRewritePath("/fr/tennis", "tennis", L)).toBeNull();
+    expect(sportRewritePath("/admin", "tennis", L)).toBeNull();
+    expect(sportFromPath("/fr/tennis/x")).toBe("tennis");
+    expect(sportFromPath("/admin/velo")).toBe("velo");
+    expect(sportFromPath("/fr/courses")).toBeNull();
+  });
+});
+
+describe("univers tennis partiel", () => {
+  it("pages communes et back-office non réécrits", () => {
+    expect(sportRewritePath("/fr/sign-in", "tennis", L)).toBeNull();
+    expect(sportRewritePath("/fr/compte", "tennis", L)).toBeNull();
+    expect(sportRewritePath("/admin/races/1", "tennis", L)).toBeNull();
+    expect(sportRewritePath("/fr/tournois/abc", "tennis", L)).toBe("/fr/tennis/tournois/abc");
+  });
+});

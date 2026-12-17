@@ -1,0 +1,43 @@
+{
+  "Metadata": {
+    "title": "TennisPronos",
+    "description": "Predict the Roland-Garros matches. Challenge your friends."
+  },
+  "Tennis": {
+    "brand": "TennisPronos",
+    "tagline": "One pick per match, round by round.",
+    "tournaments": "Tournaments",
+    "noTournament": "No tournament yet.",
+    "open": "Open",
+    "men": "Men",
+    "women": "Women",
+    "round1": "1st round",
+    "round2": "2nd round",
+    "round3": "3rd round",
+    "round4": "Last 16",
+    "round5": "Quarters",
+    "round6": "Semis",
+    "round7": "Final",
+    "locksAt": "Picks until {date}",
+    "locked": "Picks closed",
+    "notScheduled": "Round schedule to come",
+    "noMatch": "This round's draw is not known yet.",
+    "toDecide": "To be decided",
+    "save": "Save my picks",
+    "saved": "Picks saved",
+    "saving": "Saving…",
+    "signInToPlay": "Sign in to play",
+    "picked": "Your pick",
+    "noPick": "No pick",
+    "points": "{points} pts",
+    "winner": "Winner",
+    "walkover": "Walkover",
+    "retired": "Retired",
+    "picksCount": "{done} / {total} matches picked",
+    "rules": "Rules",
+    "back": "Back",
+    "seed": "Seed {seed}",
+    "errorLocked": "This round is closed: pick not saved.",
+    "error": "Unable to save right now."
+  }
+}

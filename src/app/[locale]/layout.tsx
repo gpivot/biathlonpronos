@@ -13,7 +13,7 @@ import { Poppins } from "next/font/google";
 import Script from "next/script";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { headers } from "next/headers";
-import { HUB, SPORT_HEADER, VELO_SPORT } from "@/config/sport";
+import { HUB, SPORT_HEADER, TENNIS_SPORT, VELO_SPORT } from "@/config/sport";
 import { NavigationTracker as VeloNavigationTracker } from "@/velo/components/NavigationTracker";
 import { PushRegistrar as VeloPushRegistrar } from "@/velo/components/PushRegistrar";
 import { LiveQuestionPopup as VeloLiveQuestionPopup } from "@/velo/components/LiveQuestionInvite";
@@ -66,9 +66,11 @@ export default async function LocaleLayout({
   const velo = sportHeader === VELO_SPORT;
   // Accueil LesBonsPronos (/fr/sports) : aucun univers chargé, seulement la page.
   const hub = sportHeader === HUB;
+  // Tennis (17/12/2026) : univers en construction, seulement ses pages et sa palette.
+  const tennis = sportHeader === TENNIS_SPORT;
 
   return (
-    <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : undefined} suppressHydrationWarning>
+    <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : tennis ? TENNIS_SPORT : undefined} suppressHydrationWarning>
       <head>
         {/* Thème clair choisi dans le Profil : appliqué avant l'affichage pour éviter un flash sombre. */}
         <script
@@ -78,7 +80,7 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="bg-bg text-text font-body">
-        {hub ? (
+        {hub || tennis ? (
           <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
         ) : velo ? (
           <>

@@ -2,7 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
-import { HUB, HUB_PATH, isHubHost, isHubPath, SPORT_COOKIE, SPORT_HEADER, sportForRequest, sportRewritePath, VELO_SPORT } from "./config/sport";
+import { HUB, HUB_PATH, isHubHost, isHubPath, SPORT_COOKIE, SPORT_HEADER, sportForRequest, sportFromPath, sportRewritePath } from "./config/sport";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -52,7 +52,7 @@ export default async function middleware(request: NextRequest) {
   // VéloPronos (/fr/courses…) : réécriture interne, l'adresse affichée ne change pas.
   const querySport = searchParams.get("sport");
   const sport = sportForRequest(request.headers.get("host"), request.cookies.get(SPORT_COOKIE)?.value, querySport);
-  const forced = pathname.match(/^\/[a-z]{2}\/velo(\/|$)/) || pathname.startsWith("/admin/velo") ? VELO_SPORT : sport;
+  const forced = sportFromPath(pathname) ?? sport;
   // Accueil LesBonsPronos (17/12/2026) : /fr/sports, et la racine /fr sur lesbonspronos.fr (et les
   // sites de test) tant qu'aucun sport n'a été choisi.
   const rootMatch = pathname.match(/^\/([a-z]{2})\/?$/);

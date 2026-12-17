@@ -40,7 +40,7 @@ const CARDS: Card[] = [
     open: true,
   },
   // Orange terre battue (Guillaume, 17/12/2026).
-  { key: "tennis", brand: "TennisPronos", accent: "oklch(0.68 0.16 45)", glow: "oklch(0.6 0.16 45 / 0.4)", emoji: "🎾", open: false },
+  { key: "tennis", brand: "TennisPronos", accent: "oklch(0.68 0.16 45)", glow: "oklch(0.6 0.16 45 / 0.4)", emoji: "🎾", open: true },
   // Teintes vertes (pelouse).
   { key: "rugby", brand: "RugbyPronos", accent: "oklch(0.72 0.17 150)", glow: "oklch(0.5 0.14 150 / 0.4)", emoji: "🏉", open: false },
   // Noir et blanc (damier).
