@@ -41,6 +41,9 @@
     "error": "Impossible d'enregistrer pour le moment.",
     "standings": "Classement",
     "noStandings": "Pas encore de points : le classement s'affiche après les premiers résultats.",
-    "correctPicks": "{count, plural, =0 {aucun bon choix} one {# bon choix} other {# bons choix}}"
+    "correctPicks": "{count, plural, =0 {aucun bon choix} one {# bon choix} other {# bons choix}}",
+    "navHome": "Accueil",
+    "navStandings": "Classement",
+    "navAccount": "Compte"
   }
 }

@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { DISPLAY_TIME_ZONE } from "@/lib/displayTimeZone";
 import { getAuthUser } from "@/lib/supabase/server";
+import { getClock } from "@/lib/clock";
 import { createClient } from "@/tennis/lib/supabase/server";
 import { TennisHeader } from "@/tennis/components/TennisHeader";
 import { MatchPicker, type PickerMatch, type PickerPlayer } from "@/tennis/components/MatchPicker";
@@ -35,7 +36,7 @@ export default async function TennisTournamentPage({
 
   const draw = parseDrawParam(sp.tableau);
   const { data: rounds } = await supabase.from("rounds").select("round, locks_at").eq("tournament_id", tournamentId).eq("draw", draw);
-  const now = new Date();
+  const { now } = await getClock();
   const round = parseRoundParam(sp.tour, defaultRound(rounds ?? [], now));
   const roundInfo = (rounds ?? []).find((r) => r.round === round);
   const locked = !roundInfo || new Date(roundInfo.locks_at).getTime() <= now.getTime();
@@ -81,7 +82,7 @@ export default async function TennisTournamentPage({
   const tabHref = (d: string, r: Round) => `/tournois/${tournamentId}?tableau=${d}&tour=${r}`;
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10">
+    <main className="mx-auto w-full max-w-xl px-4 pb-10">
       <TennisHeader backHref="/" />
       <h1 className="text-2xl font-extrabold">{tournament.name}</h1>
 

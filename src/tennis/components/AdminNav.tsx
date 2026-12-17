@@ -8,6 +8,8 @@ const items = [
   { href: "/admin", label: "Tournois & résultats", own: true },
   { href: "/admin/joueurs", label: "Joueurs & rôles", own: false },
   { href: "/admin/messages", label: "Messages", own: false },
+  // Horloge simulée commune à tous les sports (décalage dans le profil de l'admin).
+  { href: "/admin/horloge", label: "Horloge simulée", own: false },
 ];
 
 export function TennisAdminNav() {

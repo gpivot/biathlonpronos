@@ -50,7 +50,7 @@ export default async function TennisStandingsPage({
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10">
+    <main className="mx-auto w-full max-w-xl px-4 pb-10">
       <TennisHeader backHref="/" />
       <h1 className="text-2xl font-extrabold">{t("standings")}</h1>
       {(tournaments ?? []).length > 1 && (

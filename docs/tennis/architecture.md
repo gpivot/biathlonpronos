@@ -32,14 +32,23 @@ Univers tennis de LesBonsPronos, démarré le 17/12/2026 à partir du règlement
   cherche sur le web (site officiel du tournoi, puis ATP/WTA, puis L'Équipe, ou une page donnée
   par l'admin en priorité) les matchs non saisis du tour et pré-remplit le formulaire ; rien n'est
   enregistré sans validation. Clé `ANTHROPIC_API_KEY` (la même que le vélo).
+- **Import du tableau** (admin, un tableau à la fois) : CSV d'une ligne par joueur dans l'ordre du
+  tableau (Position ; Prénom ; Nom ; Nation ; TS ; Entrée Q/WC/LL ; Cote facultative, sinon grille
+  du règlement et 50 pour un lucky loser), ou tableau trouvé par l'IA et rendu dans ce CSV pour
+  relecture. L'import crée les joueurs manquants, les engagés, les 64 matchs du 1er tour et, s'il
+  n'y en a pas, des horaires de tours type Grand Chelem (`defaultRoundLocks`, à vérifier). Refusé
+  dès qu'un résultat est saisi dans le tableau.
+- **Horloge simulée** : la même que le biathlon (`/admin/horloge`, décalage dans le profil de
+  l'admin). Pages tennis via `getClock()`, règles de la base via `public.effective_now()`
+  (0061 ; script `13_horloge_tennis.sql` pour la base de test déjà créée).
+- **Menu du bas** : Accueil, Classement, Compte, Admin (`TennisBottomNav`, dans le layout).
 - **Jeu d'essai** (base de test seulement) : tournoi fictif « Open d'essai 2027 ».
 
 ## Reste à faire
 
-1. Import du tableau (engagés, têtes de série, cotes, matchs du 1er tour) : CSV et/ou IA.
-2. Cartes (distribution par quartiles à l'ouverture de chaque tour, choix du match).
-3. Pronos tournoi (vainqueur, 3 joueurs à cotes, Pépite, Géant) et nation favorite.
-4. Page Règles, notifications.
+1. Cartes (distribution par quartiles à l'ouverture de chaque tour, choix du match).
+2. Pronos tournoi (vainqueur, 3 joueurs à cotes, Pépite, Géant) et nation favorite.
+3. Page Règles, notifications.
 
 ## Interprétations du règlement — à confirmer par Guillaume
 

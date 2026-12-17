@@ -21,6 +21,8 @@ import { LocaleSync as VeloLocaleSync } from "@/velo/components/LocaleSync";
 import { GuestNavGuard as VeloGuestNavGuard } from "@/velo/components/GuestNavGuard";
 import { SimulatedClockBanner as VeloSimulatedClockBanner } from "@/velo/components/SimulatedClockBanner";
 import { routing, type Locale } from "@/i18n/routing";
+import { getAdminProfile } from "@/lib/clock";
+import { TennisBottomNav } from "@/tennis/components/TennisBottomNav";
 import "../globals.css";
 
 // Même typographie que VéloPronos (app sœur) : Poppins pour les titres comme pour le texte.
@@ -68,6 +70,12 @@ export default async function LocaleLayout({
   const hub = sportHeader === HUB;
   // Tennis (17/12/2026) : univers en construction, seulement ses pages et sa palette.
   const tennis = sportHeader === TENNIS_SPORT;
+  const tennisNav = tennis
+    ? await Promise.all([getTranslations("Tennis"), getTranslations("Nav"), getAdminProfile()]).then(([t, nav, profile]) => ({
+        labels: { home: t("navHome"), standings: t("navStandings"), account: t("navAccount"), admin: nav("admin") },
+        isAdmin: profile.isAdmin,
+      }))
+    : null;
 
   return (
     <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : tennis ? TENNIS_SPORT : undefined} suppressHydrationWarning>
@@ -80,8 +88,19 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="bg-bg text-text font-body">
-        {hub || tennis ? (
+        {hub ? (
           <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        ) : tennis ? (
+          <>
+            {/* Horloge simulée de l'admin : la même que le biathlon (profiles, effective_now()). */}
+            <SimulatedClockBanner />
+            <NextIntlClientProvider messages={messages}>
+              <div className="flex min-h-dvh flex-col">
+                <div className="flex-1">{children}</div>
+                <TennisBottomNav labels={tennisNav!.labels} isAdmin={tennisNav!.isAdmin} />
+              </div>
+            </NextIntlClientProvider>
+          </>
         ) : velo ? (
           <>
             <VeloSimulatedClockBanner />

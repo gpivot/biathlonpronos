@@ -148,23 +148,87 @@ export function parseTennisAiAnswer(text: string): AiRoundResult {
 
 const DEFAULT_MODEL = "claude-opus-5-5";
 
-/** Appel à Claude avec recherche et lecture web (clé `ANTHROPIC_API_KEY`, comme pour le vélo). */
+/** Résultats du tour par Claude avec recherche et lecture web (clé `ANTHROPIC_API_KEY`, comme pour le vélo). */
 export async function fetchAiRoundResults(q: AiRoundQuery, client?: Anthropic): Promise<{ result: AiRoundResult; model: string }> {
+  const { text, model } = await askClaude(buildTennisAiPrompt(q), 16000, client);
+  return { result: parseTennisAiAnswer(text), model };
+}
+
+export interface AiDrawLine {
+  position: number;
+  firstName: string;
+  lastName: string;
+  nation: string | null;
+  seed: number | null;
+  entry: "" | "Q" | "WC" | "LL";
+}
+
+/** Demande du tableau complet (128 joueurs dans l'ordre du tableau) d'un tournoi. */
+export function buildDrawPrompt(q: { tournamentName: string; startsOn: string; endsOn: string; draw: Draw; referenceUrl?: string | null }): string {
+  const official = officialTennisSiteFor(q.tournamentName);
+  const sources = [
+    ...(q.referenceUrl ? [`the draw page given by the game admin, a trusted source (${q.referenceUrl}): read it first`] : []),
+    official ? `the official tournament website (${official})` : "the official tournament website (find it)",
+    ...RESULT_SOURCES.map((s) => `${s.name} (${s.domain})`),
+  ];
+  return [
+    `Find the main draw (128 players) of the ${q.draw === "M" ? "men's" : "women's"} singles of the tennis tournament ${q.tournamentName} (${q.startsOn} to ${q.endsOn}).`,
+    `Check these sources, in this order of priority: ${sources.map((s, i) => `${i + 1}. ${s}`).join("; ")}.`,
+    "List the 128 players in draw order, from the top line (position 1, usually the 1st seed) to the bottom line (position 128): positions 1 and 2 play first-round match 1, positions 3 and 4 play match 2, and so on.",
+    "For each player give the first name and last name with correct accents, the nation as an IOC 3-letter code, the seed number (null if unseeded) and the entry type: \"Q\" qualifier, \"WC\" wild card, \"LL\" lucky loser, \"\" direct acceptance.",
+    "Use the draw as it stood at the start of the first round (with lucky losers who replaced withdrawn players). Do not guess: if the draw is not published, answer with an empty list.",
+    "",
+    "Answer with a single JSON object and nothing after it, in this exact shape:",
+    "```json",
+    JSON.stringify({ players: [{ position: 1, first_name: "…", last_name: "…", nation: "ESP", seed: 1, entry: "" }], sources: [{ name: "official", url: "https://…" }], notes: ["in French"] }, null, 2),
+    "```",
+  ].join("\n");
+}
+
+export function parseDrawAnswer(text: string): { lines: AiDrawLine[]; sources: Array<{ name: string; url: string }>; notes: string[] } {
+  const raw = extractJson(text) as Record<string, unknown>;
+  const lines: AiDrawLine[] = [];
+  for (const p of Array.isArray(raw.players) ? (raw.players as any[]) : []) {
+    const position = Number(p?.position);
+    const lastName = asString(p?.last_name);
+    if (!Number.isInteger(position) || !lastName) continue;
+    const seed = Number(p.seed);
+    const entry = asString(p.entry).toUpperCase();
+    lines.push({
+      position,
+      firstName: asString(p.first_name),
+      lastName,
+      nation: asString(p.nation).toUpperCase() || null,
+      seed: p.seed != null && Number.isInteger(seed) && seed >= 1 && seed <= 32 ? seed : null,
+      entry: entry === "Q" || entry === "WC" || entry === "LL" ? entry : "",
+    });
+  }
+  return {
+    lines: lines.sort((a, b) => a.position - b.position),
+    sources: (Array.isArray(raw.sources) ? raw.sources : [])
+      .map((s: any) => ({ name: asString(s?.name), url: asString(s?.url) }))
+      .filter((s) => s.url !== ""),
+    notes: Array.isArray(raw.notes) ? raw.notes.map(asString).filter(Boolean) : [],
+  };
+}
+
+/** Appel à Claude pour le tableau (même réglage que les résultats, réponse plus longue). */
+export async function askClaude(prompt: string, maxTokens = 16000, client?: Anthropic): Promise<{ text: string; model: string }> {
   if (!client && !process.env.ANTHROPIC_API_KEY) {
-    throw new Error("Clé ANTHROPIC_API_KEY absente : ajoute-la sur l'hébergement pour récupérer les résultats par IA.");
+    throw new Error("Clé ANTHROPIC_API_KEY absente : ajoute-la sur l'hébergement pour utiliser l'IA.");
   }
   const anthropic = client ?? new Anthropic();
   const model = process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
-  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: buildTennisAiPrompt(q) }];
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: prompt }];
   let response: Anthropic.Beta.BetaMessage | null = null;
   for (let turn = 0; turn < 4; turn++) {
     response = await anthropic.beta.messages.create({
       model,
-      max_tokens: 16000,
+      max_tokens: maxTokens,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "medium" },
-      system: "You are a meticulous tennis results checker. You only report results you have read on the web during this request, never from memory.",
+      system: "You are a meticulous tennis results checker. You only report what you have read on the web during this request, never from memory.",
       tools: [
         { type: "web_search_20260209", name: "web_search", max_uses: 8 },
         { type: "web_fetch_20260209", name: "web_fetch", max_uses: 6 },
@@ -175,10 +239,10 @@ export async function fetchAiRoundResults(q: AiRoundQuery, client?: Anthropic): 
     messages.push({ role: "assistant", content: response.content });
   }
   if (!response) throw new Error("Aucune réponse de l'IA.");
-  if (response.stop_reason === "refusal") throw new Error("L'IA a refusé la demande : réessaie ou saisis les résultats à la main.");
+  if (response.stop_reason === "refusal") throw new Error("L'IA a refusé la demande : réessaie ou fais l'import à la main.");
   const text = response.content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
     .map((b) => b.text)
     .join("\n");
-  return { result: parseTennisAiAnswer(text), model: response.model };
+  return { text, model: response.model };
 }

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { TennisAdminNav } from "@/tennis/components/AdminNav";
+import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { AdminFeedbackProvider } from "@/app/(admin-biathlon)/admin/_components/AdminFeedback";
 import "../../../globals.css";
 
@@ -21,6 +22,7 @@ export default async function TennisAdminLayout({ children }: { children: React.
   return (
     <html lang="fr" data-sport="tennis">
       <body className="bg-bg text-text">
+        <SimulatedClockBanner />
         <AdminFeedbackProvider>
           <div className="mx-auto max-w-5xl px-4 pb-24 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
             <TennisAdminNav />

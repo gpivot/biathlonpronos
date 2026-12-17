@@ -19,7 +19,7 @@ export default async function TennisHomePage({ params }: { params: Promise<{ loc
     .order("starts_on", { ascending: false });
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10">
+    <main className="mx-auto w-full max-w-xl px-4 pb-10">
       <TennisHeader />
       <p className="text-text-dim">{t("tagline")}</p>
       <Link href="/classement" className="mt-4 flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 font-semibold">

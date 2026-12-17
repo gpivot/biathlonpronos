@@ -41,6 +41,9 @@
     "error": "Unable to save right now.",
     "standings": "Standings",
     "noStandings": "No points yet: the standings appear after the first results.",
-    "correctPicks": "{count, plural, =0 {no correct pick} one {# correct pick} other {# correct picks}}"
+    "correctPicks": "{count, plural, =0 {no correct pick} one {# correct pick} other {# correct picks}}",
+    "navHome": "Home",
+    "navStandings": "Standings",
+    "navAccount": "Account"
   }
 }

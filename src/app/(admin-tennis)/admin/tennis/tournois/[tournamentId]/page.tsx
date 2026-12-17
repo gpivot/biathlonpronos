@@ -7,8 +7,11 @@ import { ROUNDS, ROUND_LABELS } from "@/tennis/lib/scoring/rules";
 import { parseDrawParam, parseRoundParam } from "@/tennis/lib/draw";
 import { saveRoundLocks, updateTournament } from "../../actions";
 import { RoundResults, type AdminMatch } from "./RoundResults";
+import { DrawImport } from "./DrawImport";
 
 export const dynamic = "force-dynamic";
+// Recherche par l'IA (tableau, résultats) depuis les actions de la page : jusqu'à quelques minutes.
+export const maxDuration = 300;
 
 const inputClass = "rounded border border-border bg-bg px-2 py-1.5 text-sm";
 
@@ -27,7 +30,7 @@ export default async function TennisAdminTournament({
 
   const draw = parseDrawParam(searchParams.tableau);
   const round = parseRoundParam(searchParams.tour, 1);
-  const [{ data: rounds }, { data: matchRows }, { data: entries }] = await Promise.all([
+  const [{ data: rounds }, { data: matchRows }, { data: entries }, { count: entryCount }, { count: resultCount }] = await Promise.all([
     admin.from("rounds").select("round, locks_at").eq("tournament_id", id).eq("draw", draw),
     admin
       .from("matches")
@@ -39,6 +42,8 @@ export default async function TennisAdminTournament({
       .eq("round", round)
       .order("position"),
     admin.from("entries").select("player_id, seed").eq("tournament_id", id).eq("draw", draw).not("seed", "is", null),
+    admin.from("entries").select("player_id", { count: "exact", head: true }).eq("tournament_id", id).eq("draw", draw),
+    admin.from("matches").select("id", { count: "exact", head: true }).eq("tournament_id", id).eq("draw", draw).not("winner_id", "is", null),
   ]);
   const seedOf = new Map((entries ?? []).map((e) => [e.player_id, e.seed as number]));
   const player = (pid: string | null, p: any) => (pid && p ? { name: `${p.first_name} ${p.last_name}`, seed: seedOf.get(pid) ?? null, nation: p.nation_code } : null);
@@ -102,6 +107,8 @@ export default async function TennisAdminTournament({
           </Link>
         ))}
       </nav>
+
+      <DrawImport key={draw} tournamentId={id} draw={draw} entries={entryCount ?? 0} hasResults={(resultCount ?? 0) > 0} />
 
       <details className="rounded-xl border border-border bg-card p-4">
         <summary className="cursor-pointer text-sm font-semibold">

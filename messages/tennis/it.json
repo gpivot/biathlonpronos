@@ -41,6 +41,9 @@
     "error": "Impossibile salvare al momento.",
     "standings": "Classifica",
     "noStandings": "Ancora nessun punto: la classifica appare dopo i primi risultati.",
-    "correctPicks": "{count, plural, =0 {nessuna scelta giusta} one {# scelta giusta} other {# scelte giuste}}"
+    "correctPicks": "{count, plural, =0 {nessuna scelta giusta} one {# scelta giusta} other {# scelte giuste}}",
+    "navHome": "Home",
+    "navStandings": "Classifica",
+    "navAccount": "Account"
   }
 }

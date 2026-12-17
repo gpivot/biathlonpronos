@@ -41,6 +41,9 @@
     "error": "No se puede guardar por ahora.",
     "standings": "Clasificación",
     "noStandings": "Aún no hay puntos: la clasificación aparece tras los primeros resultados.",
-    "correctPicks": "{count, plural, =0 {ningún acierto} one {# acierto} other {# aciertos}}"
+    "correctPicks": "{count, plural, =0 {ningún acierto} one {# acierto} other {# aciertos}}",
+    "navHome": "Inicio",
+    "navStandings": "Clasificación",
+    "navAccount": "Cuenta"
   }
 }

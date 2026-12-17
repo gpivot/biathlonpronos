@@ -7,7 +7,9 @@ import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { fromParisWallTime } from "@/lib/displayTimeZone";
 import { createAdminClient } from "@/tennis/lib/supabase/server";
 import { saveMatchResult } from "@/tennis/lib/admin/saveResult";
-import { fetchAiRoundResults, type AiMatchRow } from "@/tennis/lib/admin/aiMatchResults";
+import { askClaude, buildDrawPrompt, fetchAiRoundResults, parseDrawAnswer, type AiMatchRow } from "@/tennis/lib/admin/aiMatchResults";
+import { drawToCsv, parseDrawCsv } from "@/tennis/lib/admin/drawImport";
+import { importDraw } from "@/tennis/lib/admin/importDraw";
 import { ROUNDS, type Draw, type Round } from "@/tennis/lib/scoring/rules";
 import type { ResultInput } from "@/tennis/lib/admin/results";
 
@@ -147,5 +149,66 @@ export async function loadAiRound(tournamentId: string, draw: Draw, round: Round
     };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "Erreur IA inconnue.", ...empty };
+  }
+}
+
+export interface DrawImportState {
+  ok: boolean;
+  message: string;
+  errors: string[];
+  csv?: string;
+  sources?: Array<{ name: string; url: string }>;
+}
+
+/** Import du tableau (CSV relu par l'admin) : joueurs, engagés, matchs du 1er tour. */
+export async function importDrawCsv(tournamentId: string, draw: Draw, csvText: string): Promise<DrawImportState> {
+  try {
+    await requireAdmin();
+    const { lines, errors } = parseDrawCsv(csvText);
+    if (errors.length > 0) return { ok: false, message: "Tableau non importé : corrige ces lignes.", errors };
+    const { created, roundsCreated } = await importDraw(createAdminClient(), tournamentId, draw, lines);
+    revalidatePath("/admin/tennis", "layout");
+    revalidatePath("/[locale]/tennis", "layout");
+    return { ok: true, message: `Tableau importé ✓ : ${lines.length} joueurs (${created} nouveau(x) dans la base), 64 matchs du 1er tour.${roundsCreated ? " Horaires des tours proposés (calendrier type d'un Grand Chelem) : vérifie-les." : ""}`, errors: [] };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : "Erreur inconnue.", errors: [] };
+  }
+}
+
+/** Tableau cherché par l'IA, rendu en CSV à relire avant import (rien n'est enregistré). */
+export async function loadAiDraw(tournamentId: string, draw: Draw, referenceUrl?: string): Promise<DrawImportState> {
+  try {
+    await requireAdmin();
+    const { data: tournament } = await createAdminClient().from("tournaments").select("name, starts_on, ends_on").eq("id", tournamentId).single();
+    if (!tournament) return { ok: false, message: "Tournoi introuvable.", errors: [] };
+    const { text, model } = await askClaude(
+      buildDrawPrompt({ tournamentName: tournament.name, startsOn: tournament.starts_on, endsOn: tournament.ends_on, draw, referenceUrl: referenceUrl?.trim() || null }),
+      32000
+    );
+    const answer = parseDrawAnswer(text);
+    if (answer.lines.length === 0) {
+      return { ok: false, message: "L'IA n'a pas trouvé ce tableau. Donne l'adresse de la page du tableau ou colle le CSV.", errors: answer.notes };
+    }
+    const csv = drawToCsv(
+      answer.lines.map((l) => ({
+        position: l.position,
+        firstName: l.firstName,
+        lastName: l.lastName,
+        nation: l.nation,
+        seed: l.seed,
+        entryType: ({ "": "direct", Q: "qualifier", WC: "wildcard", LL: "lucky_loser" } as const)[l.entry],
+        odds: null,
+      }))
+    );
+    const check = parseDrawCsv(csv);
+    return {
+      ok: true,
+      message: `Tableau trouvé par l'IA (${model}) : ${answer.lines.length} joueurs. Relis-le (cotes selon la grille du règlement, modifiables) puis clique sur Importer.`,
+      errors: [...check.errors, ...answer.notes],
+      csv,
+      sources: answer.sources,
+    };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : "Erreur IA inconnue.", errors: [] };
   }
 }

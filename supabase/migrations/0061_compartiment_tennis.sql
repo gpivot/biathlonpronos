@@ -196,7 +196,7 @@ create policy "read all" on tennis.rounds for select using (true);
 create policy "read all" on tennis.matches for select using (true);
 create policy "read all" on tennis.score_ledger for select using (true);
 
--- Tour verrouillé (premier match du tour commencé) ?
+-- Tour verrouillé (premier match du tour commencé) ? effective_now() : horloge simulée de l'admin (0017).
 create or replace function tennis.round_locked(p_match_id uuid)
 returns boolean
 language sql
@@ -205,7 +205,7 @@ security definer
 set search_path = tennis, public
 as $$
   select coalesce((
-    select r.locks_at <= now()
+    select r.locks_at <= public.effective_now()
       from tennis.matches m
       join tennis.rounds r on r.tournament_id = m.tournament_id and r.draw = m.draw and r.round = m.round
      where m.id = p_match_id
@@ -219,7 +219,7 @@ stable
 security definer
 set search_path = tennis, public
 as $$
-  select coalesce((select picks_lock_at <= now() from tennis.tournaments where id = p_tournament_id), true);
+  select coalesce((select picks_lock_at <= public.effective_now() from tennis.tournaments where id = p_tournament_id), true);
 $$;
 
 -- Pronos de match : les siens toujours, ceux des autres une fois le tour verrouillé.
