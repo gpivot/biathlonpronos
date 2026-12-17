@@ -10,6 +10,9 @@ import { MatchPicker, type PickerMatch, type PickerPlayer } from "@/tennis/compo
 import { defaultRound, parseDrawParam, parseRoundParam, shortName, type EntryInfo, type MatchRow, type TennisPlayer } from "@/tennis/lib/draw";
 import { ROUNDS, type Round } from "@/tennis/lib/scoring/rules";
 
+
+// Tournois, résultats et pronos changent à tout moment : jamais de page figée au build.
+export const dynamic = "force-dynamic";
 /**
  * Tournoi TennisPronos : tableau messieurs ou dames, tour par tour. Tour ouvert : un choix par
  * match ; tour fermé : résultats, choix du joueur et points (grand livre tennis.score_ledger).

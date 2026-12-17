@@ -38,6 +38,9 @@
     "back": "Volver",
     "seed": "Cabeza {seed}",
     "errorLocked": "Ronda cerrada: pronóstico no guardado.",
-    "error": "No se puede guardar por ahora."
+    "error": "No se puede guardar por ahora.",
+    "standings": "Clasificación",
+    "noStandings": "Aún no hay puntos: la clasificación aparece tras los primeros resultados.",
+    "correctPicks": "{count, plural, =0 {ningún acierto} one {# acierto} other {# aciertos}}"
   }
 }

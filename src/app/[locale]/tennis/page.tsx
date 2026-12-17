@@ -4,6 +4,9 @@ import type { Locale } from "@/i18n/routing";
 import { createClient } from "@/tennis/lib/supabase/server";
 import { TennisHeader } from "@/tennis/components/TennisHeader";
 
+
+// Tournois, résultats et pronos changent à tout moment : jamais de page figée au build.
+export const dynamic = "force-dynamic";
 /** Accueil TennisPronos : liste des tournois (17/12/2026, premier jalon de l'univers tennis). */
 export default async function TennisHomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -19,6 +22,10 @@ export default async function TennisHomePage({ params }: { params: Promise<{ loc
     <main className="mx-auto min-h-dvh w-full max-w-xl px-4 pb-10">
       <TennisHeader />
       <p className="text-text-dim">{t("tagline")}</p>
+      <Link href="/classement" className="mt-4 flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 font-semibold">
+        🏆 {t("standings")}
+        <span className="text-ice">→</span>
+      </Link>
       <h1 className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-text-dim">{t("tournaments")}</h1>
       <ul className="mt-3 flex flex-col gap-3">
         {(tournaments ?? []).map((tour) => (

@@ -21,16 +21,25 @@ Univers tennis de LesBonsPronos, démarré le 17/12/2026 à partir du règlement
   tours, choix match par match tant que le tour est ouvert, résultats et points ensuite).
   Univers « partiel » : connexion, compte, etc. restent les pages communes
   (`SPORT_OWN_ROOTS` dans `src/config/sport.ts`).
+- **Classement** : `/classement` (par tournoi, départage du règlement, `src/tennis/lib/standings.ts`).
+- **Admin** (`/admin` dans l'univers tennis, `src/app/(admin-tennis)/admin/tennis`) : création et
+  réglages des tournois, horaires de fermeture des 7 tours par tableau, résultats tour par tour
+  (vainqueur, sets, abandon/forfait), un match à la fois ou tous les matchs pré-remplis d'un coup.
+  Enregistrer un résultat (`src/tennis/lib/admin/saveResult.ts`) place le vainqueur dans le match
+  du tour suivant (créé au besoin) et réécrit les points du match dans `score_ledger`. Changer le
+  vainqueur est refusé si le match suivant a déjà un résultat. Joueurs, messages : admin commune.
+- **Résultats par l'IA** (`src/tennis/lib/admin/aiMatchResults.ts`) : comme VéloPronos, Claude
+  cherche sur le web (site officiel du tournoi, puis ATP/WTA, puis L'Équipe, ou une page donnée
+  par l'admin en priorité) les matchs non saisis du tour et pré-remplit le formulaire ; rien n'est
+  enregistré sans validation. Clé `ANTHROPIC_API_KEY` (la même que le vélo).
 - **Jeu d'essai** (base de test seulement) : tournoi fictif « Open d'essai 2027 ».
 
 ## Reste à faire
 
-1. Back-office : saisie des engagés, des cotes, des résultats match par match (et création
-   automatique du match du tour suivant).
-2. Calcul des points après chaque résultat (écriture dans `score_ledger`) et classements.
-3. Cartes (distribution par quartiles à l'ouverture de chaque tour, choix du match).
-4. Pronos tournoi (vainqueur, 3 joueurs à cotes, Pépite, Géant) et nation favorite.
-5. Page Règles, notifications.
+1. Import du tableau (engagés, têtes de série, cotes, matchs du 1er tour) : CSV et/ou IA.
+2. Cartes (distribution par quartiles à l'ouverture de chaque tour, choix du match).
+3. Pronos tournoi (vainqueur, 3 joueurs à cotes, Pépite, Géant) et nation favorite.
+4. Page Règles, notifications.
 
 ## Interprétations du règlement — à confirmer par Guillaume
 

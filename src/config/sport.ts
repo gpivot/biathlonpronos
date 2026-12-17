@@ -77,8 +77,9 @@ export function sportForRequest(host: string | null, cookie: string | null | und
  * Pages propres à un univers encore partiel : premier segment d'adresse servi par le sport (les
  * autres, comme /sign-in ou /compte, restent les pages communes). Absent = toutes les pages.
  */
-const SPORT_OWN_ROOTS: Partial<Record<Sport, { pages: string[]; admin: boolean }>> = {
-  [TENNIS_SPORT]: { pages: ["", "tournois"], admin: false },
+const SPORT_OWN_ROOTS: Partial<Record<Sport, { pages: string[]; admin: string[] }>> = {
+  // Admin tennis : tournois et résultats ; joueurs, messages… restent les pages communes.
+  [TENNIS_SPORT]: { pages: ["", "tournois", "classement"], admin: ["", "tournois"] },
 };
 
 export function sportRewritePath(pathname: string, sport: Sport, locales: readonly string[]): string | null {
@@ -86,9 +87,9 @@ export function sportRewritePath(pathname: string, sport: Sport, locales: readon
   const prefix = `/${sport}`;
   const own = SPORT_OWN_ROOTS[sport];
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    if (own && !own.admin) return null;
     const rest = pathname.slice("/admin".length);
     if (rest === prefix || rest.startsWith(prefix + "/")) return null;
+    if (own && !own.admin.includes(rest.split("/")[1] ?? "")) return null;
     return "/admin" + prefix + rest;
   }
   const m = pathname.match(/^\/([a-z]{2})(\/.*)?$/);
