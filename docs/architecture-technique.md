@@ -2133,7 +2133,7 @@ identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors
 ### Accueil LesBonsPronos et changement de sport (17/12/2026)
 
 - Page commune `/[locale]/sports` (`src/app/[locale]/sports/page.tsx`) : une carte par sport
-  (BiathlonPronos, VéloPronos ; TennisPronos et RugbyPronos « bientôt »), textes dans l'espace
+  (BiathlonPronos, VéloPronos ; TennisPronos orange terre battue, RugbyPronos vert, F1Pronos noir et blanc, « bientôt »), textes dans l'espace
   `Hub` des fichiers de messages. Un clic ouvre `/[locale]?sport=…`, que le middleware mémorise.
 - La racine `/fr` ouvre cet accueil sur lesbonspronos.*, les sites de test (`*.vercel.app`) et en
   local, tant qu'aucun sport n'est mémorisé. biathlonpronos.fr et velopronos.fr ouvrent toujours

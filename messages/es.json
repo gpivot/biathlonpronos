@@ -1311,6 +1311,8 @@
     "tennisText": "Los torneos del Grand Slam.",
     "rugbyText": "La Copa del Mundo de rugby.",
     "account": "Una sola cuenta para todos los deportes.",
-    "switch": "Cambiar de deporte"
+    "switch": "Cambiar de deporte",
+    "f1": "Fórmula 1",
+    "f1Text": "Los Grandes Premios de Fórmula 1."
   }
 }

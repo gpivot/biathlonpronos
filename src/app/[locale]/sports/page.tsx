@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 type Card = {
-  key: "biathlon" | "velo" | "tennis" | "rugby";
+  key: "biathlon" | "velo" | "tennis" | "rugby" | "f1";
   brand: string;
   /** Couleurs propres à chaque univers (fixes : la page commune n'a pas de palette de sport). */
   accent: string;
@@ -39,8 +39,12 @@ const CARDS: Card[] = [
     logo: <VeloLogo className="h-9 w-9" />,
     open: true,
   },
-  { key: "tennis", brand: "TennisPronos", accent: "oklch(0.85 0.17 130)", glow: "oklch(0.6 0.15 140 / 0.3)", emoji: "🎾", open: false },
-  { key: "rugby", brand: "RugbyPronos", accent: "oklch(0.75 0.15 30)", glow: "oklch(0.55 0.15 25 / 0.3)", emoji: "🏉", open: false },
+  // Orange terre battue (Guillaume, 17/12/2026).
+  { key: "tennis", brand: "TennisPronos", accent: "oklch(0.68 0.16 45)", glow: "oklch(0.6 0.16 45 / 0.4)", emoji: "🎾", open: false },
+  // Teintes vertes (pelouse).
+  { key: "rugby", brand: "RugbyPronos", accent: "oklch(0.72 0.17 150)", glow: "oklch(0.5 0.14 150 / 0.4)", emoji: "🏉", open: false },
+  // Noir et blanc (damier).
+  { key: "f1", brand: "F1Pronos", accent: "oklch(0.98 0 0)", glow: "oklch(0.85 0 0 / 0.25)", emoji: "🏁", open: false },
 ];
 
 /**
@@ -71,7 +75,7 @@ export default async function SportsHubPage({ params }: { params: Promise<{ loca
           const body = (
             <div
               className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-4"
-              style={{ boxShadow: card.open ? `inset 0 0 0 1px ${card.glow}` : undefined }}
+              style={{ boxShadow: `inset 0 0 0 1px ${card.glow}` }}
             >
               <span
                 aria-hidden
@@ -85,7 +89,7 @@ export default async function SportsHubPage({ params }: { params: Promise<{ loca
                 {card.logo ?? card.emoji}
               </span>
               <span className="relative min-w-0 flex-1">
-                <span className="block text-lg font-bold" style={{ color: card.open ? card.accent : undefined }}>
+                <span className="block text-lg font-bold" style={{ color: card.accent }}>
                   {card.brand}
                 </span>
                 <span className="block text-sm text-text-dim">{t(`${card.key}Text`)}</span>
@@ -94,12 +98,12 @@ export default async function SportsHubPage({ params }: { params: Promise<{ loca
                 className="relative flex-shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold"
                 style={card.open ? { background: card.accent, color: "rgb(15 15 20)" } : undefined}
               >
-                {card.open ? `${t("play")} →` : <span className="text-text-dim">{t("soon")}</span>}
+                {card.open ? `${t("play")} →` : <span style={{ color: card.accent }}>{t("soon")}</span>}
               </span>
             </div>
           );
           return (
-            <li key={card.key} className={card.open ? "" : "opacity-60"}>
+            <li key={card.key} className={card.open ? "" : "opacity-80"}>
               {card.open ? (
                 // Lien classique (pas de navigation côté client) : l'univers se charge en entier.
                 <a href={`/${locale}?sport=${card.key}`} aria-label={`${t(card.key)} — ${card.brand}`}>

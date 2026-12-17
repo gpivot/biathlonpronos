@@ -1324,6 +1324,8 @@
     "tennisText": "Die Grand-Slam-Turniere.",
     "rugbyText": "Die Rugby-Weltmeisterschaft.",
     "account": "Ein Konto für alle Sportarten.",
-    "switch": "Sportart wechseln"
+    "switch": "Sportart wechseln",
+    "f1": "Formel 1",
+    "f1Text": "Die Formel-1-Grands-Prix."
   }
 }

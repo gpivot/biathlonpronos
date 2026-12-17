@@ -1324,6 +1324,8 @@
     "tennisText": "The Grand Slam tournaments.",
     "rugbyText": "The Rugby World Cup.",
     "account": "One account for every sport.",
-    "switch": "Switch sport"
+    "switch": "Switch sport",
+    "f1": "Formula 1",
+    "f1Text": "The Formula 1 Grands Prix."
   }
 }
