@@ -2129,3 +2129,14 @@ identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors
   programmées vélo (`/api/velo/...`), choix du sport dans le profil et préférences de
   notification par sport, connexion Google/Apple (pas de sport transmis : le joueur rejoint le vélo
   à son premier prono), `purge_anonymous_users` (cf. plus haut).
+
+### Accueil LesBonsPronos et changement de sport (17/12/2026)
+
+- Page commune `/[locale]/sports` (`src/app/[locale]/sports/page.tsx`) : une carte par sport
+  (BiathlonPronos, VéloPronos ; TennisPronos et RugbyPronos « bientôt »), textes dans l'espace
+  `Hub` des fichiers de messages. Un clic ouvre `/[locale]?sport=…`, que le middleware mémorise.
+- La racine `/fr` ouvre cet accueil sur lesbonspronos.*, les sites de test (`*.vercel.app`) et en
+  local, tant qu'aucun sport n'est mémorisé. biathlonpronos.fr et velopronos.fr ouvrent toujours
+  leur sport.
+- Rond « changer de sport » (`SportSwitchButton`) dans les boutons du haut de chaque univers et sur
+  les pages d'accueil visiteur.

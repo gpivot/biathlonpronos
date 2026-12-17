@@ -2,7 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
-import { SPORT_COOKIE, SPORT_HEADER, sportForRequest, sportRewritePath, VELO_SPORT } from "./config/sport";
+import { HUB, HUB_PATH, isHubHost, isHubPath, SPORT_COOKIE, SPORT_HEADER, sportForRequest, sportRewritePath, VELO_SPORT } from "./config/sport";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -53,7 +53,17 @@ export default async function middleware(request: NextRequest) {
   const querySport = searchParams.get("sport");
   const sport = sportForRequest(request.headers.get("host"), request.cookies.get(SPORT_COOKIE)?.value, querySport);
   const forced = pathname.match(/^\/[a-z]{2}\/velo(\/|$)/) || pathname.startsWith("/admin/velo") ? VELO_SPORT : sport;
-  request.headers.set(SPORT_HEADER, forced);
+  // Accueil LesBonsPronos (17/12/2026) : /fr/sports, et la racine /fr sur lesbonspronos.fr (et les
+  // sites de test) tant qu'aucun sport n'a été choisi.
+  const rootMatch = pathname.match(/^\/([a-z]{2})\/?$/);
+  const hubRoot =
+    !!rootMatch &&
+    (routing.locales as readonly string[]).includes(rootMatch[1]) &&
+    !querySport &&
+    !request.cookies.get(SPORT_COOKIE)?.value &&
+    isHubHost(request.headers.get("host"));
+  const hub = hubRoot || isHubPath(pathname, routing.locales);
+  request.headers.set(SPORT_HEADER, hub ? HUB : forced);
 
   let response: NextResponse;
   if (pathname.startsWith("/admin")) {
@@ -64,7 +74,9 @@ export default async function middleware(request: NextRequest) {
       : NextResponse.next({ request: { headers: request.headers } });
   } else {
     response = intlMiddleware(request);
-    const target = !response.headers.get("location") && sportRewritePath(pathname, forced, routing.locales);
+    const target =
+      !response.headers.get("location") &&
+      (hubRoot ? `/${rootMatch![1]}${HUB_PATH}` : hub ? null : sportRewritePath(pathname, forced, routing.locales));
     if (target) {
       const rewritten = NextResponse.rewrite(new URL(target + request.nextUrl.search, request.url), {
         request: { headers: request.headers },

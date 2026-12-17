@@ -1295,5 +1295,22 @@
     "joinButton": "Unirme a la liga",
     "later": "Más tarde",
     "error": "No se pudo unir a la liga ahora. Inténtalo de nuevo en un momento."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Juegos de pronósticos entre amigos, un deporte tras otro.",
+    "choose": "Elige tu deporte",
+    "play": "Jugar",
+    "soon": "Próximamente",
+    "biathlon": "Biatlón",
+    "velo": "Ciclismo",
+    "tennis": "Tenis",
+    "rugby": "Rugby",
+    "biathlonText": "Copa del Mundo de biatlón: carreras, relevos y globos.",
+    "veloText": "Clásicas, vueltas por etapas y grandes vueltas.",
+    "tennisText": "Los torneos del Grand Slam.",
+    "rugbyText": "La Copa del Mundo de rugby.",
+    "account": "Una sola cuenta para todos los deportes.",
+    "switch": "Cambiar de deporte"
   }
 }

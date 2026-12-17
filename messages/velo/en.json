@@ -1308,5 +1308,22 @@
     "codeSubmit": "Discover my score",
     "verifying": "Checking…",
     "codeWrong": "Wrong or expired code. Use the latest code you received by e-mail."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Prediction games with friends, one sport after another.",
+    "choose": "Choose your sport",
+    "play": "Play",
+    "soon": "Coming soon",
+    "biathlon": "Biathlon",
+    "velo": "Cycling",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Biathlon World Cup: races, relays and globes.",
+    "veloText": "Classics, stage races and Grand Tours.",
+    "tennisText": "The Grand Slam tournaments.",
+    "rugbyText": "The Rugby World Cup.",
+    "account": "One account for every sport.",
+    "switch": "Switch sport"
   }
 }

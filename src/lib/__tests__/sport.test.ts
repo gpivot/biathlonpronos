@@ -36,3 +36,20 @@ describe("sportRewritePath", () => {
     expect(sportRewritePath("/admin/velo/stages", "velo", L)).toBeNull();
   });
 });
+
+import { isHubHost, isHubPath } from "../../config/sport";
+
+describe("accueil LesBonsPronos", () => {
+  it("domaines de l'accueil commun", () => {
+    expect(isHubHost("www.lesbonspronos.fr")).toBe(true);
+    expect(isHubHost("biathlonpronos-git-x.vercel.app")).toBe(true);
+    expect(isHubHost("localhost:3000")).toBe(true);
+    expect(isHubHost("www.biathlonpronos.fr")).toBe(false);
+    expect(isHubHost("www.velopronos.fr")).toBe(false);
+  });
+  it("page /[locale]/sports, jamais réécrite vers le vélo", () => {
+    expect(isHubPath("/fr/sports", L)).toBe(true);
+    expect(isHubPath("/fr/courses", L)).toBe(false);
+    expect(sportRewritePath("/fr/sports", "velo", L)).toBeNull();
+  });
+});

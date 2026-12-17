@@ -1295,5 +1295,22 @@
     "joinButton": "Rejoindre la ligue",
     "later": "Plus tard",
     "error": "Impossible de rejoindre la ligue pour le moment. Réessaie dans un instant."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Les jeux de pronostics entre amis, un sport après l'autre.",
+    "choose": "Choisis ton sport",
+    "play": "Jouer",
+    "soon": "Bientôt",
+    "biathlon": "Biathlon",
+    "velo": "Cyclisme",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Coupe du monde de biathlon : courses, relais et globes.",
+    "veloText": "Classiques, courses par étapes et grands tours.",
+    "tennisText": "Les tournois du Grand Chelem.",
+    "rugbyText": "La Coupe du monde de rugby.",
+    "account": "Un seul compte pour tous les sports.",
+    "switch": "Changer de sport"
   }
 }

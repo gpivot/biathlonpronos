@@ -13,7 +13,7 @@ import { Poppins } from "next/font/google";
 import Script from "next/script";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { headers } from "next/headers";
-import { SPORT_HEADER, VELO_SPORT } from "@/config/sport";
+import { HUB, SPORT_HEADER, VELO_SPORT } from "@/config/sport";
 import { NavigationTracker as VeloNavigationTracker } from "@/velo/components/NavigationTracker";
 import { PushRegistrar as VeloPushRegistrar } from "@/velo/components/PushRegistrar";
 import { LiveQuestionPopup as VeloLiveQuestionPopup } from "@/velo/components/LiveQuestionInvite";
@@ -62,7 +62,10 @@ export default async function LocaleLayout({
 
   // Univers du sport, choisi par le middleware (multi-sport, 16/12/2026) : couleurs (data-sport) et
   // composants globaux propres à chaque jeu. Les pages vélo vivent sous [locale]/velo.
-  const velo = headers().get(SPORT_HEADER) === VELO_SPORT;
+  const sportHeader = headers().get(SPORT_HEADER);
+  const velo = sportHeader === VELO_SPORT;
+  // Accueil LesBonsPronos (/fr/sports) : aucun univers chargé, seulement la page.
+  const hub = sportHeader === HUB;
 
   return (
     <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : undefined} suppressHydrationWarning>
@@ -75,7 +78,9 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="bg-bg text-text font-body">
-        {velo ? (
+        {hub ? (
+          <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        ) : velo ? (
           <>
             <VeloSimulatedClockBanner />
             <NextIntlClientProvider messages={messages}>

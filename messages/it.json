@@ -1295,5 +1295,22 @@
     "joinButton": "Entra nella lega",
     "later": "Più tardi",
     "error": "Impossibile entrare nella lega ora. Riprova tra un attimo."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Giochi di pronostici tra amici, uno sport dopo l'altro.",
+    "choose": "Scegli il tuo sport",
+    "play": "Gioca",
+    "soon": "Prossimamente",
+    "biathlon": "Biathlon",
+    "velo": "Ciclismo",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Coppa del mondo di biathlon: gare, staffette e globi.",
+    "veloText": "Classiche, corse a tappe e grandi giri.",
+    "tennisText": "I tornei del Grande Slam.",
+    "rugbyText": "La Coppa del mondo di rugby.",
+    "account": "Un solo account per tutti gli sport.",
+    "switch": "Cambia sport"
   }
 }

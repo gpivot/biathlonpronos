@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { Link } from "@/i18n/navigation";
+import { SportSwitchButton } from "@/components/SportSwitchButton";
 import { LocaleSwitcher } from "@/velo/components/LocaleSwitcher";
 import { UserIcon } from "@/velo/components/icons";
 import { createClient, getAuthUser } from "@/velo/lib/supabase/server";
@@ -22,6 +23,7 @@ export async function HeaderActions() {
   const avatar = await getMyAvatar().catch(() => null);
   return (
     <div className="ml-auto flex flex-shrink-0 items-center gap-2">
+      <SportSwitchButton />
       <LocaleSwitcher />
       <Link
         href="/compte"

@@ -12,6 +12,27 @@ export const VELO_SPORT = "velo" as const;
 export const SPORTS = [SPORT, VELO_SPORT] as const;
 export type Sport = (typeof SPORTS)[number];
 
+/**
+ * Accueil LesBonsPronos (17/12/2026) : page commune /[locale]/sports, une carte par sport. Valeur
+ * de l'en-tête x-sport sur cette page (pas un sport : aucun univers n'y est chargé).
+ */
+export const HUB = "hub" as const;
+export const HUB_PATH = "/sports";
+
+/** Domaines dont la page d'accueil est celle de LesBonsPronos (sans sport mémorisé). */
+const HUB_HOSTS = [/(^|\.)lesbonspronos\./i, /\.vercel\.app$/i, /^localhost$/i];
+
+export function isHubHost(host: string | null): boolean {
+  const h = (host ?? "").split(":")[0];
+  return HUB_HOSTS.some((p) => p.test(h));
+}
+
+/** Page d'accueil LesBonsPronos (/fr/sports…) ? */
+export function isHubPath(pathname: string, locales: readonly string[]): boolean {
+  const m = pathname.match(/^\/([a-z]{2})(\/.*)?$/);
+  return !!m && locales.includes(m[1]) && (m[2] === HUB_PATH || m[2] === HUB_PATH + "/");
+}
+
 /** En-tête posé par le middleware pour dire aux pages quel univers afficher. */
 export const SPORT_HEADER = "x-sport";
 /** Cookie du sport choisi (posé par `?sport=velo`), prioritaire sur le nom de domaine. */
@@ -46,6 +67,7 @@ export function sportRewritePath(pathname: string, sport: Sport, locales: readon
   const m = pathname.match(/^\/([a-z]{2})(\/.*)?$/);
   if (!m || !locales.includes(m[1])) return null;
   const rest = m[2] ?? "";
+  if (rest === HUB_PATH || rest.startsWith(HUB_PATH + "/")) return null;
   if (rest === "/velo" || rest.startsWith("/velo/")) return null;
   return `/${m[1]}/velo${rest}`;
 }
