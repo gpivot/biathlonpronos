@@ -79,7 +79,7 @@ export function sportForRequest(host: string | null, cookie: string | null | und
  */
 const SPORT_OWN_ROOTS: Partial<Record<Sport, { pages: string[]; admin: string[] }>> = {
   // Admin tennis : tournois et résultats ; joueurs, messages… restent les pages communes.
-  [TENNIS_SPORT]: { pages: ["", "tournois", "classement"], admin: ["", "tournois"] },
+  [TENNIS_SPORT]: { pages: ["", "tournois", "classement", "regles"], admin: ["", "tournois"] },
 };
 
 export function sportRewritePath(pathname: string, sport: Sport, locales: readonly string[]): string | null {

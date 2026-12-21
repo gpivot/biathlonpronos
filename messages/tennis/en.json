@@ -44,6 +44,116 @@
     "correctPicks": "{count, plural, =0 {no correct pick} one {# correct pick} other {# correct picks}}",
     "navHome": "Home",
     "navStandings": "Standings",
-    "navAccount": "Account"
+    "navAccount": "Account",
+    "card_triple": "Gold card: Triple",
+    "card_double": "Silver card: Double",
+    "card_assurance": "Bronze card: Insurance",
+    "card_sabotage": "Red lantern: Sabotage",
+    "cardHelp_triple": "Points from a chosen match count ×3.",
+    "cardHelp_double": "Points from a chosen match count ×2.",
+    "cardHelp_assurance": "If your player loses the chosen match, you still get the 10-pt win bonus.",
+    "cardHelp_sabotage": "Cancels an opponent's underdog bonus on a chosen match.",
+    "cardPlayedOn": "Card played on: {match}",
+    "cardNeedPick": "Pick a match of this round first to play your card on it.",
+    "cardChooseMatch": "Choose the match",
+    "cardChooseTarget": "Choose the opponent",
+    "cardPlay": "Play my card",
+    "cardMove": "Move my card",
+    "cardSaved": "Card played ✓",
+    "cardError_auth": "Sign in to play your card.",
+    "cardError_locked": "This round is closed: the card can no longer be played.",
+    "cardError_noPick": "Pick this match before playing your card on it.",
+    "cardError_target": "Choose an opponent.",
+    "cardError_unknown": "Unable to play the card right now.",
+    "tournamentPicks": "My tournament picks",
+    "oddsValue": "odds {odds}",
+    "choose": "Choose…",
+    "pickWinner": "Tournament winner",
+    "pickWinnerHelp": "400 pts, +200 if not one of the top 4 seeds.",
+    "pickOdds": "3 players with odds",
+    "pickOddsHelp": "Each earns their odds × the round reached (×2 in the 1st round … ×50 if they win).",
+    "pickPepite": "Hidden gem (secret)",
+    "pickPepiteHelp": "An unseeded player: 100 pts per round won.",
+    "pickGeant": "Giant with feet of clay (secret)",
+    "pickGeantHelp": "The top-8 seed knocked out first: 200 pts.",
+    "pickNation": "Favourite nation",
+    "pickNationHelp": "Men and women combined: 10 pts per match won from the 2nd round.",
+    "picksInvalid_oddsTwice": "Choose 3 different players for the odds.",
+    "picksInvalid_pepite": "The hidden gem must be unseeded.",
+    "picksInvalid_geant": "The giant must be seeded 1 to 8.",
+    "picksInvalid_other": "Invalid choice.",
+    "noDraw": "The draw is not known yet.",
+    "source_winner": "Winner",
+    "source_odds": "Players with odds",
+    "source_pepite": "Hidden gem",
+    "source_geant": "Giant",
+    "source_nation": "Nation"
+  },
+  "TennisRules": {
+    "title": "Rules",
+    "intro": "Pick the winner of every match in the men's and women's draws, round by round, with bonuses for well-chosen underdogs.",
+    "principle": {
+      "title": "How it works",
+      "1": "For each match, choose the player who will win. Picks for a round close when the first match of that round starts.",
+      "2": "Points come from match picks, bonus cards, tournament picks (winner, 3 players with odds), hidden picks and your favourite nation."
+    },
+    "match": {
+      "title": "Points per match",
+      "1": "10 pts per set won by your player, whether they win or lose (a deciding match tie-break counts as a set).",
+      "2": "+10 pt win bonus if they win the match.",
+      "3": "Underdog bonus if they beat a better-ranked player: +30 pts for 1 category gap, +60 pts for 2.",
+      "4": "An underdog who loses, even in 5 sets, always earns less than a favourite who wins."
+    },
+    "categories": {
+      "title": "Categories",
+      "1": "A: seeds 1 to 8.",
+      "2": "B: seeds 9 to 32.",
+      "3": "C: unseeded (qualifiers, wild cards and lucky losers included)."
+    },
+    "coefficients": {
+      "title": "Multipliers",
+      "1": "1st, 2nd and 3rd rounds: ×1.",
+      "2": "Round of 16 and quarter-finals: ×2.",
+      "3": "Semi-finals and final: ×3 (on all points of the match)."
+    },
+    "cards": {
+      "title": "Bonus cards",
+      "1": "At the end of each round, you get a card based on your points ranking for that round (both draws), by quarter of players.",
+      "2": "Top quarter: Triple (points from a chosen match count ×3).",
+      "3": "Second quarter: Double (×2).",
+      "4": "Third quarter: Insurance (if your player loses, you still get the 10-pt win bonus).",
+      "5": "Bottom quarter: Sabotage (cancels an opponent's underdog bonus on a match).",
+      "6": "The card is played in the next round only, before it closes; unplayed, it is lost. Cards are revealed once the match is over.",
+      "7": "Card multipliers add to the round multiplier: a Triple in a semi-final gives ×9."
+    },
+    "winner": {
+      "title": "Tournament winner",
+      "1": "Per draw, before the first match of the tournament: 400 pts if you find the winner.",
+      "2": "+200 pts if that winner was not one of the top 4 seeds."
+    },
+    "odds": {
+      "title": "The 3 players with odds",
+      "1": "Each player has odds from 10 (big favourite) to 50 (underdog). Choose 3 players per draw.",
+      "2": "Each earns their odds × a multiplier based on the round reached: ×2 (out in the 1st round), ×4, ×8, ×14 (round of 16), ×20 (quarters), ×26 (semis), ×36 (finalist), ×50 (winner).",
+      "3": "Example: a player with odds 25 knocked out in the quarter-finals earns 500 pts."
+    },
+    "hidden": {
+      "title": "Hidden picks and favourite nation",
+      "1": "Hidden gem (per draw, secret): an unseeded player, 100 pts per round won. Revealed when knocked out or on reaching the round of 16.",
+      "2": "Giant with feet of clay (per draw, secret): the top-8 seed knocked out first, 200 pts.",
+      "3": "Favourite nation (both draws): 10 pts per match won by a player from that nation, from the 2nd round."
+    },
+    "special": {
+      "title": "Retirements and walkovers",
+      "1": "Retirement during a match: the winner is credited with the sets needed to win, the loser keeps their sets.",
+      "2": "Walkover before the match: match cancelled, no points; a card played on it can be played again on another match of the round.",
+      "3": "Lucky loser: category C, odds 50."
+    },
+    "tiebreak": {
+      "title": "Tiebreak",
+      "1": "Most winners found over the tournament.",
+      "2": "Most underdog bonuses.",
+      "3": "Men's winner found, then women's winner."
+    }
   }
 }

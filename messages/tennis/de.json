@@ -44,6 +44,116 @@
     "correctPicks": "{count, plural, =0 {kein richtiger Tipp} one {# richtiger Tipp} other {# richtige Tipps}}",
     "navHome": "Start",
     "navStandings": "Rangliste",
-    "navAccount": "Konto"
+    "navAccount": "Konto",
+    "card_triple": "Goldkarte: Dreifach",
+    "card_double": "Silberkarte: Doppelt",
+    "card_assurance": "Bronzekarte: Versicherung",
+    "card_sabotage": "Rote Laterne: Sabotage",
+    "cardHelp_triple": "Die Punkte eines gewählten Matches zählen ×3.",
+    "cardHelp_double": "Die Punkte eines gewählten Matches zählen ×2.",
+    "cardHelp_assurance": "Verliert dein Spieler das gewählte Match, bekommst du trotzdem die 10 Pkt. Siegbonus.",
+    "cardHelp_sabotage": "Streicht einem Gegner den Außenseiterbonus in einem gewählten Match.",
+    "cardPlayedOn": "Karte gespielt auf: {match}",
+    "cardNeedPick": "Tippe zuerst ein Match dieser Runde, um deine Karte darauf zu spielen.",
+    "cardChooseMatch": "Match wählen",
+    "cardChooseTarget": "Gegner wählen",
+    "cardPlay": "Karte spielen",
+    "cardMove": "Karte verschieben",
+    "cardSaved": "Karte gespielt ✓",
+    "cardError_auth": "Melde dich an, um deine Karte zu spielen.",
+    "cardError_locked": "Diese Runde ist geschlossen: Die Karte kann nicht mehr gespielt werden.",
+    "cardError_noPick": "Tippe dieses Match, bevor du deine Karte darauf spielst.",
+    "cardError_target": "Wähle einen Gegner.",
+    "cardError_unknown": "Karte kann gerade nicht gespielt werden.",
+    "tournamentPicks": "Meine Turniertipps",
+    "oddsValue": "Quote {odds}",
+    "choose": "Wählen…",
+    "pickWinner": "Turniersieger",
+    "pickWinnerHelp": "400 Pkt., +200, wenn er nicht unter den 4 Topgesetzten ist.",
+    "pickOdds": "3 Spieler mit Quote",
+    "pickOddsHelp": "Jeder bringt seine Quote × erreichte Runde (×2 in Runde 1 … ×50 bei Turniersieg).",
+    "pickPepite": "Verstecktes Juwel (geheim)",
+    "pickPepiteHelp": "Ein ungesetzter Spieler: 100 Pkt. pro überstandener Runde.",
+    "pickGeant": "Riese auf tönernen Füßen (geheim)",
+    "pickGeantHelp": "Der zuerst ausgeschiedene Top-8-Gesetzte: 200 Pkt.",
+    "pickNation": "Lieblingsnation",
+    "pickNationHelp": "Herren und Damen zusammen: 10 Pkt. pro gewonnenem Match ab Runde 2.",
+    "picksInvalid_oddsTwice": "Wähle 3 verschiedene Spieler für die Quoten.",
+    "picksInvalid_pepite": "Das Juwel muss ungesetzt sein.",
+    "picksInvalid_geant": "Der Riese muss an 1 bis 8 gesetzt sein.",
+    "picksInvalid_other": "Ungültige Auswahl.",
+    "noDraw": "Das Tableau steht noch nicht fest.",
+    "source_winner": "Sieger",
+    "source_odds": "Spieler mit Quote",
+    "source_pepite": "Juwel",
+    "source_geant": "Riese",
+    "source_nation": "Nation"
+  },
+  "TennisRules": {
+    "title": "Regeln",
+    "intro": "Tippe den Sieger jedes Matches im Herren- und Damentableau, Runde für Runde, mit Boni für gut gewählte Außenseiter.",
+    "principle": {
+      "title": "Prinzip",
+      "1": "Wähle für jedes Match den Spieler oder die Spielerin, der/die gewinnt. Die Tipps einer Runde schließen mit dem Beginn ihres ersten Matches.",
+      "2": "Punkte gibt es für Match-Tipps, Bonuskarten, Turniertipps (Sieger, 3 Spieler mit Quote), geheime Tipps und die Lieblingsnation."
+    },
+    "match": {
+      "title": "Punkte pro Match",
+      "1": "10 Pkt. pro gewonnenem Satz deines Spielers, ob er gewinnt oder verliert (der entscheidende Match-Tiebreak zählt als Satz).",
+      "2": "+10 Pkt. Siegbonus, wenn er das Match gewinnt.",
+      "3": "Außenseiterbonus bei Sieg gegen einen besser Eingestuften: +30 Pkt. bei 1 Kategorie Unterschied, +60 bei 2.",
+      "4": "Ein Außenseiter, der verliert, bringt selbst in 5 Sätzen immer weniger als ein Favorit, der gewinnt."
+    },
+    "categories": {
+      "title": "Kategorien",
+      "1": "A: Gesetzte 1 bis 8.",
+      "2": "B: Gesetzte 9 bis 32.",
+      "3": "C: Ungesetzte (inkl. Qualifikanten, Wildcards und Lucky Loser)."
+    },
+    "coefficients": {
+      "title": "Koeffizienten",
+      "1": "1., 2. und 3. Runde: ×1.",
+      "2": "Achtel- und Viertelfinale: ×2.",
+      "3": "Halbfinale und Finale: ×3 (auf alle Punkte des Matches)."
+    },
+    "cards": {
+      "title": "Bonuskarten",
+      "1": "Am Ende jeder Runde gibt es eine Karte je nach deiner Punktwertung in dieser Runde (beide Tableaus), nach Vierteln der Spieler.",
+      "2": "Erstes Viertel: Dreifach (Punkte eines gewählten Matches ×3).",
+      "3": "Zweites Viertel: Doppelt (×2).",
+      "4": "Drittes Viertel: Versicherung (verliert dein Spieler, bekommst du trotzdem die 10 Pkt. Siegbonus).",
+      "5": "Letztes Viertel: Sabotage (streicht einem Gegner den Außenseiterbonus in einem Match).",
+      "6": "Die Karte wird nur in der nächsten Runde gespielt, vor deren Schluss; ungespielt verfällt sie. Karten werden nach Matchende aufgedeckt.",
+      "7": "Kartenmultiplikatoren kommen zum Rundenkoeffizienten hinzu: Dreifach im Halbfinale ergibt ×9."
+    },
+    "winner": {
+      "title": "Turniersieger",
+      "1": "Pro Tableau, vor dem ersten Turniermatch: 400 Pkt., wenn du den Sieger findest.",
+      "2": "+200 Pkt., wenn er nicht unter den 4 Topgesetzten war."
+    },
+    "odds": {
+      "title": "Die 3 Spieler mit Quote",
+      "1": "Jeder Spieler hat eine Quote von 10 (großer Favorit) bis 50 (Außenseiter). Wähle 3 Spieler pro Tableau.",
+      "2": "Jeder bringt seine Quote × einen Multiplikator je nach erreichter Runde: ×2 (Aus in Runde 1), ×4, ×8, ×14 (Achtelfinale), ×20 (Viertelfinale), ×26 (Halbfinale), ×36 (Finalist), ×50 (Sieger).",
+      "3": "Beispiel: Ein Spieler mit Quote 25, der im Viertelfinale ausscheidet, bringt 500 Pkt."
+    },
+    "hidden": {
+      "title": "Geheime Tipps und Lieblingsnation",
+      "1": "Verstecktes Juwel (pro Tableau, geheim): ein Ungesetzter, 100 Pkt. pro überstandener Runde. Aufgedeckt bei seinem Aus oder ab dem Achtelfinale.",
+      "2": "Riese auf tönernen Füßen (pro Tableau, geheim): der zuerst ausgeschiedene Top-8-Gesetzte, 200 Pkt.",
+      "3": "Lieblingsnation (beide Tableaus): 10 Pkt. pro gewonnenem Match eines Spielers dieser Nation, ab Runde 2."
+    },
+    "special": {
+      "title": "Aufgaben und Walkover",
+      "1": "Aufgabe im Match: Der Sieger bekommt die zum Sieg nötigen Sätze, der Verlierer behält seine Sätze.",
+      "2": "Walkover vor dem Match: Match annulliert, keine Punkte; eine darauf gespielte Karte kann auf ein anderes Match der Runde gespielt werden.",
+      "3": "Lucky Loser: Kategorie C, Quote 50."
+    },
+    "tiebreak": {
+      "title": "Gleichstand",
+      "1": "Die meisten richtigen Sieger im Turnier.",
+      "2": "Die meisten Außenseiterboni.",
+      "3": "Herrensieger richtig, dann Damensiegerin."
+    }
   }
 }

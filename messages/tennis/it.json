@@ -44,6 +44,116 @@
     "correctPicks": "{count, plural, =0 {nessuna scelta giusta} one {# scelta giusta} other {# scelte giuste}}",
     "navHome": "Home",
     "navStandings": "Classifica",
-    "navAccount": "Account"
+    "navAccount": "Account",
+    "card_triple": "Carta oro: Triplo",
+    "card_double": "Carta argento: Doppio",
+    "card_assurance": "Carta bronzo: Assicurazione",
+    "card_sabotage": "Lanterna rossa: Sabotaggio",
+    "cardHelp_triple": "I punti di una partita scelta valgono ×3.",
+    "cardHelp_double": "I punti di una partita scelta valgono ×2.",
+    "cardHelp_assurance": "Se il tuo giocatore perde la partita scelta, prendi comunque i 10 pt del bonus vittoria.",
+    "cardHelp_sabotage": "Annulla il bonus outsider di un avversario su una partita scelta.",
+    "cardPlayedOn": "Carta giocata su: {match}",
+    "cardNeedPick": "Pronostica prima una partita di questo turno per giocarci la carta.",
+    "cardChooseMatch": "Scegli la partita",
+    "cardChooseTarget": "Scegli l'avversario",
+    "cardPlay": "Gioca la carta",
+    "cardMove": "Sposta la carta",
+    "cardSaved": "Carta giocata ✓",
+    "cardError_auth": "Accedi per giocare la carta.",
+    "cardError_locked": "Questo turno è chiuso: la carta non può più essere giocata.",
+    "cardError_noPick": "Pronostica questa partita prima di giocarci la carta.",
+    "cardError_target": "Scegli un avversario.",
+    "cardError_unknown": "Impossibile giocare la carta al momento.",
+    "tournamentPicks": "I miei pronostici del torneo",
+    "oddsValue": "quota {odds}",
+    "choose": "Scegli…",
+    "pickWinner": "Vincitore del torneo",
+    "pickWinnerHelp": "400 pt, +200 se non è tra le prime 4 teste di serie.",
+    "pickOdds": "3 giocatori con quota",
+    "pickOddsHelp": "Ognuno vale la sua quota × il turno raggiunto (×2 al 1° turno … ×50 se vince).",
+    "pickPepite": "Gemma nascosta (segreta)",
+    "pickPepiteHelp": "Un non testa di serie: 100 pt per turno superato.",
+    "pickGeant": "Gigante dai piedi d'argilla (segreto)",
+    "pickGeantHelp": "La testa di serie top 8 eliminata per prima: 200 pt.",
+    "pickNation": "Nazione preferita",
+    "pickNationHelp": "Maschile e femminile insieme: 10 pt per partita vinta dal 2° turno.",
+    "picksInvalid_oddsTwice": "Scegli 3 giocatori diversi per le quote.",
+    "picksInvalid_pepite": "La gemma non deve essere testa di serie.",
+    "picksInvalid_geant": "Il gigante deve essere testa di serie da 1 a 8.",
+    "picksInvalid_other": "Scelta non valida.",
+    "noDraw": "Il tabellone non è ancora noto.",
+    "source_winner": "Vincitore",
+    "source_odds": "Giocatori con quota",
+    "source_pepite": "Gemma",
+    "source_geant": "Gigante",
+    "source_nation": "Nazione"
+  },
+  "TennisRules": {
+    "title": "Regolamento",
+    "intro": "Pronostica il vincitore di ogni partita dei tabelloni maschile e femminile, turno per turno, con bonus per gli outsider ben scelti.",
+    "principle": {
+      "title": "Principio",
+      "1": "Per ogni partita scegli il giocatore o la giocatrice che vincerà. I pronostici di un turno chiudono all'inizio della prima partita del turno.",
+      "2": "I punti arrivano dai pronostici partita per partita, dalle carte bonus, dai pronostici del torneo (vincitore, 3 giocatori con quota), dai pronostici segreti e dalla nazione preferita."
+    },
+    "match": {
+      "title": "Punti per partita",
+      "1": "10 pt per ogni set vinto dal tuo giocatore, che vinca o perda (il super tie-break decisivo conta come un set).",
+      "2": "+10 pt di bonus vittoria se vince la partita.",
+      "3": "Bonus outsider se batte un giocatore meglio classificato: +30 pt con 1 categoria di differenza, +60 con 2.",
+      "4": "Un outsider che perde, anche in 5 set, vale sempre meno di un favorito che vince."
+    },
+    "categories": {
+      "title": "Categorie",
+      "1": "A: teste di serie da 1 a 8.",
+      "2": "B: teste di serie da 9 a 32.",
+      "3": "C: non teste di serie (qualificati, wild card e lucky loser compresi)."
+    },
+    "coefficients": {
+      "title": "Coefficienti",
+      "1": "1°, 2° e 3° turno: ×1.",
+      "2": "Ottavi e quarti di finale: ×2.",
+      "3": "Semifinali e finale: ×3 (su tutti i punti della partita)."
+    },
+    "cards": {
+      "title": "Carte bonus",
+      "1": "Alla fine di ogni turno ricevi una carta in base alla tua classifica a punti sul turno (entrambi i tabelloni), per quarti di giocatori.",
+      "2": "Primo quarto: Triplo (i punti di una partita scelta valgono ×3).",
+      "3": "Secondo quarto: Doppio (×2).",
+      "4": "Terzo quarto: Assicurazione (se il tuo giocatore perde, prendi comunque i 10 pt di vittoria).",
+      "5": "Ultimo quarto: Sabotaggio (annulla il bonus outsider di un avversario su una partita).",
+      "6": "La carta si gioca solo al turno successivo, prima della chiusura; se non giocata è persa. Le carte si rivelano a partita finita.",
+      "7": "I moltiplicatori delle carte si sommano al coefficiente del turno: un Triplo in semifinale vale ×9."
+    },
+    "winner": {
+      "title": "Vincitore del torneo",
+      "1": "Per tabellone, prima della prima partita del torneo: 400 pt se indovini il vincitore.",
+      "2": "+200 pt se il vincitore non era tra le prime 4 teste di serie."
+    },
+    "odds": {
+      "title": "I 3 giocatori con quota",
+      "1": "Ogni giocatore ha una quota da 10 (grande favorito) a 50 (outsider). Scegli 3 giocatori per tabellone.",
+      "2": "Ognuno vale la sua quota × un moltiplicatore secondo il turno raggiunto: ×2 (eliminato al 1° turno), ×4, ×8, ×14 (ottavi), ×20 (quarti), ×26 (semifinali), ×36 (finalista), ×50 (vincitore).",
+      "3": "Esempio: un giocatore con quota 25 eliminato ai quarti vale 500 pt."
+    },
+    "hidden": {
+      "title": "Pronostici segreti e nazione preferita",
+      "1": "Gemma nascosta (per tabellone, segreta): un non testa di serie, 100 pt per turno superato. Rivelata alla sua eliminazione o dagli ottavi.",
+      "2": "Gigante dai piedi d'argilla (per tabellone, segreto): la testa di serie top 8 eliminata per prima, 200 pt.",
+      "3": "Nazione preferita (entrambi i tabelloni): 10 pt per partita vinta da un giocatore di quella nazione, dal 2° turno."
+    },
+    "special": {
+      "title": "Ritiri e walkover",
+      "1": "Ritiro durante la partita: al vincitore vengono accreditati i set necessari per vincere, il perdente tiene i suoi set.",
+      "2": "Walkover prima della partita: partita annullata, nessun punto; una carta giocata su di essa può essere rigiocata su un'altra partita del turno.",
+      "3": "Lucky loser: categoria C, quota 50."
+    },
+    "tiebreak": {
+      "title": "Spareggio",
+      "1": "Più vincitori indovinati nel torneo.",
+      "2": "Più bonus outsider ottenuti.",
+      "3": "Vincitore maschile indovinato, poi vincitrice femminile."
+    }
   }
 }

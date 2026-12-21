@@ -26,6 +26,10 @@ export default async function TennisHomePage({ params }: { params: Promise<{ loc
         🏆 {t("standings")}
         <span className="text-ice">→</span>
       </Link>
+      <Link href="/regles" className="mt-2 flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 font-semibold">
+        📖 {t("rules")}
+        <span className="text-ice">→</span>
+      </Link>
       <h1 className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-text-dim">{t("tournaments")}</h1>
       <ul className="mt-3 flex flex-col gap-3">
         {(tournaments ?? []).map((tour) => (

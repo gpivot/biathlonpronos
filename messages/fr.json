@@ -1179,7 +1179,21 @@
     "guestResultsCodeHint": "Dans l'appli : écran de connexion, « Se connecter avec un code reçu par e-mail », puis « J'ai déjà un code ».",
     "guestResultsButton": "Découvrir mon score",
     "offStartPushTitle": "⚠️ {race} : choix à remplacer",
-    "offStartPushBody": "{count, plural, one {{names} n'est pas au départ. Remplace ce choix avant la course.} other {{names} ne sont pas au départ. Remplace ces choix avant la course.}}"
+    "offStartPushBody": "{count, plural, one {{names} n'est pas au départ. Remplace ce choix avant la course.} other {{names} ne sont pas au départ. Remplace ces choix avant la course.}}",
+    "tennis_round1": "1er tour",
+    "tennis_round2": "2e tour",
+    "tennis_round3": "3e tour",
+    "tennis_round4": "8es de finale",
+    "tennis_round5": "Quarts de finale",
+    "tennis_round6": "Demi-finales",
+    "tennis_round7": "Finale",
+    "tennis_men": "messieurs",
+    "tennis_women": "dames",
+    "tennis_roundPushTitle": "🎾 Fin du tour : {round}",
+    "tennis_roundPushBody": "Tu marques {points} pts sur ce tour. Ta carte bonus t'attend pour le tour suivant !",
+    "tennis_roundPushBodyFinal": "Tu marques {points} pts sur la finale. Découvre le classement final !",
+    "tennis_reminderPushTitle": "🎾 Plus que 2 h pour tes pronos",
+    "tennis_reminderPushBody": "{round} ({draw}) : il te manque {missing, plural, one {# match} other {# matchs}}."
   },
   "Unsubscribe": {
     "title": "Se désabonner",

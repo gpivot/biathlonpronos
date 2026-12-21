@@ -1179,7 +1179,21 @@
     "guestResultsCodeHint": "En la app: pantalla de inicio de sesión, «Iniciar sesión con un código recibido por e-mail» y luego «Ya tengo un código».",
     "guestResultsButton": "Descubrir mi puntuación",
     "offStartPushTitle": "⚠️ {race}: elección a sustituir",
-    "offStartPushBody": "{count, plural, one {{names} no toma la salida. Sustituye esta elección antes de la carrera.} other {{names} no toman la salida. Sustituye estas elecciones antes de la carrera.}}"
+    "offStartPushBody": "{count, plural, one {{names} no toma la salida. Sustituye esta elección antes de la carrera.} other {{names} no toman la salida. Sustituye estas elecciones antes de la carrera.}}",
+    "tennis_round1": "1.ª ronda",
+    "tennis_round2": "2.ª ronda",
+    "tennis_round3": "3.ª ronda",
+    "tennis_round4": "Octavos de final",
+    "tennis_round5": "Cuartos de final",
+    "tennis_round6": "Semifinales",
+    "tennis_round7": "Final",
+    "tennis_men": "masculino",
+    "tennis_women": "femenino",
+    "tennis_roundPushTitle": "🎾 Fin de la ronda: {round}",
+    "tennis_roundPushBody": "Sumas {points} pts en esta ronda. ¡Tu carta bonus te espera para la siguiente!",
+    "tennis_roundPushBodyFinal": "Sumas {points} pts en la final. ¡Descubre la clasificación final!",
+    "tennis_reminderPushTitle": "🎾 Quedan 2 h para tus pronósticos",
+    "tennis_reminderPushBody": "{round} ({draw}): {missing, plural, one {te falta # partido} other {te faltan # partidos}}."
   },
   "Unsubscribe": {
     "title": "Darse de baja",

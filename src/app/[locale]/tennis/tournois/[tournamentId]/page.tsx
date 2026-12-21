@@ -7,6 +7,8 @@ import { getAuthUser } from "@/lib/supabase/server";
 import { getClock } from "@/lib/clock";
 import { createClient } from "@/tennis/lib/supabase/server";
 import { TennisHeader } from "@/tennis/components/TennisHeader";
+import { CardPanel, type CardInfo } from "@/tennis/components/CardPanel";
+import { createAdminClient } from "@/tennis/lib/supabase/server";
 import { MatchPicker, type PickerMatch, type PickerPlayer } from "@/tennis/components/MatchPicker";
 import { defaultRound, parseDrawParam, parseRoundParam, shortName, type EntryInfo, type MatchRow, type TennisPlayer } from "@/tennis/lib/draw";
 import { ROUNDS, type Round } from "@/tennis/lib/scoring/rules";
@@ -73,6 +75,37 @@ export default async function TennisTournamentPage({
   const pickByMatch = new Map(((myPicks ?? []) as { match_id: string; picked_id: string }[]).map((p) => [p.match_id, p.picked_id]));
   const pointsByMatch = new Map(((myPoints ?? []) as { match_id: string; points: number }[]).map((p) => [p.match_id, p.points]));
 
+  // Carte gagnée au tour précédent (les deux tableaux réunis), jouable sur ce tour.
+  let card: CardInfo | null = null;
+  let cardTargets: Array<{ id: string; pseudo: string }> = [];
+  if (user && !user.is_anonymous && round > 1) {
+    const { data: c } = await supabase
+      .from("cards")
+      .select("id, card_type, earned_round, played_match_id, target_user_id")
+      .eq("user_id", user.id)
+      .eq("tournament_id", tournamentId)
+      .eq("earned_round", round - 1)
+      .maybeSingle();
+    if (c) {
+      let playedLabel: string | null = null;
+      if (c.played_match_id) {
+        const { data: pm } = await supabase
+          .from("matches")
+          .select("draw, p1:players!matches_player1_id_fkey(first_name, last_name), p2:players!matches_player2_id_fkey(first_name, last_name)")
+          .eq("id", c.played_match_id)
+          .maybeSingle();
+        if (pm) playedLabel = `${shortName((pm as any).p1)} – ${shortName((pm as any).p2)} (${pm.draw === "M" ? t("men") : t("women")})`;
+      }
+      card = { id: c.id, type: c.card_type, earnedRound: c.earned_round, playedMatchId: c.played_match_id, targetUserId: c.target_user_id, playedLabel };
+      if (c.card_type === "sabotage") {
+        const { data: members } = await createAdminClient().schema("public").from("player_sports").select("user_id, profiles(pseudo)").eq("sport", "tennis").neq("user_id", user.id).limit(1000);
+        cardTargets = ((members ?? []) as any[])
+          .map((m) => ({ id: m.user_id as string, pseudo: (m.profiles?.pseudo as string) ?? "—" }))
+          .sort((a, b) => a.pseudo.localeCompare(b.pseudo));
+      }
+    }
+  }
+
   const toPicker = (id: string | null): PickerPlayer | null => {
     if (!id) return null;
     const p = playerById.get(id);
@@ -85,6 +118,13 @@ export default async function TennisTournamentPage({
     <main className="mx-auto w-full max-w-xl px-4 pb-10">
       <TennisHeader backHref="/" />
       <h1 className="text-2xl font-extrabold">{tournament.name}</h1>
+      <Link
+        href={`/tournois/${tournamentId}/pronos`}
+        className="mt-3 flex items-center justify-between rounded-2xl border border-gold/50 bg-card px-4 py-3 text-sm font-semibold"
+      >
+        🏆 {t("tournamentPicks")}
+        <span className="text-gold">→</span>
+      </Link>
 
       <nav className="mt-4 grid grid-cols-2 gap-2">
         {(["M", "W"] as const).map((d) => (
@@ -122,6 +162,23 @@ export default async function TennisTournamentPage({
         <Link href="/sign-in" className="mt-3 block rounded-xl bg-ice py-3 text-center font-bold text-on-ice">
           {t("signInToPlay")}
         </Link>
+      )}
+
+      {card && (
+        <div className="mt-4">
+          <CardPanel
+            card={card}
+            canPlay={!locked}
+            matches={matches
+              .filter((m) => m.player1_id && m.player2_id)
+              .map((m) => ({
+                id: m.id,
+                label: `${shortName(playerById.get(m.player1_id!))} – ${shortName(playerById.get(m.player2_id!))}`,
+                picked: pickByMatch.has(m.id),
+              }))}
+            targets={cardTargets}
+          />
+        </div>
       )}
 
       <div className="mt-4">

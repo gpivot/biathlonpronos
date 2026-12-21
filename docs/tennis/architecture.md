@@ -41,14 +41,28 @@ Univers tennis de LesBonsPronos, démarré le 17/12/2026 à partir du règlement
 - **Horloge simulée** : la même que le biathlon (`/admin/horloge`, décalage dans le profil de
   l'admin). Pages tennis via `getClock()`, règles de la base via `public.effective_now()`
   (0061 ; script `13_horloge_tennis.sql` pour la base de test déjà créée).
+- **Cartes** (`src/tennis/lib/admin/tournamentLedger.ts`, `distributeRoundCards`) : dès que tous
+  les matchs d'un tour sont saisis dans les deux tableaux, chaque joueur ayant pronostiqué sur ce
+  tour reçoit sa carte (quarts du classement aux points du tour). Corriger un résultat recalcule
+  les cartes pas encore jouées. Le joueur la pose sur un match du tour suivant (`playCard`,
+  écriture serveur) ; Triple/Double/Assurance seulement sur un match qu'il a pronostiqué.
+- **Pronos du tournoi** (`/tournois/[id]/pronos`) : vainqueur, 3 joueurs à cotes, Pépite, Géant
+  par tableau, nation favorite. Points recalculés à chaque résultat (`recomputeTournamentLedger`,
+  `src/tennis/lib/tournamentScoring.ts`) : cotes et Pépite au fil du tournoi, Géant à la première
+  élimination d'un top 8, vainqueur après la finale.
+- **Règles** (`/regles`, namespace `TennisRules`, 5 langues).
+- **Notifications** (`src/tennis/lib/notifications.ts`, téléphone seulement, réglages du profil
+  communs) : fin d'un tour (points et carte) à la saisie du dernier résultat du tour ; rappel 2 h
+  avant la fermeture d'un tour à qui il manque des pronos (tâche `/api/notifications/cron`).
 - **Menu du bas** : Accueil, Classement, Compte, Admin (`TennisBottomNav`, dans le layout).
 - **Jeu d'essai** (base de test seulement) : tournoi fictif « Open d'essai 2027 ».
 
 ## Reste à faire
 
-1. Cartes (distribution par quartiles à l'ouverture de chaque tour, choix du match).
-2. Pronos tournoi (vainqueur, 3 joueurs à cotes, Pépite, Géant) et nation favorite.
-3. Page Règles, notifications.
+1. Révélation des pronos cachés et des cartes des autres joueurs (affichage), trophées pour le
+   chambrage (Roi des outsiders, Flop du jour, Banquier, Lanterne rouge).
+2. Retrait d'un joueur avant le tournoi (changer un prono tournoi jusqu'à son premier match).
+3. E-mails tennis (rappels, récap) et ligues.
 
 ## Interprétations du règlement — à confirmer par Guillaume
 
@@ -65,5 +79,11 @@ Univers tennis de LesBonsPronos, démarré le 17/12/2026 à partir du règlement
   la première dans l'ordre : heure de fin du match, puis tour, puis position dans le tableau.
   *À confirmer.*
 - **Lucky loser** : cote fixe de 50 pour les « 3 joueurs à cotes ». *À confirmer.*
+- **Carte jouée** : jusqu'à la fermeture du tour (début de son premier match), l'heure de chaque
+  match n'étant pas saisie ; le règlement dit « avant le début de ce match ». Après un forfait,
+  la carte se rejoue sur un match du tour pas encore joué. *À confirmer.*
+- **Qui reçoit une carte** : seulement les joueurs qui ont pronostiqué au moins un match du tour.
+  *À confirmer.*
+- **Notifications tennis** : téléphone seulement pour l'instant (pas d'e-mail). *À confirmer.*
 - **Base des joueurs** : une base générale par tableau, puis des engagés par tournoi (comme les
   biathlètes : liste générale + liste de départ). *À confirmer.*

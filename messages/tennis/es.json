@@ -44,6 +44,116 @@
     "correctPicks": "{count, plural, =0 {ningún acierto} one {# acierto} other {# aciertos}}",
     "navHome": "Inicio",
     "navStandings": "Clasificación",
-    "navAccount": "Cuenta"
+    "navAccount": "Cuenta",
+    "card_triple": "Carta oro: Triple",
+    "card_double": "Carta plata: Doble",
+    "card_assurance": "Carta bronce: Seguro",
+    "card_sabotage": "Farolillo rojo: Sabotaje",
+    "cardHelp_triple": "Los puntos de un partido elegido cuentan ×3.",
+    "cardHelp_double": "Los puntos de un partido elegido cuentan ×2.",
+    "cardHelp_assurance": "Si tu jugador pierde el partido elegido, igualmente sumas los 10 pts del bonus de victoria.",
+    "cardHelp_sabotage": "Anula el bonus outsider de un rival en un partido elegido.",
+    "cardPlayedOn": "Carta jugada en: {match}",
+    "cardNeedPick": "Pronostica primero un partido de esta ronda para jugar tu carta en él.",
+    "cardChooseMatch": "Elige el partido",
+    "cardChooseTarget": "Elige el rival",
+    "cardPlay": "Jugar mi carta",
+    "cardMove": "Mover mi carta",
+    "cardSaved": "Carta jugada ✓",
+    "cardError_auth": "Inicia sesión para jugar tu carta.",
+    "cardError_locked": "Esta ronda está cerrada: ya no se puede jugar la carta.",
+    "cardError_noPick": "Pronostica este partido antes de jugar tu carta en él.",
+    "cardError_target": "Elige un rival.",
+    "cardError_unknown": "No se puede jugar la carta ahora mismo.",
+    "tournamentPicks": "Mis pronósticos del torneo",
+    "oddsValue": "cuota {odds}",
+    "choose": "Elegir…",
+    "pickWinner": "Ganador del torneo",
+    "pickWinnerHelp": "400 pts, +200 si no es uno de los 4 primeros cabezas de serie.",
+    "pickOdds": "3 jugadores con cuota",
+    "pickOddsHelp": "Cada uno suma su cuota × la ronda alcanzada (×2 en 1.ª ronda … ×50 si gana).",
+    "pickPepite": "Joya oculta (secreta)",
+    "pickPepiteHelp": "Un no cabeza de serie: 100 pts por ronda superada.",
+    "pickGeant": "Gigante con pies de barro (secreto)",
+    "pickGeantHelp": "El cabeza de serie del top 8 eliminado primero: 200 pts.",
+    "pickNation": "Nación favorita",
+    "pickNationHelp": "Masculino y femenino juntos: 10 pts por partido ganado desde la 2.ª ronda.",
+    "picksInvalid_oddsTwice": "Elige 3 jugadores distintos para las cuotas.",
+    "picksInvalid_pepite": "La joya no debe ser cabeza de serie.",
+    "picksInvalid_geant": "El gigante debe ser cabeza de serie del 1 al 8.",
+    "picksInvalid_other": "Elección no válida.",
+    "noDraw": "El cuadro aún no se conoce.",
+    "source_winner": "Ganador",
+    "source_odds": "Jugadores con cuota",
+    "source_pepite": "Joya",
+    "source_geant": "Gigante",
+    "source_nation": "Nación"
+  },
+  "TennisRules": {
+    "title": "Reglamento",
+    "intro": "Pronostica el ganador de cada partido de los cuadros masculino y femenino, ronda a ronda, con bonus por los outsiders bien elegidos.",
+    "principle": {
+      "title": "Principio",
+      "1": "En cada partido, elige al jugador o la jugadora que ganará. Los pronósticos de una ronda cierran al empezar su primer partido.",
+      "2": "Los puntos vienen de los pronósticos partido a partido, las cartas bonus, los pronósticos del torneo (ganador, 3 jugadores con cuota), los pronósticos secretos y la nación favorita."
+    },
+    "match": {
+      "title": "Puntos por partido",
+      "1": "10 pts por set ganado por tu jugador, gane o pierda (el súper tie-break decisivo cuenta como un set).",
+      "2": "+10 pts de bonus de victoria si gana el partido.",
+      "3": "Bonus outsider si gana a un jugador mejor clasificado: +30 pts con 1 categoría de diferencia, +60 con 2.",
+      "4": "Un outsider que pierde, incluso en 5 sets, siempre suma menos que un favorito que gana."
+    },
+    "categories": {
+      "title": "Categorías",
+      "1": "A: cabezas de serie 1 a 8.",
+      "2": "B: cabezas de serie 9 a 32.",
+      "3": "C: no cabezas de serie (incluidos clasificados, wild cards y lucky losers)."
+    },
+    "coefficients": {
+      "title": "Coeficientes",
+      "1": "1.ª, 2.ª y 3.ª rondas: ×1.",
+      "2": "Octavos y cuartos de final: ×2.",
+      "3": "Semifinales y final: ×3 (sobre todos los puntos del partido)."
+    },
+    "cards": {
+      "title": "Cartas bonus",
+      "1": "Al final de cada ronda recibes una carta según tu clasificación a puntos en esa ronda (ambos cuadros), por cuartos de jugadores.",
+      "2": "Primer cuarto: Triple (los puntos de un partido elegido cuentan ×3).",
+      "3": "Segundo cuarto: Doble (×2).",
+      "4": "Tercer cuarto: Seguro (si tu jugador pierde, sumas igualmente los 10 pts de victoria).",
+      "5": "Último cuarto: Sabotaje (anula el bonus outsider de un rival en un partido).",
+      "6": "La carta se juega solo en la ronda siguiente, antes de su cierre; si no se juega, se pierde. Las cartas se revelan al terminar el partido.",
+      "7": "Los multiplicadores de carta se suman al coeficiente de la ronda: un Triple en semifinales da ×9."
+    },
+    "winner": {
+      "title": "Ganador del torneo",
+      "1": "Por cuadro, antes del primer partido del torneo: 400 pts si aciertas el ganador.",
+      "2": "+200 pts si ese ganador no era uno de los 4 primeros cabezas de serie."
+    },
+    "odds": {
+      "title": "Los 3 jugadores con cuota",
+      "1": "Cada jugador tiene una cuota de 10 (gran favorito) a 50 (outsider). Elige 3 jugadores por cuadro.",
+      "2": "Cada uno suma su cuota × un multiplicador según la ronda alcanzada: ×2 (eliminado en 1.ª ronda), ×4, ×8, ×14 (octavos), ×20 (cuartos), ×26 (semifinales), ×36 (finalista), ×50 (ganador).",
+      "3": "Ejemplo: un jugador con cuota 25 eliminado en cuartos suma 500 pts."
+    },
+    "hidden": {
+      "title": "Pronósticos secretos y nación favorita",
+      "1": "Joya oculta (por cuadro, secreta): un no cabeza de serie, 100 pts por ronda superada. Se revela al ser eliminado o al llegar a octavos.",
+      "2": "Gigante con pies de barro (por cuadro, secreto): el cabeza de serie del top 8 eliminado primero, 200 pts.",
+      "3": "Nación favorita (ambos cuadros): 10 pts por partido ganado por un jugador de esa nación, desde la 2.ª ronda."
+    },
+    "special": {
+      "title": "Retiradas y walkovers",
+      "1": "Retirada durante el partido: al ganador se le acreditan los sets necesarios para ganar, el perdedor conserva sus sets.",
+      "2": "Walkover antes del partido: partido anulado, sin puntos; una carta jugada en él puede volver a jugarse en otro partido de la ronda.",
+      "3": "Lucky loser: categoría C, cuota 50."
+    },
+    "tiebreak": {
+      "title": "Desempate",
+      "1": "Más ganadores acertados en el torneo.",
+      "2": "Más bonus outsider obtenidos.",
+      "3": "Ganador masculino acertado, luego ganadora femenina."
+    }
   }
 }

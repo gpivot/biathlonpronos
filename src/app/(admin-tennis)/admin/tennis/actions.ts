@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { adminFormAction } from "@/lib/admin/formAction";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { fromParisWallTime } from "@/lib/displayTimeZone";
+import { getClock } from "@/lib/clock";
+import { createAdminClient as createPublicAdminClient } from "@/lib/supabase/server";
+import { notifyTennisRound } from "@/tennis/lib/notifications";
 import { createAdminClient } from "@/tennis/lib/supabase/server";
 import { saveMatchResult } from "@/tennis/lib/admin/saveResult";
 import { askClaude, buildDrawPrompt, fetchAiRoundResults, parseDrawAnswer, type AiMatchRow } from "@/tennis/lib/admin/aiMatchResults";
@@ -80,10 +83,19 @@ export interface SaveResultState {
 export async function saveResult(matchId: string, input: ResultInput | null): Promise<SaveResultState> {
   try {
     await requireAdmin();
-    const { scored } = await saveMatchResult(createAdminClient(), matchId, input);
+    const { now } = await getClock();
+    const { scored, cards, roundComplete } = await saveMatchResult(createAdminClient(), matchId, input, now);
+    // Tour terminé dans les deux tableaux : notification « points du tour et carte » (une seule fois).
+    let pushNote = "";
+    if (roundComplete) {
+      const { data: m } = await createAdminClient().from("matches").select("tournament_id, round").eq("id", matchId).single();
+      if (m) pushNote = await notifyTennisRound(createPublicAdminClient(), m.tournament_id, m.round).catch((e) => ` Notification non envoyée : ${e instanceof Error ? e.message : "erreur"}.`);
+    }
     revalidatePath("/admin/tennis", "layout");
     revalidatePath("/[locale]/tennis", "layout");
-    return { ok: true, message: input ? `Enregistré ✓ (${scored} prono(s) noté(s))` : "Résultat effacé." };
+    return { ok: true, message: input
+        ? `Enregistré ✓ (${scored} prono(s) noté(s))${cards != null ? ` · tour complet : ${cards} carte(s) distribuée(s)` : ""}${pushNote}`
+        : "Résultat effacé." };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "Erreur inconnue." };
   }

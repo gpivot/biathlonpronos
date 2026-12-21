@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Draw, Round } from "../scoring/rules";
+import { completedRoundMatchIds, distributeRoundCards, recomputeTournamentLedger } from "./tournamentLedger";
 import { nextMatchSlot, scoreMatchPicks, validateResult, type LedgerPick, type ResultInput } from "./results";
 
 /**
@@ -7,7 +8,13 @@ import { nextMatchSlot, scoreMatchPicks, validateResult, type LedgerPick, type R
  * suivant, puis points de tous les pronos du match réécrits dans tennis.score_ledger.
  * Client service_role (schéma tennis) obligatoire.
  */
-export async function saveMatchResult(admin: SupabaseClient, matchId: string, input: ResultInput | null): Promise<{ scored: number }> {
+export async function saveMatchResult(
+  admin: SupabaseClient,
+  matchId: string,
+  input: ResultInput | null,
+  /** « Maintenant » de l'admin (horloge simulée comprise) : heure de fin du match, pour le Géant. */
+  now: Date = new Date()
+): Promise<{ scored: number; cards: number | null; roundComplete: boolean }> {
   const { data: match, error } = await admin
     .from("matches")
     .select("id, tournament_id, draw, round, position, player1_id, player2_id, winner_id, finished_at")
@@ -45,7 +52,7 @@ export async function saveMatchResult(admin: SupabaseClient, matchId: string, in
       outcome: input?.outcome ?? null,
       sets1: input && input.outcome !== "walkover" ? input.sets1 : null,
       sets2: input && input.outcome !== "walkover" ? input.sets2 : null,
-      finished_at: input ? (match.finished_at ?? new Date().toISOString()) : null,
+      finished_at: input ? (match.finished_at ?? now.toISOString()) : null,
     })
     .eq("id", matchId);
   if (updateError) throw new Error(updateError.message);
@@ -66,7 +73,10 @@ export async function saveMatchResult(admin: SupabaseClient, matchId: string, in
 
   const { error: deleteError } = await admin.from("score_ledger").delete().eq("match_id", matchId);
   if (deleteError) throw new Error(deleteError.message);
-  if (!input) return { scored: 0 };
+  if (!input) {
+    await recomputeTournamentLedger(admin, match.tournament_id);
+    return { scored: 0, cards: null, roundComplete: false };
+  }
 
   const [{ data: picks }, { data: cards }, { data: entries }] = await Promise.all([
     admin.from("match_predictions").select("user_id, picked_id").eq("match_id", matchId),
@@ -98,5 +108,8 @@ export async function saveMatchResult(admin: SupabaseClient, matchId: string, in
     );
     if (insertError) throw new Error(insertError.message);
   }
-  return { scored: rows.length };
+  await recomputeTournamentLedger(admin, match.tournament_id);
+  const distributed = await distributeRoundCards(admin, match.tournament_id, round);
+  const roundComplete = distributed != null || (await completedRoundMatchIds(admin, match.tournament_id, round)) != null;
+  return { scored: rows.length, cards: distributed, roundComplete };
 }
