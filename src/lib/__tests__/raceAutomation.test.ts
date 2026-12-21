@@ -110,3 +110,21 @@ describe("saisie des résultats", () => {
     ]);
   });
 });
+
+describe("carte Fusée : top 3 du temps de ski", () => {
+  it("lit les trois premiers de l'onglet « Ski Time »", async () => {
+    const { skiPodium } = await import("../admin/ibuResults");
+    const podium = skiPodium([
+      { Rank: "1", IBUId: "wright" },
+      { Rank: "2", IBUId: "samuelsson" },
+      { Rank: "3", IBUId: "botn" },
+      { Rank: "4", IBUId: "giacomel" },
+      { Rank: null, IBUId: "dnf", IRM: "DNF" },
+    ]);
+    expect([...podium.entries()]).toEqual([
+      [1, "wright"],
+      [2, "samuelsson"],
+      [3, "botn"],
+    ]);
+  });
+});
