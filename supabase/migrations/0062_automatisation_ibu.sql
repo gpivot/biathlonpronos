@@ -3,7 +3,7 @@
 -- Nouvelle tâche pg_cron « automatisation-ibu », toutes les 5 minutes, qui appelle
 -- /api/race-automation/cron (src/lib/admin/raceAutomation.ts) seulement quand une course non
 -- notée part dans les 36 h ou est partie depuis moins de 5 h. La route ne lit biathlonworld.com
--- que dans les créneaux de chaque course (veille 18 h et H-2 pour la liste, départ + 40 min pour
+-- que dans les créneaux de chaque course (veille 18 h et H-2 pour la liste, départ + 35 à 90 min selon le format pour
 -- les résultats). Reprend le mot de passe de la tâche « notifications-joueurs » (docs/notifications.md).
 -- Aucune table modifiée. Pour arrêter : select cron.unschedule('automatisation-ibu');
 

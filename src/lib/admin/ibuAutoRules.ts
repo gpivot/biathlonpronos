@@ -19,17 +19,19 @@ export const START_LIST_RECHECK_BEFORE_MS = 2 * 3600 * 1000;
 export const START_LIST_RECHECK_WINDOW_MS = 15 * 60 * 1000;
 
 /**
- * Minutes entre le départ et la première lecture des résultats, par format. 40 min partout pour
- * commencer (choix de Guillaume) ; à ajuster d'après ses délais de saisie de début de saison.
+ * Minutes entre le départ et la première lecture des résultats, par format : un peu avant la fin
+ * habituelle de la course (les points n'attendent de toute façon que le statut « Final »). Réglé
+ * d'après les délais de saisie de Guillaume en début de saison 2026-27 (médianes : sprint 97 min,
+ * poursuite 50, individuel 110, mass start 47, relais 90-94, relais mixte simple 53).
  */
 export const RESULTS_DELAY_MIN: Record<string, number> = {
-  sprint: 40,
-  poursuite: 40,
-  individuel: 40,
-  mass_start: 40,
-  relais_h: 40,
-  relais_f: 40,
-  relais_mixte: 40,
+  sprint: 65,
+  poursuite: 35,
+  individuel: 90,
+  mass_start: 35,
+  relais_h: 70,
+  relais_f: 70,
+  relais_mixte: 70,
   relais_mixte_simple: 40,
 };
 export const RESULTS_DEFAULT_DELAY_MIN = 40;

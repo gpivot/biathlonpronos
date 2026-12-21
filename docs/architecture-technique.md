@@ -2099,8 +2099,10 @@ dans des créneaux calés sur l'heure de départ (pas de requêtes H24).
   relayeurs). Même enregistrement que le bouton de l'admin (`importIbuStartList`,
   `src/lib/admin/raceIbuSync.ts`) : la liste provisoire du général est remplacée, les joueurs dont
   un choix n'est plus au départ sont notifiés. La poursuite reste tirée des résultats du sprint.
-- **Résultats** : à partir de **40 min après le départ** (`RESULTS_DELAY_MIN`, par format, à ajuster
-  avec les délais de saisie du début de saison), jusqu'à 5 h après, tant que la course n'a aucun
+- **Résultats** : à partir d'un délai après le départ propre à chaque format (`RESULTS_DELAY_MIN` :
+  sprint 65 min, poursuite 35, individuel 90, mass start 35, relais 70, relais mixte simple 40),
+  réglé d'après les délais de saisie de Guillaume en début de saison (médianes : sprint 97 min,
+  poursuite 50, individuel 110, mass start 47, relais 90-94, relais mixte simple 53), jusqu'à 5 h après, tant que la course n'a aucun
   résultat. Les points ne sont calculés qu'une fois le classement IBU **définitif** : statut de la
   course `StatusText` « Final » (`StatusId` 11, `IsLive` faux), vérifié sur les pages
   biathlonworld.com du Grand-Bornand 2026-27 (`isIbuResultFinal`). Calcul automatique (choix de

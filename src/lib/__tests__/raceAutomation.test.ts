@@ -37,11 +37,19 @@ describe("créneaux de la liste de départ", () => {
 });
 
 describe("créneau des résultats", () => {
-  it("de 40 min à 5 h après le départ", () => {
-    expect(resultsCheck(sprint, new Date("2026-12-10T13:54:00Z"))).toBe(false);
-    expect(resultsCheck(sprint, new Date("2026-12-10T13:55:00Z"))).toBe(true);
+  it("sprint : de 65 min à 5 h après le départ", () => {
+    expect(resultsCheck(sprint, new Date("2026-12-10T14:19:00Z"))).toBe(false);
+    expect(resultsCheck(sprint, new Date("2026-12-10T14:20:00Z"))).toBe(true);
     expect(resultsCheck(sprint, new Date("2026-12-10T18:15:00Z"))).toBe(true);
     expect(resultsCheck(sprint, new Date("2026-12-10T18:16:00Z"))).toBe(false);
+  });
+
+  it("délai propre à chaque format", () => {
+    const at = new Date("2026-12-10T13:55:00Z"); // départ + 40 min
+    expect(resultsCheck({ ...sprint, format: "mass_start" }, at)).toBe(true);
+    expect(resultsCheck({ ...sprint, format: "relais_mixte_simple" }, at)).toBe(true);
+    expect(resultsCheck({ ...sprint, format: "individuel" }, at)).toBe(false);
+    expect(resultsCheck({ ...sprint, format: "relais_h" }, at)).toBe(false);
   });
 
   it("classement définitif seulement au statut « Final »", () => {
