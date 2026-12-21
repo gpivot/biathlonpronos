@@ -81,3 +81,18 @@ describe("univers tennis partiel", () => {
     expect(sportRewritePath("/fr/tournois/abc", "tennis", L)).toBe("/fr/tennis/tournois/abc");
   });
 });
+
+describe("univers F1", () => {
+  it("domaine, pages propres et pages communes", () => {
+    expect(sportForRequest("www.f1pronos.fr", null)).toBe("f1");
+    expect(sportForRequest("www.biathlonpronos.fr", null, "f1")).toBe("f1");
+    expect(sportRewritePath("/fr", "f1", L)).toBe("/fr/f1");
+    expect(sportRewritePath("/fr/gp/1", "f1", L)).toBe("/fr/f1/gp/1");
+    expect(sportRewritePath("/fr/classement", "f1", L)).toBe("/fr/f1/classement");
+    expect(sportRewritePath("/fr/compte", "f1", L)).toBeNull();
+    expect(sportRewritePath("/admin", "f1", L)).toBe("/admin/f1");
+    expect(sportRewritePath("/admin/pilotes", "f1", L)).toBe("/admin/f1/pilotes");
+    expect(sportRewritePath("/admin/joueurs", "f1", L)).toBeNull();
+    expect(sportFromPath("/admin/f1/gp/1")).toBe("f1");
+  });
+});

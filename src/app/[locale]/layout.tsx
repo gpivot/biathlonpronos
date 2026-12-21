@@ -13,7 +13,7 @@ import { Poppins } from "next/font/google";
 import Script from "next/script";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { headers } from "next/headers";
-import { HUB, SPORT_HEADER, TENNIS_SPORT, VELO_SPORT } from "@/config/sport";
+import { F1_SPORT, HUB, SPORT_HEADER, TENNIS_SPORT, VELO_SPORT } from "@/config/sport";
 import { NavigationTracker as VeloNavigationTracker } from "@/velo/components/NavigationTracker";
 import { PushRegistrar as VeloPushRegistrar } from "@/velo/components/PushRegistrar";
 import { LiveQuestionPopup as VeloLiveQuestionPopup } from "@/velo/components/LiveQuestionInvite";
@@ -23,6 +23,7 @@ import { SimulatedClockBanner as VeloSimulatedClockBanner } from "@/velo/compone
 import { routing, type Locale } from "@/i18n/routing";
 import { getAdminProfile } from "@/lib/clock";
 import { TennisBottomNav } from "@/tennis/components/TennisBottomNav";
+import { F1BottomNav } from "@/f1/components/F1BottomNav";
 import "../globals.css";
 
 // Même typographie que VéloPronos (app sœur) : Poppins pour les titres comme pour le texte.
@@ -76,9 +77,17 @@ export default async function LocaleLayout({
         isAdmin: profile.isAdmin,
       }))
     : null;
+  // F1 (21/12/2026) : univers partiel comme le tennis (ses pages, sa palette et son menu du bas).
+  const f1 = sportHeader === F1_SPORT;
+  const f1Nav = f1
+    ? await Promise.all([getTranslations("F1"), getTranslations("Nav"), getAdminProfile()]).then(([t, nav, profile]) => ({
+        labels: { home: t("navHome"), standings: t("navStandings"), rules: t("navRules"), account: t("navAccount"), admin: nav("admin") },
+        isAdmin: profile.isAdmin,
+      }))
+    : null;
 
   return (
-    <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : tennis ? TENNIS_SPORT : undefined} suppressHydrationWarning>
+    <html lang={locale} className={poppins.variable} data-sport={velo ? VELO_SPORT : tennis ? TENNIS_SPORT : f1 ? F1_SPORT : undefined} suppressHydrationWarning>
       <head>
         {/* Thème clair choisi dans le Profil : appliqué avant l'affichage pour éviter un flash sombre. */}
         <script
@@ -98,6 +107,16 @@ export default async function LocaleLayout({
               <div className="flex min-h-dvh flex-col">
                 <div className="flex-1">{children}</div>
                 <TennisBottomNav labels={tennisNav!.labels} isAdmin={tennisNav!.isAdmin} />
+              </div>
+            </NextIntlClientProvider>
+          </>
+        ) : f1 ? (
+          <>
+            <SimulatedClockBanner />
+            <NextIntlClientProvider messages={messages}>
+              <div className="flex min-h-dvh flex-col">
+                <div className="flex-1">{children}</div>
+                <F1BottomNav labels={f1Nav!.labels} isAdmin={f1Nav!.isAdmin} />
               </div>
             </NextIntlClientProvider>
           </>
