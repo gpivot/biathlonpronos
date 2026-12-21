@@ -5,20 +5,15 @@ import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { isSpecialRuleAllowed } from "../../_components/labels";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
-import { fetchIbuResults, fetchIbuStartList, fetchIbuStartNations } from "@/lib/admin/ibuResults";
-import { matchStartList, matchStartNations, saveStartList, saveStartNations } from "@/lib/admin/startListImport";
+import { fetchIbuResults } from "@/lib/admin/ibuResults";
+import { saveStartList, saveStartNations } from "@/lib/admin/startListImport";
+import { importIbuStartList, recordRaceResults, type StartListImportState } from "@/lib/admin/raceIbuSync";
+
+export type { StartListImportState };
 import { placeGeneralStartList, type OpeningRace } from "@/lib/admin/startListOpening";
-import { RELAY_FORMATS } from "@/lib/raceFormats";
-import { notifyGuestResults, notifyOffStartPicks, notifyRaceResults } from "@/lib/notifications/jobs";
+import { notifyOffStartPicks } from "@/lib/notifications/jobs";
 import { redirect } from "next/navigation";
-import {
-  deleteRace,
-  rescorePursuitAfterSprint,
-  resetRaceResults,
-  saveRaceResults,
-  scoreRace,
-  type ResultEntryInput,
-} from "@/lib/admin/raceResults";
+import { deleteRace, rescorePursuitAfterSprint, resetRaceResults, type ResultEntryInput } from "@/lib/admin/raceResults";
 import { adminFormAction } from "@/lib/admin/formAction";
 
 export interface SubmitResultsState {
@@ -31,65 +26,11 @@ export async function submitResults(
   entries: ResultEntryInput[]
 ): Promise<SubmitResultsState> {
   await requireAdmin();
-  const admin = createAdminClient();
-
   try {
-    await saveRaceResults(admin, raceId, entries);
-    const summary = await scoreRace(admin, raceId);
-    const pursuitRescored = await rescorePursuitAfterSprint(admin, raceId);
-    const massStartNote = await tryMassStartListAfter(admin, raceId);
-    // Les points sont enregistrés même si la notification échoue (Firebase pas branché…).
-    const pushNote = await notifyRaceResults(admin, raceId).catch(
-      (error) => ` Notification non envoyée : ${error instanceof Error ? error.message : "erreur inconnue"}.`
-    );
-    // Invités « e-mail seulement » : leur score les attend, e-mail avec code privé (migration 0045).
-    const guestNote = await notifyGuestResults(admin, raceId).catch(
-      (error) => ` E-mail des invités non envoyé : ${error instanceof Error ? error.message : "erreur inconnue"}.`
-    );
-    revalidatePath("/admin", "layout");
-    // Classement en cache (src/lib/publicCache.ts) : recalculé avec les nouveaux points.
-    revalidateTag(PUBLIC_DATA_TAG);
-    return {
-      status: "success",
-      message:
-        `Résultats enregistrés, ${summary.scoredPredictions} pronostic(s) noté(s), séries 10/10 recalculées.` +
-        (pursuitRescored ? " Poursuite de l'étape renotée avec ses nouvelles cotes." : "") +
-        massStartNote +
-        pushNote +
-        guestNote,
-    };
+    return { status: "success", message: await recordRaceResults(createAdminClient(), raceId, entries) };
   } catch (err) {
-    // Notation peut-être faite en partie : le classement en cache est recalculé quand même.
-    revalidateTag(PUBLIC_DATA_TAG);
     return { status: "error", message: err instanceof Error ? err.message : "Erreur inconnue." };
   }
-}
-
-/**
- * Après la saisie d'une course individuelle, tente de récupérer la liste de départ IBU de la mass
- * start suivante de l'étape (même sexe), si elle n'en a pas encore. Sans liste publiée, rien ne
- * change : le bouton de la page de la mass start reste disponible.
- */
-async function tryMassStartListAfter(admin: ReturnType<typeof createAdminClient>, raceId: string): Promise<string> {
-  const { data: race } = await admin.from("races").select("stage_id, sex, format, locks_at").eq("id", raceId).single();
-  if (!race?.sex || race.format === "mass_start" || race.format.startsWith("relais_")) return "";
-  const { data: massStart } = await admin
-    .from("races")
-    .select("id")
-    .eq("stage_id", race.stage_id)
-    .eq("format", "mass_start")
-    .eq("sex", race.sex)
-    .gt("locks_at", race.locks_at)
-    .order("locks_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (!massStart) return "";
-  const { count } = await admin.from("race_start_lists").select("athlete_id", { count: "exact", head: true }).eq("race_id", massStart.id);
-  if ((count ?? 0) > 0) return "";
-  const outcome = await importIbuStartList(admin, massStart.id);
-  return outcome.ok
-    ? ` Mass start : ${outcome.message}`
-    : " Mass start : liste de départ pas encore publiée par l'IBU, réessaie depuis la page de la mass start.";
 }
 
 export interface IbuImportState {
@@ -135,17 +76,6 @@ async function loadIbuResultsUnsafe(raceId: string, forcedIbuRaceId?: string): P
   }
 }
 
-export interface StartListImportState {
-  ok: boolean;
-  message: string;
-  unmatched: string[];
-}
-
-/** Prévient les joueurs dont un choix n'est pas dans la liste enregistrée (le pronostic n'est pas modifié). */
-async function offStartNote(admin: ReturnType<typeof createAdminClient>, raceId: string): Promise<string> {
-  return notifyOffStartPicks(admin, raceId).catch((err) => ` Notification des choix hors liste impossible : ${err instanceof Error ? err.message : "erreur inconnue"}.`);
-}
-
 /**
  * Liste de départ officielle IBU (toutes les courses ; relais : les nations engagées) : enregistrée
  * directement, elle remplace la liste provisoire du général. La course n'affiche ensuite que ces
@@ -154,87 +84,10 @@ async function offStartNote(admin: ReturnType<typeof createAdminClient>, raceId:
 export async function loadIbuStartList(raceId: string, forcedIbuRaceId?: string): Promise<StartListImportState> {
   try {
     await requireAdmin();
-    return await importIbuStartList(createAdminClient(), raceId, forcedIbuRaceId);
+    return await importIbuStartList(createAdminClient(), raceId, { forcedIbuRaceId });
   } catch (err) {
     // Jamais d'erreur levée : en production, Next.js n'en afficherait qu'un message anglais générique.
     return { ok: false, message: `Liste de départ non récupérée : ${err instanceof Error ? err.message : "erreur inconnue"}`, unmatched: [] };
-  }
-}
-
-async function importIbuStartList(admin: ReturnType<typeof createAdminClient>, raceId: string, forcedIbuRaceId?: string): Promise<StartListImportState> {
-  const { data: race } = await admin
-    .from("races")
-    .select("format, sex, locks_at, stages(season_id, location, starts_on, ends_on, seasons(label))")
-    .eq("id", raceId)
-    .single();
-  if (!race) return { ok: false, message: "Course introuvable.", unmatched: [] };
-  const stage = race.stages as any;
-
-  if (RELAY_FORMATS.includes(race.format)) {
-    try {
-      const ibu = await fetchIbuStartNations({ seasonLabel: stage.seasons?.label ?? "", stage, race, forcedRaceId: forcedIbuRaceId });
-      const { data: odds } = await admin
-        .from("odds")
-        .select("nation_code")
-        .eq("season_id", stage.season_id)
-        .eq("format", race.format)
-        .is("valid_until", null);
-      const matched = matchStartNations(ibu.nations, (odds ?? []).map((o: any) => o.nation_code).filter(Boolean));
-      if (matched.rows.length === 0) {
-        return { ok: false, message: `Aucune nation de la liste IBU (${ibu.nations.length}) n'a de cote pour ce relais : rien enregistré.`, unmatched: matched.unmatched };
-      }
-      await saveStartNations(admin, raceId, matched.rows);
-      revalidatePath("/", "layout");
-      revalidateTag(PUBLIC_DATA_TAG);
-      const note = await offStartNote(admin, raceId);
-      const withRelayers = matched.rows.filter((r) => r.relayers?.length).length;
-      const relayersNote =
-        withRelayers === 0
-          ? " L'IBU n'a pas encore annoncé les relayeurs : récupère la liste à nouveau plus tard pour les afficher."
-          : withRelayers < matched.rows.length
-            ? ` Relayeurs connus pour ${withRelayers} nation(s) sur ${matched.rows.length}.`
-            : "";
-      return {
-        ok: true,
-        message: `Liste de départ IBU enregistrée : ${ibu.description} (${ibu.raceId}), ${matched.rows.length} nation(s) sur ${ibu.nations.length} avec leur cote.${relayersNote}${note}`,
-        unmatched: matched.unmatched,
-      };
-    } catch (err) {
-      return { ok: false, message: err instanceof Error ? err.message : "Erreur IBU inconnue.", unmatched: [] };
-    }
-  }
-
-  try {
-    const ibu = await fetchIbuStartList({ seasonLabel: stage.seasons?.label ?? "", stage, race, forcedRaceId: forcedIbuRaceId });
-    const { data: odds } = await admin
-      .from("odds")
-      .select("athlete_id, athletes(first_name, last_name, nation_code, sex)")
-      .eq("season_id", stage.season_id)
-      .eq("format", race.format)
-      .is("valid_until", null);
-    const candidates = (odds ?? [])
-      .filter((o: any) => o.athlete_id && (!race.sex || o.athletes?.sex === race.sex))
-      .map((o: any) => ({
-        id: o.athlete_id as string,
-        firstName: o.athletes?.first_name ?? "",
-        lastName: o.athletes?.last_name ?? "",
-        nationCode: o.athletes?.nation_code ?? "",
-      }));
-    const matched = matchStartList(ibu.entries, candidates);
-    if (matched.rows.length === 0) {
-      return { ok: false, message: `Aucun biathlète de la liste IBU (${ibu.entries.length}) n'a de cote pour ce format : rien enregistré.`, unmatched: matched.unmatched };
-    }
-    await saveStartList(admin, raceId, matched.rows);
-    revalidatePath("/", "layout");
-    revalidateTag(PUBLIC_DATA_TAG);
-    const note = await offStartNote(admin, raceId);
-    return {
-      ok: true,
-      message: `Liste de départ IBU enregistrée : ${ibu.description} (${ibu.raceId}), ${matched.rows.length} biathlète(s) sur ${ibu.entries.length} avec leur cote.${note}`,
-      unmatched: matched.unmatched,
-    };
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : "Erreur IBU inconnue.", unmatched: [] };
   }
 }
 
@@ -273,7 +126,7 @@ async function loadGeneralStartListUnsafe(raceId: string): Promise<StartListImpo
     const report = await placeGeneralStartList(admin, race as unknown as OpeningRace);
     revalidatePath("/", "layout");
     revalidateTag(PUBLIC_DATA_TAG);
-    const note = await offStartNote(admin, raceId);
+    const note = await notifyOffStartPicks(admin, raceId).catch((err) => ` Notification des choix hors liste impossible : ${err instanceof Error ? err.message : "erreur inconnue"}.`);
     return { ok: true, message: `Liste provisoire enregistrée : ${report}.${note}`, unmatched: [] };
   } catch (err) {
     return { ok: false, message: `Liste provisoire non enregistrée : ${err instanceof Error ? err.message : "erreur IBU inconnue"}.`, unmatched: [] };

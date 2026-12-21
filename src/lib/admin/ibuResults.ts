@@ -232,7 +232,24 @@ async function getSitePage(path: string): Promise<Record<string, any>> {
   return props;
 }
 
-type IbuRacePage = { Results?: IbuResultRow[]; Competition?: IbuCompetition & { ShortDescription?: string } };
+type IbuRacePage = {
+  Results?: IbuResultRow[];
+  IsResult?: boolean;
+  /** Statut de la course : 1 « Scheduled »… 11 « Final » (vérifié sur Le Grand-Bornand 2026-27). */
+  Competition?: IbuCompetition & { ShortDescription?: string; StatusId?: number | null; StatusText?: string | null; IsLive?: boolean | null };
+};
+
+/**
+ * Partie pure (testée) : le classement est-il définitif ? Pendant la course, la même page donne
+ * un classement provisoire (live) : la notation automatique attend le statut « Final ».
+ */
+export function isIbuResultFinal(page: Pick<IbuRacePage, "IsResult" | "Competition">): boolean {
+  const c = page.Competition;
+  if (!c || c.IsLive) return false;
+  const text = (c.StatusText ?? "").toLowerCase();
+  if (text.includes("unofficial") || text.includes("provisional")) return false;
+  return text.includes("final") || text.includes("official") || (c.StatusId ?? 0) >= 11;
+}
 
 /** Course IBU (liste de départ ou résultats) : API, à défaut la page biathlonworld.com. */
 async function getRacePage(raceId: string, kind: "startlist" | "results"): Promise<IbuRacePage> {
@@ -282,6 +299,10 @@ export interface IbuFetchResult {
   description: string;
   csv: string;
   warnings: string[];
+  /** Classement définitif (statut IBU « Final ») : sert à la notation automatique. */
+  final: boolean;
+  /** Biathlètes classés (courses individuelles), pour créer ceux qui manquent au jeu. */
+  athletes: { firstName: string; lastName: string; nation: string }[];
 }
 
 interface IbuRaceLookup {
@@ -347,7 +368,13 @@ export async function fetchIbuResults(params: IbuRaceLookup & { mode: "athlete" 
     if (skiRankByIbuId.size === 0) warnings.push("Temps de ski indisponible : saisis le rang ski (1, 2, 3) à la main.");
   }
 
-  return { raceId, description, csv: ibuResultsToCsv(mode, rows, skiRankByIbuId, race.format), warnings };
+  const athletes =
+    mode === "athlete"
+      ? rows
+          .filter((r) => !r.IsTeam && !r.Leg && !r.IRM && Number.isInteger(Number(r.Rank)) && Number(r.Rank) >= 1)
+          .map((r) => ({ firstName: r.GivenName ?? "", lastName: r.FamilyName ?? r.Name ?? "", nation: r.Nat ?? "" }))
+      : [];
+  return { raceId, description, csv: ibuResultsToCsv(mode, rows, skiRankByIbuId, race.format), warnings, final: isIbuResultFinal(data), athletes };
 }
 
 export interface IbuStartEntry {
