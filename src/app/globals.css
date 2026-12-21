@@ -225,6 +225,51 @@ html.light[data-sport="f1"] {
   color-scheme: light;
 }
 
+/* RugbyPronos (21/12/2026) : vert pelouse, lignes blanches, or du trophée. */
+html[data-sport="rugby"] {
+  --c-bg: 10 24 16;
+  --c-bg2: 14 32 22;
+  --c-card: 20 42 29;
+  --c-card2: 26 52 36;
+  --c-border: 42 74 54;
+  --c-text: 240 248 242;
+  --c-text-dim: 150 180 160;
+  --c-frost: 255 255 255;
+  --c-ice: 0.74 0.17 150;
+  --c-ice-soft: 0.32 0.07 150;
+  --c-gold: 0.84 0.15 90;
+  --c-gold-soft: 0.35 0.06 90;
+  --c-champ: 0.84 0.15 90;
+  --c-teal: 0.74 0.17 150;
+  --c-blue: 0.7 0.1 230;
+  --c-red: 0.62 0.2 27;
+  --c-on-ice: 8 24 14;
+  --c-on-gold: 10 24 16;
+  --c-nav: 10 24 16;
+  color-scheme: dark;
+}
+
+html.light[data-sport="rugby"] {
+  --c-bg: 240 246 241;
+  --c-bg2: 230 239 232;
+  --c-card: 255 255 255;
+  --c-card2: 246 250 247;
+  --c-border: 208 224 212;
+  --c-text: 14 32 20;
+  --c-text-dim: 84 110 92;
+  --c-frost: 14 32 20;
+  --c-ice: 0.52 0.15 150;
+  --c-ice-soft: 0.94 0.04 150;
+  --c-gold: 0.62 0.14 80;
+  --c-gold-soft: 0.94 0.05 90;
+  --c-champ: 0.7 0.15 85;
+  --c-red: 0.55 0.2 27;
+  --c-on-ice: 255 255 255;
+  --c-on-gold: 255 255 255;
+  --c-nav: 255 255 255;
+  color-scheme: light;
+}
+
 /* Invité « Je joue » sans vrai compte : onglets et boutons de navigation grisés (GuestNavGuard). */
 html.guest-mode [data-guest-lock] {
   opacity: 0.35;

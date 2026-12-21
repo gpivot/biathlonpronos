@@ -12,8 +12,10 @@ export const VELO_SPORT = "velo" as const;
 export const TENNIS_SPORT = "tennis" as const;
 /** F1 (jeu F1Pronos, 21/12/2026) : code dans `src/f1`, schéma f1 (migration 0063). */
 export const F1_SPORT = "f1" as const;
+/** Rugby (jeu RugbyPronos, 21/12/2026) : code dans `src/rugby` (moteur commun `src/teamsport`), schéma rugby (0064). */
+export const RUGBY_SPORT = "rugby" as const;
 
-export const SPORTS = [SPORT, VELO_SPORT, TENNIS_SPORT, F1_SPORT] as const;
+export const SPORTS = [SPORT, VELO_SPORT, TENNIS_SPORT, F1_SPORT, RUGBY_SPORT] as const;
 export type Sport = (typeof SPORTS)[number];
 
 /**
@@ -47,6 +49,7 @@ const SPORT_HOSTS: { sport: Sport; pattern: RegExp }[] = [
   { sport: VELO_SPORT, pattern: /(^|\.)velopronos\./i },
   { sport: TENNIS_SPORT, pattern: /(^|\.)tennispronos\./i },
   { sport: F1_SPORT, pattern: /(^|\.)f1pronos\./i },
+  { sport: RUGBY_SPORT, pattern: /(^|\.)rugbypronos\./i },
 ];
 
 /** Sport dont les pages vivent sous /[locale]/<sport> et /admin/<sport> (tous sauf le biathlon). */
@@ -85,6 +88,8 @@ const SPORT_OWN_ROOTS: Partial<Record<Sport, { pages: string[]; admin: string[] 
   [TENNIS_SPORT]: { pages: ["", "tournois", "classement", "regles"], admin: ["", "tournois"] },
   // F1 : Grands Prix, classement, règles ; admin des Grands Prix et des pilotes.
   [F1_SPORT]: { pages: ["", "gp", "classement", "regles"], admin: ["", "gp", "pilotes"] },
+  // Rugby : compétitions, matchs, classement, règles ; admin des compétitions, matchs et équipes.
+  [RUGBY_SPORT]: { pages: ["", "competition", "match", "classement", "regles"], admin: ["", "competition", "match", "equipes"] },
 };
 
 export function sportRewritePath(pathname: string, sport: Sport, locales: readonly string[]): string | null {

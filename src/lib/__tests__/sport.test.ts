@@ -16,7 +16,7 @@ describe("sportForRequest", () => {
     expect(sportForRequest("www.biathlonpronos.fr", "velo")).toBe("velo");
     expect(sportForRequest("www.velopronos.fr", "biathlon")).toBe("biathlon");
     expect(sportForRequest("www.biathlonpronos.fr", "velo", "biathlon")).toBe("biathlon");
-    expect(sportForRequest("www.biathlonpronos.fr", "foot", "rugby")).toBe("biathlon");
+    expect(sportForRequest("www.biathlonpronos.fr", "foot", "basket")).toBe("biathlon");
   });
 });
 
@@ -94,5 +94,18 @@ describe("univers F1", () => {
     expect(sportRewritePath("/admin/pilotes", "f1", L)).toBe("/admin/f1/pilotes");
     expect(sportRewritePath("/admin/joueurs", "f1", L)).toBeNull();
     expect(sportFromPath("/admin/f1/gp/1")).toBe("f1");
+  });
+});
+
+describe("univers rugby", () => {
+  it("domaine, pages propres et pages communes", () => {
+    expect(sportForRequest("www.rugbypronos.fr", null)).toBe("rugby");
+    expect(sportRewritePath("/fr", "rugby", L)).toBe("/fr/rugby");
+    expect(sportRewritePath("/fr/match/1", "rugby", L)).toBe("/fr/rugby/match/1");
+    expect(sportRewritePath("/fr/competition/1", "rugby", L)).toBe("/fr/rugby/competition/1");
+    expect(sportRewritePath("/fr/compte", "rugby", L)).toBeNull();
+    expect(sportRewritePath("/admin/equipes", "rugby", L)).toBe("/admin/rugby/equipes");
+    expect(sportRewritePath("/admin/joueurs", "rugby", L)).toBeNull();
+    expect(sportFromPath("/fr/rugby/match/1")).toBe("rugby");
   });
 });
