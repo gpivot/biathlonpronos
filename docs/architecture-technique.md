@@ -637,8 +637,8 @@ facultatif pour forcer l'identifiant IBU de la course si la correspondance autom
   vérifié sur la page. Délai de 10 s par appel, `maxDuration` 60 s sur la page admin d'une course,
   et les actions ne lèvent plus d'erreur (message en français au lieu du message anglais générique
   de Next.js). **Pas de repli** pour les généraux (`Cups`, liste provisoire du lundi) ni pour le
-  temps de ski (`AnalyticResults`, carte Fusée à cocher à la main) : leurs pages n'exposent pas ces
-  données.
+  temps de ski (`AnalyticResults`) ; le temps de ski est depuis lu sur l'onglet « Ski Time » du site
+  (voir « Listes de départ et résultats IBU automatiques »).
 - **Non testé contre l'IBU depuis l'environnement de Claude** (accès réseau refusé) : structure de
   l'API reprise de son usage connu, logique de correspondance couverte par des tests unitaires. À
   vérifier en vrai sur la préversion Vercel. Conditions d'utilisation de l'API IBU non vérifiées.
@@ -2113,9 +2113,12 @@ dans des créneaux calés sur l'heure de départ (pas de requêtes H24).
   la tâche réessaie jusqu'à 5 h après le départ. Relais : une nation sans cote est ignorée (personne
   ne peut l'avoir pronostiquée). **Pas d'alerte envoyée à l'admin pour l'instant** (à confirmer :
   e-mail ou notification ?), le compte rendu est dans la réponse de la route.
-- **Carte Fusée** : le temps de ski n'est pas sur biathlonworld.com (API IBU fermée) : à cocher à la
-  main après coup sur la page de la course, puis « Enregistrer et calculer les scores » renote la
-  course (notification des résultats pas renvoyée, déjà partie).
+- **Carte Fusée** (21/12/2026, piste donnée par Guillaume) : le top 3 du temps de ski est lu dans
+  l'onglet « Ski Time » de biathlonworld.com (`/results/<RaceId>/skiing`, même JSON que les résultats,
+  classé au temps de ski, `skiPodium`), à défaut de l'API `AnalyticResults` fermée. Vaut pour la
+  notation automatique et le bouton « Récupérer les résultats officiels IBU ». Ex aequo : tous
+  comptés à la même place (règle de Guillaume du 21/12/2026). Si l'onglet n'est pas encore
+  publié, le rang ski reste à saisir à la main.
 - **Biathlètes inconnus** (demande de Guillaume du 21/12/2026, `ensureOddsForIbuAthletes`) : un
   biathlète de la liste de départ ou du classement IBU absent du jeu est créé (nom remis en forme,
   ex. OEBERG → Oeberg ; sexe de la course), et tout biathlète sans cote pour ce format reçoit une

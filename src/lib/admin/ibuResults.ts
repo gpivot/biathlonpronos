@@ -354,17 +354,7 @@ export async function fetchIbuResults(params: IbuRaceLookup & { mode: "athlete" 
   const skiRankByIbuId = new Map<string, number>();
   // Carte Fusée : top 3 du temps de ski, sur toutes les courses individuelles.
   if (mode === "athlete" && fuseeGachetteEligibility(race.format).fusee) {
-    try {
-      const analysis = await getJson<{ Results?: IbuResultRow[] }>(
-        `AnalyticResults?RaceId=${encodeURIComponent(raceId)}&TypeId=CRST`
-      );
-      for (const r of analysis.Results ?? []) {
-        const rank = Number(r.Rank);
-        if (r.IBUId && Number.isInteger(rank) && rank >= 1 && rank <= 3) skiRankByIbuId.set(r.IBUId, rank);
-      }
-    } catch {
-      // Analyse parfois publiée plus tard : on laisse le rang ski à saisir à la main.
-    }
+    for (const [ibuId, rank] of await fetchSkiPodium(raceId)) skiRankByIbuId.set(ibuId, rank);
     if (skiRankByIbuId.size === 0) warnings.push("Temps de ski indisponible : saisis le rang ski (1, 2, 3) à la main.");
   }
 
@@ -375,6 +365,41 @@ export async function fetchIbuResults(params: IbuRaceLookup & { mode: "athlete" 
           .map((r) => ({ firstName: r.GivenName ?? "", lastName: r.FamilyName ?? r.Name ?? "", nation: r.Nat ?? "" }))
       : [];
   return { raceId, description, csv: ibuResultsToCsv(mode, rows, skiRankByIbuId, race.format), warnings, final: isIbuResultFinal(data), athletes };
+}
+
+/**
+ * Partie pure (testée) : top 3 du temps de ski (IBUId → rang) d'un classement « temps de ski ».
+ * Ex aequo : tous comptés à la même place (règle de Guillaume du 21/12/2026).
+ */
+export function skiPodium(rows: IbuResultRow[]): Map<string, number> {
+  const podium = new Map<string, number>();
+  for (const r of rows) {
+    const rank = Number(r.Rank);
+    if (r.IBUId && !r.IRM && Number.isInteger(rank) && rank >= 1 && rank <= 3 && !podium.has(r.IBUId)) podium.set(r.IBUId, rank);
+  }
+  return podium;
+}
+
+/**
+ * Carte Fusée : top 3 du temps de ski. API IBU (`AnalyticResults`, TypeId CRST), à défaut l'onglet
+ * « Ski Time » de biathlonworld.com (`/results/<RaceId>/skiing`, même format que les résultats,
+ * classé au temps de ski ; vérifié sur le sprint hommes du Grand-Bornand 2026-27). Vide si aucune
+ * des deux n'est encore publiée : le rang ski reste à saisir à la main.
+ */
+async function fetchSkiPodium(raceId: string): Promise<Map<string, number>> {
+  try {
+    const analysis = await getJson<{ Results?: IbuResultRow[] }>(`AnalyticResults?RaceId=${encodeURIComponent(raceId)}&TypeId=CRST`);
+    const podium = skiPodium(analysis.Results ?? []);
+    if (podium.size > 0) return podium;
+  } catch {
+    // API fermée depuis novembre 2026 : repli sur le site.
+  }
+  try {
+    const props = await getSitePage(`/results/${encodeURIComponent(raceId)}/skiing`);
+    return skiPodium((props.resultsInitialState?.Results ?? []) as IbuResultRow[]);
+  } catch {
+    return new Map();
+  }
 }
 
 export interface IbuStartEntry {
