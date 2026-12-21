@@ -2116,8 +2116,8 @@ dans des créneaux calés sur l'heure de départ (pas de requêtes H24).
 - **Carte Fusée** (21/12/2026, piste donnée par Guillaume) : le top 3 du temps de ski est lu dans
   l'onglet « Ski Time » de biathlonworld.com (`/results/<RaceId>/skiing`, même JSON que les résultats,
   classé au temps de ski, `skiPodium`), à défaut de l'API `AnalyticResults` fermée. Vaut pour la
-  notation automatique et le bouton « Récupérer les résultats officiels IBU ». Ex aequo sur une
-  place du podium : seul le premier listé est retenu (à confirmer). Si l'onglet n'est pas encore
+  notation automatique et le bouton « Récupérer les résultats officiels IBU ». Ex aequo : tous
+  comptés à la même place (règle de Guillaume du 21/12/2026). Si l'onglet n'est pas encore
   publié, le rang ski reste à saisir à la main.
 - **Biathlètes inconnus** (demande de Guillaume du 21/12/2026, `ensureOddsForIbuAthletes`) : un
   biathlète de la liste de départ ou du classement IBU absent du jeu est créé (nom remis en forme,

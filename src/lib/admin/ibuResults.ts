@@ -354,7 +354,7 @@ export async function fetchIbuResults(params: IbuRaceLookup & { mode: "athlete" 
   const skiRankByIbuId = new Map<string, number>();
   // Carte Fusée : top 3 du temps de ski, sur toutes les courses individuelles.
   if (mode === "athlete" && fuseeGachetteEligibility(race.format).fusee) {
-    for (const [rank, ibuId] of await fetchSkiPodium(raceId)) skiRankByIbuId.set(ibuId, rank);
+    for (const [ibuId, rank] of await fetchSkiPodium(raceId)) skiRankByIbuId.set(ibuId, rank);
     if (skiRankByIbuId.size === 0) warnings.push("Temps de ski indisponible : saisis le rang ski (1, 2, 3) à la main.");
   }
 
@@ -367,12 +367,15 @@ export async function fetchIbuResults(params: IbuRaceLookup & { mode: "athlete" 
   return { raceId, description, csv: ibuResultsToCsv(mode, rows, skiRankByIbuId, race.format), warnings, final: isIbuResultFinal(data), athletes };
 }
 
-/** Partie pure (testée) : top 3 du temps de ski (rang → IBUId) d'un classement « temps de ski ». */
-export function skiPodium(rows: IbuResultRow[]): Map<number, string> {
-  const podium = new Map<number, string>();
+/**
+ * Partie pure (testée) : top 3 du temps de ski (IBUId → rang) d'un classement « temps de ski ».
+ * Ex aequo : tous comptés à la même place (règle de Guillaume du 21/12/2026).
+ */
+export function skiPodium(rows: IbuResultRow[]): Map<string, number> {
+  const podium = new Map<string, number>();
   for (const r of rows) {
     const rank = Number(r.Rank);
-    if (r.IBUId && !r.IRM && Number.isInteger(rank) && rank >= 1 && rank <= 3 && !podium.has(rank)) podium.set(rank, r.IBUId);
+    if (r.IBUId && !r.IRM && Number.isInteger(rank) && rank >= 1 && rank <= 3 && !podium.has(r.IBUId)) podium.set(r.IBUId, rank);
   }
   return podium;
 }
@@ -383,7 +386,7 @@ export function skiPodium(rows: IbuResultRow[]): Map<number, string> {
  * classé au temps de ski ; vérifié sur le sprint hommes du Grand-Bornand 2026-27). Vide si aucune
  * des deux n'est encore publiée : le rang ski reste à saisir à la main.
  */
-async function fetchSkiPodium(raceId: string): Promise<Map<number, string>> {
+async function fetchSkiPodium(raceId: string): Promise<Map<string, number>> {
   try {
     const analysis = await getJson<{ Results?: IbuResultRow[] }>(`AnalyticResults?RaceId=${encodeURIComponent(raceId)}&TypeId=CRST`);
     const podium = skiPodium(analysis.Results ?? []);

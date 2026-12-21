@@ -117,14 +117,15 @@ describe("carte Fusée : top 3 du temps de ski", () => {
     const podium = skiPodium([
       { Rank: "1", IBUId: "wright" },
       { Rank: "2", IBUId: "samuelsson" },
-      { Rank: "3", IBUId: "botn" },
+      { Rank: "2", IBUId: "botn" },
       { Rank: "4", IBUId: "giacomel" },
       { Rank: null, IBUId: "dnf", IRM: "DNF" },
     ]);
+    // Ex aequo à la 2e place : les deux comptent 2e, pas de 3e.
     expect([...podium.entries()]).toEqual([
-      [1, "wright"],
-      [2, "samuelsson"],
-      [3, "botn"],
+      ["wright", 1],
+      ["samuelsson", 2],
+      ["botn", 2],
     ]);
   });
 });
