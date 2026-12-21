@@ -2083,3 +2083,41 @@ joueurs** :
 schéma, exposé dans Supabase > API > Exposed schemas), préférences de notification par sport, choix
 du sport à l'inscription et dans la navigation. **À confirmer** : quand un joueur devient-il
 joueur d'un sport (à l'inscription, au premier pronostic, ou en le choisissant) ?
+
+## Listes de départ et résultats IBU automatiques (21/12/2026)
+
+Demande de Guillaume : récupérer seul les listes de départ et les résultats de toutes les courses,
+dans des créneaux calés sur l'heure de départ (pas de requêtes H24).
+
+- **Tâche planifiée** : `/api/race-automation/cron` (`runRaceAutomation`, `src/lib/admin/raceAutomation.ts`),
+  toutes les 5 minutes par la tâche pg_cron `automatisation-ibu` (migration **0062**), qui n'appelle
+  la route que si une course non notée part dans les 36 h ou est partie depuis moins de 5 h.
+  Créneaux dans `src/lib/admin/ibuAutoRules.ts` (testés).
+- **Liste de départ** (sprint, individuel, relais, mass start) : à partir de **18 h la veille**
+  (heure de Paris), à chaque passage tant que la liste officielle IBU n'est pas enregistrée, puis un
+  **contrôle à H-2** (créneau de 15 min) qui ne réécrit la liste que si elle a changé (forfaits,
+  relayeurs). Même enregistrement que le bouton de l'admin (`importIbuStartList`,
+  `src/lib/admin/raceIbuSync.ts`) : la liste provisoire du général est remplacée, les joueurs dont
+  un choix n'est plus au départ sont notifiés. La poursuite reste tirée des résultats du sprint.
+- **Résultats** : à partir de **40 min après le départ** (`RESULTS_DELAY_MIN`, par format, à ajuster
+  avec les délais de saisie du début de saison), jusqu'à 5 h après, tant que la course n'a aucun
+  résultat. Les points ne sont calculés qu'une fois le classement IBU **définitif** : statut de la
+  course `StatusText` « Final » (`StatusId` 11, `IsLive` faux), vérifié sur les pages
+  biathlonworld.com du Grand-Bornand 2026-27 (`isIbuResultFinal`). Calcul automatique (choix de
+  Guillaume du 17/12/2026) par le même chemin que « Enregistrer et calculer les scores »
+  (`recordRaceResults`) : séries, cotes poursuite, mass start suivante, notifications.
+- **Garde-fou** : si une ligne du classement ne peut pas être rattachée à un biathlète du jeu
+  (homonymes ambigus), rien n'est enregistré ; la course reste « résultats à saisir » dans l'admin et
+  la tâche réessaie jusqu'à 5 h après le départ. Relais : une nation sans cote est ignorée (personne
+  ne peut l'avoir pronostiquée). **Pas d'alerte envoyée à l'admin pour l'instant** (à confirmer :
+  e-mail ou notification ?), le compte rendu est dans la réponse de la route.
+- **Carte Fusée** : le temps de ski n'est pas sur biathlonworld.com (API IBU fermée) : à cocher à la
+  main après coup sur la page de la course, puis « Enregistrer et calculer les scores » renote la
+  course (notification des résultats pas renvoyée, déjà partie).
+- **Biathlètes inconnus** (demande de Guillaume du 21/12/2026, `ensureOddsForIbuAthletes`) : un
+  biathlète de la liste de départ ou du classement IBU absent du jeu est créé (nom remis en forme,
+  ex. OEBERG → Oeberg ; sexe de la course), et tout biathlète sans cote pour ce format reçoit une
+  cote par défaut : **35 pour un Norvégien, 40 pour un Français ou un Suédois, 50 pour les autres**.
+  Une cote existante n'est jamais modifiée. Vaut aussi pour le bouton « Récupérer la liste de départ
+  définitive (IBU) » de l'admin ; pas pour le bouton des résultats, qui ne fait que pré-remplir le
+  tableau (à confirmer). Homonymes ambigus : rien n'est créé.
