@@ -1,0 +1,109 @@
+{
+  "Metadata": {
+    "title": "F1Pronos",
+    "description": "Pronostique les Grands Prix de Formule 1. Défie tes amis."
+  },
+  "F1": {
+    "brand": "F1Pronos",
+    "tagline": "3 pilotes par Grand Prix, la pole et les sprints.",
+    "navHome": "Accueil",
+    "navStandings": "Classement",
+    "navRules": "Règles",
+    "navAccount": "Compte",
+    "back": "Retour",
+    "nextGp": "Prochain Grand Prix",
+    "session_pole": "Qualifications",
+    "session_sprint": "Sprint",
+    "session_race": "Course",
+    "play": "Je pronostique",
+    "mySeason": "Ma saison {season}",
+    "points": "{points} pts",
+    "calendar": "Calendrier {season}",
+    "sprintBadge": "Sprint",
+    "finished": "Terminé",
+    "open": "Ouvert",
+    "noGp": "Aucun Grand Prix pour le moment.",
+    "roundOf": "Manche {round} · Saison {season}",
+    "kind_race": "Course",
+    "kind_sprint": "Sprint",
+    "kind_pole": "Pole",
+    "howTo_race": "Choisis 3 pilotes : chacun rapporte sa cote × 25, 18, 13, 10, 7, 5, 4, 3, 2 ou 1 selon sa place dans le Top 10. La cote monte de 1 par place de recul sur la grille.",
+    "howTo_sprint": "Choisis 1 pilote : il rapporte sa cote × 10, 6, 4, 2 ou 1 s'il termine dans le Top 5 du sprint.",
+    "howTo_pole": "Choisis le poleman : 100 points s'il signe la pole, 60, 40, 25 ou 15 s'il finit 2e à 5e, 0 du 6e au 10e, −20 s'il est éliminé en Q2 et −50 en Q1.",
+    "locked": "Pronos fermés",
+    "locksAt": "Pronos jusqu'au {date}",
+    "notScheduled": "Horaire à venir",
+    "signInToPlay": "Connecte-toi pour pronostiquer",
+    "noDrivers": "La liste des pilotes de ce Grand Prix n'est pas encore connue.",
+    "myPicks": "Mon prono",
+    "noPick": "Pas de prono",
+    "odds": "cote {odds}",
+    "pos": "{pos, select, 1 {1er} other {{pos}e}}",
+    "perfect": "Prono parfait : +200",
+    "combo_top3": "Bonus Podium : +{bonus}",
+    "combo_top5": "Bonus Top 5 : +{bonus}",
+    "combo_top10": "Bonus Top 10 : +{bonus}",
+    "results_race": "Résultats de la course",
+    "results_sprint": "Résultats du sprint",
+    "results_pole": "Résultats des qualifications",
+    "resultsPending": "Résultats bientôt disponibles.",
+    "status_classified": "",
+    "status_dnf": "Ab.",
+    "status_dsq": "Disq.",
+    "status_dns": "NP",
+    "picksCount": "{done} / {total} pilote(s) choisi(s)",
+    "gridPos": "grille : {pos}",
+    "pitLane": "stands",
+    "save": "Enregistrer mon prono",
+    "saving": "Enregistrement…",
+    "saved": "Prono enregistré",
+    "incomplete": "Choisis {total, plural, one {# pilote} other {# pilotes}} avant d'enregistrer.",
+    "errorLocked": "Les pronos sont fermés : prono non enregistré.",
+    "error": "Impossible d'enregistrer pour le moment.",
+    "standings": "Classement",
+    "seasonLabel": "Saison {season}",
+    "noStandings": "Pas encore de points : le classement s'affiche après les premiers résultats.",
+    "lastGpColumn": "{name} · Total"
+  },
+  "F1Rules": {
+    "title": "Règlement F1Pronos",
+    "intro": "Le jeu du biathlon, sur les circuits : des pilotes, des cotes et un Top 10.",
+    "principle": {
+      "title": "Le principe",
+      "1": "À chaque Grand Prix, tu pronostiques la course (3 pilotes), la pole position (1 pilote) et, les week-ends de sprint, le sprint (1 pilote).",
+      "2": "Chaque pilote a une cote : de 1 pour le grand favori à 50 pour le fond de grille. Plus elle est élevée, plus il rapporte.",
+      "3": "Tu peux changer d'avis jusqu'à la fermeture : départ des qualifications pour la pole, départ du sprint pour le sprint, départ de la course pour la course."
+    },
+    "race": {
+      "title": "La course : 3 pilotes",
+      "1": "Chaque pilote rapporte sa cote × 25, 18, 13, 10, 7, 5, 4, 3, 2 ou 1 selon sa place dans le Top 10. Au-delà, ou en cas d'abandon, il ne rapporte rien.",
+      "2": "Bonus Podium : tes 3 pilotes dans le Top 3, +100. Top 5 : +50. Top 10 : +20.",
+      "3": "Prono parfait : tes 3 pilotes sont les 3 qui rapportent le plus, +200 (à la place du bonus Podium, Top 5 ou Top 10).",
+      "4": "Exemple : un pilote à cote 8 qui finit 2e rapporte 8 × 18 = 144 points."
+    },
+    "grid": {
+      "title": "La cote suit la grille",
+      "1": "Après les qualifications, la cote de course de chaque pilote augmente de 1 par place de recul sur la grille : le poleman garde sa cote, le 10e prend +9.",
+      "2": "La cote est plafonnée à 50. Un départ des stands compte comme la dernière place de la grille.",
+      "3": "C'est la cote au départ de la course qui compte, même si tu as fait ton prono avant les qualifications."
+    },
+    "pole": {
+      "title": "La pole position : 1 pilote",
+      "1": "100 points si ton pilote signe la pole, 60 s'il est 2e, 40 s'il est 3e, 25 s'il est 4e et 15 s'il est 5e.",
+      "2": "0 point de la 6e à la 10e place, −20 s'il est éliminé en Q2 et −50 s'il est éliminé en Q1.",
+      "3": "Un pilote qui ne prend pas part aux qualifications ne rapporte ni ne coûte rien."
+    },
+    "sprint": {
+      "title": "Le sprint : 1 pilote",
+      "1": "Les week-ends de sprint, tu choisis 1 pilote. Il rapporte sa cote × 10, 6, 4, 2 ou 1 s'il termine dans le Top 5.",
+      "2": "Comme pour la course, sa cote monte de 1 par place de recul sur la grille du sprint.",
+      "3": "Pas de bonus de combinaison sur le sprint."
+    },
+    "special": {
+      "title": "Cas particuliers",
+      "1": "Un pilote qui n'est pas au départ ne rapporte rien : pense à vérifier ton prono après les qualifications.",
+      "2": "Les résultats retenus sont les résultats officiels publiés le jour même, pénalités comprises.",
+      "3": "Classement de la saison : total des points, puis meilleur Grand Prix, puis nombre de Grands Prix joués."
+    }
+  }
+}
