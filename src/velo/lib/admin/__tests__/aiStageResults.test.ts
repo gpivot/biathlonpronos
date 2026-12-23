@@ -110,17 +110,18 @@ describe("outils", () => {
 
 describe("fetchAiStageResults", () => {
   it("relance la suite après une pause de l'API puis lit la réponse", async () => {
-    const create = vi
+    const finalMessage = vi
       .fn()
       .mockResolvedValueOnce({ stop_reason: "pause_turn", content: [{ type: "text", text: "Je cherche…" }], model: "m" })
       .mockResolvedValueOnce({ stop_reason: "end_turn", content: [{ type: "text", text: answer(sample) }], model: "claude-test" });
-    const client = { beta: { messages: { create } } } as any;
+    const stream = vi.fn(() => ({ finalMessage }));
+    const client = { beta: { messages: { stream } } } as any;
     const { result, model } = await fetchAiStageResults(
       { courseName: "Tour de France", date: "2027-07-06", stageNumber: 4, teamTimeTrial: false, topN: 10 },
       client
     );
-    expect(create).toHaveBeenCalledTimes(2);
-    expect(create.mock.calls[1][0].messages).toHaveLength(2);
+    expect(stream).toHaveBeenCalledTimes(2);
+    expect((stream.mock.calls as any)[1][0].messages).toHaveLength(2);
     expect(model).toBe("claude-test");
     expect(result.rows).toHaveLength(4);
   });

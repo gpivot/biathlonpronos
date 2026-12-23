@@ -1,5 +1,6 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { buildTennisAiPrompt, officialTennisSiteFor, parseTennisAiAnswer } from "../aiMatchResults";
+import { askClaude, buildTennisAiPrompt, officialTennisSiteFor, parseTennisAiAnswer } from "../aiMatchResults";
 
 describe("IA résultats tennis", () => {
   it("construit la demande avec les matchs et le site officiel", () => {
@@ -26,5 +27,40 @@ describe("IA résultats tennis", () => {
     ]);
     expect(r.sources).toHaveLength(1);
     expect(r.notes).toEqual(["ok"]);
+  });
+});
+
+describe("askClaude", () => {
+  /** Vrai SDK, réseau simulé : réponse en flux (SSE) avec le texte et la fin demandés. */
+  function fakeClient(text: string, stopReason: string) {
+    const bodies: any[] = [];
+    const events = [
+      { type: "message_start", message: { id: "msg", type: "message", role: "assistant", model: "claude-test", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } },
+      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } },
+      { type: "content_block_stop", index: 0 },
+      { type: "message_delta", delta: { stop_reason: stopReason, stop_sequence: null }, usage: { output_tokens: 5 } },
+      { type: "message_stop" },
+    ];
+    const client = new Anthropic({
+      apiKey: "test",
+      maxRetries: 0,
+      fetch: async (_url, init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return new Response(events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+      },
+    });
+    return { client, bodies };
+  }
+
+  it("accepte la réponse longue du tableau (32 000 jetons), en flux", async () => {
+    const { client, bodies } = fakeClient('{"players":[]}', "end_turn");
+    await expect(askClaude("Tableau", 32000, client)).resolves.toEqual({ text: '{"players":[]}', model: "claude-test" });
+    expect(bodies[0]).toMatchObject({ stream: true, max_tokens: 32000 });
+  });
+
+  it("signale une réponse tronquée", async () => {
+    const { client } = fakeClient('{"players":[', "max_tokens");
+    await expect(askClaude("Tableau", 32000, client)).rejects.toThrow("tronquée");
   });
 });

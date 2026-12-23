@@ -212,7 +212,10 @@ export function parseDrawAnswer(text: string): { lines: AiDrawLine[]; sources: A
   };
 }
 
-/** Appel à Claude pour le tableau (même réglage que les résultats, réponse plus longue). */
+/**
+ * Appel à Claude pour le tableau (même réglage que les résultats, réponse plus longue). En flux :
+ * le SDK refuse un appel simple dès que `max_tokens` dépasse environ 21 000.
+ */
 export async function askClaude(prompt: string, maxTokens = 16000, client?: Anthropic): Promise<{ text: string; model: string }> {
   if (!client && !process.env.ANTHROPIC_API_KEY) {
     throw new Error("Clé ANTHROPIC_API_KEY absente : ajoute-la sur l'hébergement pour utiliser l'IA.");
@@ -222,24 +225,27 @@ export async function askClaude(prompt: string, maxTokens = 16000, client?: Anth
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: prompt }];
   let response: Anthropic.Beta.BetaMessage | null = null;
   for (let turn = 0; turn < 4; turn++) {
-    response = await anthropic.beta.messages.create({
-      model,
-      max_tokens: maxTokens,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium" },
-      system: "You are a meticulous tennis results checker. You only report what you have read on the web during this request, never from memory.",
-      tools: [
-        { type: "web_search_20260209", name: "web_search", max_uses: 8 },
-        { type: "web_fetch_20260209", name: "web_fetch", max_uses: 6 },
-      ],
-      messages,
-    });
+    response = await anthropic.beta.messages
+      .stream({
+        model,
+        max_tokens: maxTokens,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "medium" },
+        system: "You are a meticulous tennis results checker. You only report what you have read on the web during this request, never from memory.",
+        tools: [
+          { type: "web_search_20260209", name: "web_search", max_uses: 8 },
+          { type: "web_fetch_20260209", name: "web_fetch", max_uses: 6 },
+        ],
+        messages,
+      })
+      .finalMessage();
     if (response.stop_reason !== "pause_turn") break;
     messages.push({ role: "assistant", content: response.content });
   }
   if (!response) throw new Error("Aucune réponse de l'IA.");
   if (response.stop_reason === "refusal") throw new Error("L'IA a refusé la demande : réessaie ou fais l'import à la main.");
+  if (response.stop_reason === "max_tokens") throw new Error("Réponse de l'IA tronquée : réessaie.");
   const text = response.content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
     .map((b) => b.text)
