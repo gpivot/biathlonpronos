@@ -418,7 +418,8 @@
     "favoriteTeamEditableNoDate": "Puedes cambiarlo hasta la salida de la 1.ª carrera de la Copa del Mundo; después será definitivo para la temporada.",
     "favoriteTeamEdit": "Cambiar",
     "favoriteTeamWarningEditable": "Eliges {team}. Contará con la carta bonus Equipo. ¿Confirmas?",
-    "favoriteTeamLockedNow": "La 1.ª carrera de la Copa del Mundo ya ha salido: tu equipo favorito ya no se puede cambiar."
+    "favoriteTeamLockedNow": "La 1.ª carrera de la Copa del Mundo ya ha salido: tu equipo favorito ya no se puede cambiar.",
+    "signIn": "Iniciar sesión"
   },
   "Globes": {
     "back": "← Volver",
@@ -1327,6 +1328,8 @@
     "account": "Una sola cuenta para todos los deportes.",
     "switch": "Cambiar de deporte",
     "f1": "Fórmula 1",
-    "f1Text": "Los Grandes Premios de Fórmula 1."
+    "f1Text": "Los Grandes Premios de Fórmula 1.",
+    "signIn": "Iniciar sesión",
+    "signedIn": "Conectado: {pseudo}"
   }
 }

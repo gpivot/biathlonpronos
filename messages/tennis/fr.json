@@ -87,7 +87,8 @@
     "source_odds": "Joueurs à cotes",
     "source_pepite": "Pépite",
     "source_geant": "Géant",
-    "source_nation": "Nation"
+    "source_nation": "Nation",
+    "signIn": "Se connecter"
   },
   "TennisRules": {
     "title": "Règlement",

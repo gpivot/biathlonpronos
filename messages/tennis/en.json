@@ -87,7 +87,8 @@
     "source_odds": "Players with odds",
     "source_pepite": "Hidden gem",
     "source_geant": "Giant",
-    "source_nation": "Nation"
+    "source_nation": "Nation",
+    "signIn": "Sign in"
   },
   "TennisRules": {
     "title": "Rules",

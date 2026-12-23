@@ -4,6 +4,11 @@ import { LogoMark as BiathlonLogo } from "@/components/icons";
 import { LogoMark as VeloLogo } from "@/velo/components/icons";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import type { Locale } from "@/i18n/routing";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
+import { signInHref } from "@/lib/auth/nextPath";
+
+// Bouton « Se connecter » ou « Connecté : pseudo » selon la session.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -56,10 +61,32 @@ export default async function SportsHubPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("Hub");
+  const {
+    data: { user },
+  } = await getAuthUser();
+  const signedIn = !!user && !user.is_anonymous;
+  let pseudo = "";
+  if (signedIn) {
+    const { data } = await createClient().from("profiles").select("pseudo").eq("id", user.id).maybeSingle();
+    pseudo = (data as { pseudo?: string | null } | null)?.pseudo || user.email || "";
+  }
 
   return (
     <main className="relative mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pb-10 pt-[max(1rem,env(safe-area-inset-top))]">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        {/* Connexion commune à tous les sports (23/12/2026) : on revient ici une fois connecté. */}
+        {signedIn ? (
+          <a href={`/${locale}/compte`} className="min-w-0 truncate text-sm text-text-dim">
+            {t("signedIn", { pseudo })}
+          </a>
+        ) : (
+          <a
+            href={`/${locale}${signInHref(`/${locale}/sports`)}`}
+            className="rounded-full bg-ice px-4 py-1.5 text-sm font-semibold text-on-ice"
+          >
+            {t("signIn")}
+          </a>
+        )}
         <LocaleSwitcher />
       </div>
       <header className="mt-6 text-center">

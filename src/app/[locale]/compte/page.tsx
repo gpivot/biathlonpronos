@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { signInHref } from "@/lib/auth/nextPath";
 import { Link } from "@/i18n/navigation";
 import { createAdminClient, createClient, getAuthUser } from "@/lib/supabase/server";
 import { BottomNav } from "@/components/BottomNav";
@@ -25,12 +26,20 @@ export default async function ComptePage() {
   } = await getAuthUser();
 
   if (!user || user.is_anonymous) {
+    const locale = await getLocale();
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-6">
         <TitleBar />
         <div className="rounded-2xl border border-dashed border-border p-5 text-[13px] text-text-dim">
           {t("loginRequired")}
         </div>
+        {/* Lien direct vers la connexion, qui ramène ici ensuite (23/12/2026). */}
+        <a
+          href={`/${locale}${signInHref(`/${locale}/compte`)}`}
+          className="rounded-xl bg-ice py-3 text-center font-display text-sm font-bold text-on-ice"
+        >
+          {t("signIn")}
+        </a>
       </div>
     );
   }

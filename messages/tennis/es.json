@@ -87,7 +87,8 @@
     "source_odds": "Jugadores con cuota",
     "source_pepite": "Joya",
     "source_geant": "Gigante",
-    "source_nation": "Nación"
+    "source_nation": "Nación",
+    "signIn": "Iniciar sesión"
   },
   "TennisRules": {
     "title": "Reglamento",

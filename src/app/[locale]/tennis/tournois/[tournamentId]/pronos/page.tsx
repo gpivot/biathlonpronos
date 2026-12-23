@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { signInHref } from "@/lib/auth/nextPath";
 import type { Locale } from "@/i18n/routing";
 import { getAuthUser } from "@/lib/supabase/server";
 import { getClock } from "@/lib/clock";
@@ -82,7 +83,7 @@ export default async function TennisTournamentPicksPage({ params }: { params: Pr
             : t("notScheduled")}
       </p>
       {!user && !locked && (
-        <Link href="/sign-in" className="mt-3 block rounded-xl bg-ice py-3 text-center font-bold text-on-ice">
+        <Link href={signInHref(`/${locale}/tournois/${tournamentId}/pronos`)} className="mt-3 block rounded-xl bg-ice py-3 text-center font-bold text-on-ice">
           {t("signInToPlay")}
         </Link>
       )}

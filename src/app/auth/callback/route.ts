@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { AUTH_NEXT_COOKIE, safeNextPath } from "@/lib/auth/nextPath";
 
 // Point d'entrée du flux OAuth (Google / Apple / Facebook) — échange le code retourné
 // par Supabase contre une session, puis redirige vers l'accueil. En cas d'échec (refus du
@@ -22,5 +24,9 @@ export async function GET(request: Request) {
   if (detail) {
     return NextResponse.redirect(`${origin}/sign-in?oauth_error=${encodeURIComponent(detail)}`);
   }
-  return NextResponse.redirect(`${origin}/`);
+  // Page d'où l'on venait avant la connexion (cookie posé par la page de connexion).
+  const next = safeNextPath(cookies().get(AUTH_NEXT_COOKIE)?.value);
+  const response = NextResponse.redirect(`${origin}${next ?? "/"}`);
+  if (next) response.cookies.set(AUTH_NEXT_COOKIE, "", { path: "/", maxAge: 0 });
+  return response;
 }

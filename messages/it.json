@@ -418,7 +418,8 @@
     "favoriteTeamEditableNoDate": "Modificabile fino alla partenza della 1ª gara di Coppa del Mondo, poi definitiva per la stagione.",
     "favoriteTeamEdit": "Modifica",
     "favoriteTeamWarningEditable": "Scegli {team}. Varrà con la carta bonus Squadra. Confermi?",
-    "favoriteTeamLockedNow": "La 1ª gara di Coppa del Mondo è partita: la squadra preferita non può più essere modificata."
+    "favoriteTeamLockedNow": "La 1ª gara di Coppa del Mondo è partita: la squadra preferita non può più essere modificata.",
+    "signIn": "Accedi"
   },
   "Globes": {
     "back": "← Indietro",
@@ -1327,6 +1328,8 @@
     "account": "Un solo account per tutti gli sport.",
     "switch": "Cambia sport",
     "f1": "Formula 1",
-    "f1Text": "I Gran Premi di Formula 1."
+    "f1Text": "I Gran Premi di Formula 1.",
+    "signIn": "Accedi",
+    "signedIn": "Connesso: {pseudo}"
   }
 }

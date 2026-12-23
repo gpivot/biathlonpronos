@@ -87,7 +87,8 @@
     "source_odds": "Spieler mit Quote",
     "source_pepite": "Juwel",
     "source_geant": "Riese",
-    "source_nation": "Nation"
+    "source_nation": "Nation",
+    "signIn": "Anmelden"
   },
   "TennisRules": {
     "title": "Regeln",
