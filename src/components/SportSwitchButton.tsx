@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { HUB_PATH, MULTISPORT_HEADER } from "@/config/sport";
+import { getAdminProfile } from "@/lib/clock";
 
 /**
  * Rond « changer de sport » (17/12/2026) : ouvre l'accueil LesBonsPronos. Commun à tous les
@@ -8,7 +9,10 @@ import { HUB_PATH, MULTISPORT_HEADER } from "@/config/sport";
  */
 export async function SportSwitchButton() {
   // Multi-sport encore caché aux joueurs sur le vrai site (middleware) : pas de bouton.
-  if (headers().get(MULTISPORT_HEADER) === "0") return null;
+  // Ouvert par le cookie d'aperçu : réservé aux admins.
+  const access = headers().get(MULTISPORT_HEADER);
+  if (access === "0") return null;
+  if (access === "admin" && !(await getAdminProfile()).isAdmin) return null;
   const [locale, t] = await Promise.all([getLocale(), getTranslations("Hub")]);
   return (
     <a

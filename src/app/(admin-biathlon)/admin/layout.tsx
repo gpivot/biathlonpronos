@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "@/components/AdminNav";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { AdminFeedbackProvider } from "./_components/AdminFeedback";
+import { MultiSportAutoPreview } from "./_components/MultiSportAutoPreview";
+import { headers } from "next/headers";
+import { MULTISPORT_HEADER, MULTISPORT_PREVIEW_COOKIE } from "@/config/sport";
 import "../../globals.css";
 import { BRAND } from "@/config/brand";
 
@@ -42,6 +45,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <html lang="fr">
       <body className="bg-bg text-text">
         <SimulatedClockBanner />
+        {/* Vrai site : accès automatique aux autres sports pour l'admin (sauf s'il l'a coupé). */}
+        {headers().get(MULTISPORT_HEADER) === "0" && !cookies().get(MULTISPORT_PREVIEW_COOKIE) && <MultiSportAutoPreview />}
         <AdminFeedbackProvider>
           <div className="flex min-h-dvh flex-col">
             <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-8 pt-2 sm:px-6">

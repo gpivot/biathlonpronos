@@ -49,16 +49,29 @@ export const SPORT_COOKIE = "sport";
  * sports et l'accueil multi-sport restent cachés aux joueurs. Seul un admin qui a activé
  * l'aperçu (cookie posé depuis /admin/horloge) les voit. Sites de test (vercel.app, localhost,
  * lesbonspronos…) : tout est ouvert. Pour tout ouvrir en prod, vider cette liste.
+ * Le cookie est posé automatiquement quand un admin ouvre /admin (et revérifié par les pages).
  */
 const MULTISPORT_CLOSED_HOSTS = [/(^|\.)biathlonpronos\.fr$/i];
 export const MULTISPORT_PREVIEW_COOKIE = "multisport_preview";
-/** En-tête posé par le middleware : "0" quand le multi-sport est caché (bouton « changer de sport » masqué). */
+/**
+ * En-tête posé par le middleware : "1" multi-sport ouvert, "0" caché (biathlon seulement), "admin"
+ * ouvert par le cookie d'aperçu : les pages vérifient alors que le joueur est bien admin.
+ */
 export const MULTISPORT_HEADER = "x-multisport";
+export type MultiSportAccess = "1" | "0" | "admin";
+
+export function isMultiSportClosedHost(host: string | null): boolean {
+  const h = (host ?? "").split(":")[0];
+  return MULTISPORT_CLOSED_HOSTS.some((p) => p.test(h));
+}
+
+export function multiSportAccess(host: string | null, previewCookie: string | null | undefined): MultiSportAccess {
+  if (!isMultiSportClosedHost(host)) return "1";
+  return previewCookie === "1" ? "admin" : "0";
+}
 
 export function multiSportOpen(host: string | null, previewCookie: string | null | undefined): boolean {
-  const h = (host ?? "").split(":")[0];
-  if (!MULTISPORT_CLOSED_HOSTS.some((p) => p.test(h))) return true;
-  return previewCookie === "1";
+  return multiSportAccess(host, previewCookie) !== "0";
 }
 
 /** Domaines qui ouvrent directement un univers (hors biathlon, le défaut). */

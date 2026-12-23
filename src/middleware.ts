@@ -9,7 +9,7 @@ import {
   isHubPath,
   MULTISPORT_HEADER,
   MULTISPORT_PREVIEW_COOKIE,
-  multiSportOpen,
+  multiSportAccess,
   SPORT,
   SPORT_COOKIE,
   SPORT_HEADER,
@@ -66,8 +66,9 @@ export default async function middleware(request: NextRequest) {
   // VéloPronos (/fr/courses…) : réécriture interne, l'adresse affichée ne change pas.
   // Multi-sport caché sur le vrai site du biathlon (sauf aperçu admin) : biathlon seulement, et les
   // adresses des autres sports ou de l'accueil multi-sport renvoient à l'accueil du biathlon.
-  const open = multiSportOpen(request.headers.get("host"), request.cookies.get(MULTISPORT_PREVIEW_COOKIE)?.value);
-  request.headers.set(MULTISPORT_HEADER, open ? "1" : "0");
+  const access = multiSportAccess(request.headers.get("host"), request.cookies.get(MULTISPORT_PREVIEW_COOKIE)?.value);
+  const open = access !== "0";
+  request.headers.set(MULTISPORT_HEADER, access);
   if (!open && (sportFromPath(pathname) || isHubPath(pathname, routing.locales))) {
     const home = pathname.startsWith("/admin") ? "/admin" : `/${pathname.split("/")[1] || routing.defaultLocale}`;
     const redirect = NextResponse.redirect(new URL(home, request.url));

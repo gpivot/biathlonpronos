@@ -5,7 +5,7 @@ import { setMultiSportPreview } from "./actions";
 /** Interrupteur de l'aperçu multi-sport (vrai site : autres sports cachés aux joueurs). */
 export function MultiSportPreview({ on }: { on: boolean }) {
   // Sites de test : tout est déjà ouvert, l'interrupteur ne sert à rien.
-  const closedForPlayers = headers().get(MULTISPORT_HEADER) === "0" || on;
+  const closedForPlayers = headers().get(MULTISPORT_HEADER) !== "1";
   if (!closedForPlayers) return null;
   return (
     <form
@@ -18,10 +18,12 @@ export function MultiSportPreview({ on }: { on: boolean }) {
       <div className="font-semibold">Aperçu multi-sport</div>
       <p className="text-text-dim">
         Sur ce site, l&apos;accueil multi-sport et les autres sports (vélo, tennis, F1, rugby) sont cachés aux
-        joueurs. {on ? "L'aperçu est activé : tu les vois, sur ce navigateur seulement." : "Active l'aperçu pour les voir, toi seul, sur ce navigateur."}
+        joueurs. {on
+          ? "Tu les vois car tu es admin (accès activé automatiquement en ouvrant l'admin, sur ce navigateur)."
+          : "Accès coupé sur ce navigateur : tu vois le site comme un joueur."}
       </p>
       <button className="self-start rounded-lg bg-ice px-3 py-1.5 font-semibold text-on-ice">
-        {on ? "Désactiver l'aperçu" : "Activer l'aperçu"}
+        {on ? "Voir le site comme un joueur" : "Revoir les autres sports"}
       </button>
       {on && (
         <a href="/fr/sports" className="text-xs text-ice underline">

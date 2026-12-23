@@ -71,16 +71,13 @@ export async function resetSimulatedClock() {
  */
 export async function setMultiSportPreview(on: boolean) {
   await getAdminUserId();
-  if (on) {
-    cookies().set(MULTISPORT_PREVIEW_COOKIE, "1", {
-      path: "/",
-      sameSite: "lax",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 365 * 24 * 60 * 60,
-    });
-  } else {
-    cookies().delete(MULTISPORT_PREVIEW_COOKIE);
-  }
+  // "0" (et non une suppression) : l'accès automatique de /admin ne le rallume pas.
+  cookies().set(MULTISPORT_PREVIEW_COOKIE, on ? "1" : "0", {
+    path: "/",
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 365 * 24 * 60 * 60,
+  });
   revalidatePath("/", "layout");
 }

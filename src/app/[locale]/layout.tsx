@@ -8,12 +8,12 @@ import { LeagueInvitePopup } from "@/components/LeagueInvitePopup";
 import { GuestNavGuard } from "@/components/GuestNavGuard";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Poppins } from "next/font/google";
 import Script from "next/script";
 import { SimulatedClockBanner } from "@/components/SimulatedClockBanner";
 import { headers } from "next/headers";
-import { F1_SPORT, HUB, RUGBY_SPORT, SPORT_HEADER, TENNIS_SPORT, VELO_SPORT } from "@/config/sport";
+import { F1_SPORT, HUB, MULTISPORT_HEADER, RUGBY_SPORT, SPORT, SPORT_HEADER, TENNIS_SPORT, VELO_SPORT } from "@/config/sport";
 import { NavigationTracker as VeloNavigationTracker } from "@/velo/components/NavigationTracker";
 import { PushRegistrar as VeloPushRegistrar } from "@/velo/components/PushRegistrar";
 import { LiveQuestionPopup as VeloLiveQuestionPopup } from "@/velo/components/LiveQuestionInvite";
@@ -70,6 +70,11 @@ export default async function LocaleLayout({
   const velo = sportHeader === VELO_SPORT;
   // Accueil LesBonsPronos (/fr/sports) : aucun univers chargé, seulement la page.
   const hub = sportHeader === HUB;
+  // Vrai site, multi-sport ouvert par le cookie d'aperçu (23/12/2026) : réservé aux admins ; un
+  // joueur qui l'aurait quand même est renvoyé au biathlon.
+  if (headers().get(MULTISPORT_HEADER) === "admin" && sportHeader !== SPORT && !(await getAdminProfile()).isAdmin) {
+    redirect(`/${locale}?sport=${SPORT}`);
+  }
   // Tennis (17/12/2026) : univers en construction, seulement ses pages et sa palette.
   const tennis = sportHeader === TENNIS_SPORT;
   const tennisNav = tennis
