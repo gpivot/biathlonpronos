@@ -118,6 +118,9 @@ describe("multiSportOpen", () => {
     expect(multiSportOpen("www.biathlonpronos.fr", "1")).toBe(true);
     expect(multiSportOpen("biathlonpronos-git-x.vercel.app", undefined)).toBe(true);
     expect(multiSportOpen("localhost:3000", undefined)).toBe(true);
-    expect(multiSportOpen("www.lesbonspronos.fr", undefined)).toBe(true);
+    expect(multiSportOpen("www.lesbonspronos.fr", undefined)).toBe(false);
+    expect(multiSportOpen("lesbonpronos.fr", undefined)).toBe(false);
+    expect(multiSportOpen("www.velopronos.fr", undefined)).toBe(false);
+    expect(multiSportOpen("www.velopronos.fr", "1")).toBe(true);
   });
 });

@@ -26,7 +26,7 @@ export const HUB = "hub" as const;
 export const HUB_PATH = "/sports";
 
 /** Domaines dont la page d'accueil est celle de LesBonsPronos (sans sport mémorisé). */
-const HUB_HOSTS = [/(^|\.)lesbonspronos\./i, /\.vercel\.app$/i, /^localhost$/i];
+const HUB_HOSTS = [/(^|\.)lesbons?pronos\./i, /\.vercel\.app$/i, /^localhost$/i];
 
 export function isHubHost(host: string | null): boolean {
   const h = (host ?? "").split(":")[0];
@@ -47,11 +47,13 @@ export const SPORT_COOKIE = "sport";
 /**
  * Lancement progressif (23/12/2026, choix de Guillaume) : sur le vrai site du biathlon, les autres
  * sports et l'accueil multi-sport restent cachés aux joueurs. Seul un admin qui a activé
- * l'aperçu (cookie posé depuis /admin/horloge) les voit. Sites de test (vercel.app, localhost,
- * lesbonspronos…) : tout est ouvert. Pour tout ouvrir en prod, vider cette liste.
+ * l'aperçu (cookie posé depuis /admin/horloge) les voit. Sites de test (vercel.app, localhost) :
+ * tout est ouvert. Pour tout ouvrir en prod, vider cette liste.
  * Le cookie est posé automatiquement quand un admin ouvre /admin (et revérifié par les pages).
  */
-const MULTISPORT_CLOSED_HOSTS = [/(^|\.)biathlonpronos\.fr$/i];
+// velopronos.fr et lesbonspronos.fr (achetés, 23/12/2026) restent fermés aussi s'ils sont branchés
+// sur ce projet avant l'ouverture.
+const MULTISPORT_CLOSED_HOSTS = [/(^|\.)biathlonpronos\.fr$/i, /(^|\.)velopronos\.fr$/i, /(^|\.)lesbons?pronos\.fr$/i];
 export const MULTISPORT_PREVIEW_COOKIE = "multisport_preview";
 /**
  * En-tête posé par le middleware : "1" multi-sport ouvert, "0" caché (biathlon seulement), "admin"
