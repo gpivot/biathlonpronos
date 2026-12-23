@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/velo/lib/supabase/client";
+import { AUTH_NEXT_COOKIE, safeNextPath } from "@/lib/auth/nextPath";
 import { AppleIcon, GoogleIcon, LogoMark } from "@/velo/components/icons";
 import { isNativeApp } from "@/velo/lib/native/firebaseMessaging";
 import { isCancelError, nativeProviders, nativeSignIn, type NativeProvider } from "@/velo/lib/native/socialLogin";
@@ -38,8 +39,12 @@ export default function SignInPage() {
   // le routeur de Next.js gardait en cache la version « visiteur » de l'accueil (préchargée avant
   // la connexion), si bien que l'appli affichait encore l'écran de connexion et qu'il fallait se
   // connecter une 2e fois. Le rechargement envoie les nouveaux cookies de session au serveur.
+  // Page d'où l'on vient (`?next=`, ex. l'accueil multi-sport ou /compte), sinon l'accueil.
+  function nextPath() {
+    return safeNextPath(new URLSearchParams(window.location.search).get("next"));
+  }
   function goHome() {
-    window.location.assign(`/${locale}`);
+    window.location.assign(nextPath() ?? `/${locale}`);
   }
 
   // Erreur renvoyée par /auth/callback (refus du fournisseur, compte sans e-mail, etc.).
@@ -81,6 +86,12 @@ export default function SignInPage() {
     } catch {
       // Vérification impossible : on tente quand même la connexion.
     }
+    // Retour après Google / Apple : mémorisé dans un cookie court lu par /auth/callback (une adresse
+    // de retour avec paramètres risquerait de ne plus correspondre à celles autorisées dans Supabase).
+    const next = nextPath();
+    document.cookie = next
+      ? `${AUTH_NEXT_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`
+      : `${AUTH_NEXT_COOKIE}=; path=/; max-age=0`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback` },

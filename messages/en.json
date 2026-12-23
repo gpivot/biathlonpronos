@@ -418,7 +418,8 @@
     "favoriteTeamEditableNoDate": "You can change it until the start of the first World Cup race; after that it's final for the season.",
     "favoriteTeamEdit": "Change",
     "favoriteTeamWarningEditable": "You're choosing {team}. It will count with the Team bonus card. Confirm?",
-    "favoriteTeamLockedNow": "The first World Cup race has started: your favorite team can no longer be changed."
+    "favoriteTeamLockedNow": "The first World Cup race has started: your favorite team can no longer be changed.",
+    "signIn": "Sign in"
   },
   "Globes": {
     "back": "← Back",
@@ -1327,6 +1328,8 @@
     "account": "One account for every sport.",
     "switch": "Switch sport",
     "f1": "Formula 1",
-    "f1Text": "The Formula 1 Grands Prix."
+    "f1Text": "The Formula 1 Grands Prix.",
+    "signIn": "Sign in",
+    "signedIn": "Signed in: {pseudo}"
   }
 }

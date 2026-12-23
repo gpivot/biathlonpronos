@@ -87,7 +87,8 @@
     "source_odds": "Giocatori con quota",
     "source_pepite": "Gemma",
     "source_geant": "Gigante",
-    "source_nation": "Nazione"
+    "source_nation": "Nazione",
+    "signIn": "Accedi"
   },
   "TennisRules": {
     "title": "Regolamento",

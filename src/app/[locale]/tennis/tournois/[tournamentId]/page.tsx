@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { signInHref } from "@/lib/auth/nextPath";
 import type { Locale } from "@/i18n/routing";
 import { DISPLAY_TIME_ZONE } from "@/lib/displayTimeZone";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -159,7 +160,7 @@ export default async function TennisTournamentPage({
               })}
       </p>
       {!user && !locked && (
-        <Link href="/sign-in" className="mt-3 block rounded-xl bg-ice py-3 text-center font-bold text-on-ice">
+        <Link href={signInHref(`/${locale}/tournois/${tournamentId}`)} className="mt-3 block rounded-xl bg-ice py-3 text-center font-bold text-on-ice">
           {t("signInToPlay")}
         </Link>
       )}
