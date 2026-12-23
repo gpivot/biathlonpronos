@@ -2,7 +2,21 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
-import { HUB, HUB_PATH, isHubHost, isHubPath, SPORT_COOKIE, SPORT_HEADER, sportForRequest, sportFromPath, sportRewritePath } from "./config/sport";
+import {
+  HUB,
+  HUB_PATH,
+  isHubHost,
+  isHubPath,
+  MULTISPORT_HEADER,
+  MULTISPORT_PREVIEW_COOKIE,
+  multiSportOpen,
+  SPORT,
+  SPORT_COOKIE,
+  SPORT_HEADER,
+  sportForRequest,
+  sportFromPath,
+  sportRewritePath,
+} from "./config/sport";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -50,13 +64,24 @@ export default async function middleware(request: NextRequest) {
   // Univers du sport (multi-sport, 16/12/2026) : `?sport=velo` (mémorisé en cookie), cookie, ou
   // domaine velopronos.fr. Le vélo vit sous /[locale]/velo et /admin/velo, avec les liens de
   // VéloPronos (/fr/courses…) : réécriture interne, l'adresse affichée ne change pas.
-  const querySport = searchParams.get("sport");
-  const sport = sportForRequest(request.headers.get("host"), request.cookies.get(SPORT_COOKIE)?.value, querySport);
+  // Multi-sport caché sur le vrai site du biathlon (sauf aperçu admin) : biathlon seulement, et les
+  // adresses des autres sports ou de l'accueil multi-sport renvoient à l'accueil du biathlon.
+  const open = multiSportOpen(request.headers.get("host"), request.cookies.get(MULTISPORT_PREVIEW_COOKIE)?.value);
+  request.headers.set(MULTISPORT_HEADER, open ? "1" : "0");
+  if (!open && (sportFromPath(pathname) || isHubPath(pathname, routing.locales))) {
+    const home = pathname.startsWith("/admin") ? "/admin" : `/${pathname.split("/")[1] || routing.defaultLocale}`;
+    const redirect = NextResponse.redirect(new URL(home, request.url));
+    for (const { name, value, options } of cookies) redirect.cookies.set({ name, value, ...options });
+    return redirect;
+  }
+  const querySport = open ? searchParams.get("sport") : null;
+  const sport = open ? sportForRequest(request.headers.get("host"), request.cookies.get(SPORT_COOKIE)?.value, querySport) : SPORT;
   const forced = sportFromPath(pathname) ?? sport;
   // Accueil LesBonsPronos (17/12/2026) : /fr/sports, et la racine /fr sur lesbonspronos.fr (et les
   // sites de test) tant qu'aucun sport n'a été choisi.
   const rootMatch = pathname.match(/^\/([a-z]{2})\/?$/);
   const hubRoot =
+    open &&
     !!rootMatch &&
     (routing.locales as readonly string[]).includes(rootMatch[1]) &&
     !querySport &&

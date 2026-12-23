@@ -2179,6 +2179,18 @@ identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors
   notification par sport, connexion Google/Apple (pas de sport transmis : le joueur rejoint le vélo
   à son premier prono), `purge_anonymous_users` (cf. plus haut).
 
+### Multi-sport caché sur le vrai site (23/12/2026)
+
+- Sur `biathlonpronos.fr` (et www), l'accueil multi-sport et les autres sports restent cachés aux
+  joueurs tant qu'ils ne sont pas lancés (`MULTISPORT_CLOSED_HOSTS`, `multiSportOpen` dans
+  `src/config/sport.ts`). Le middleware ignore `?sport=` et le cookie, et renvoie les adresses des
+  autres sports vers `/fr` ou `/admin`. Le bouton « changer de sport » disparaît.
+- Un admin peut tout voir sur son navigateur avec l'« Aperçu multi-sport » de `/admin/horloge`
+  (cookie `multisport_preview`). Les sites de test (vercel.app, localhost, lesbonspronos) sont
+  toujours ouverts.
+- Pour lancer le multi-sport, vider `MULTISPORT_CLOSED_HOSTS`. Guillaume préfère tester sur
+  l'appli de test et ne fusionner qu'au lancement d'un vrai sport (23/12/2026).
+
 ### Accueil LesBonsPronos et changement de sport (17/12/2026)
 
 - Page commune `/[locale]/sports` (`src/app/[locale]/sports/page.tsx`) : une carte par sport

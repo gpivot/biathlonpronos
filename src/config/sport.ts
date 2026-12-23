@@ -44,6 +44,23 @@ export const SPORT_HEADER = "x-sport";
 /** Cookie du sport choisi (posé par `?sport=velo`), prioritaire sur le nom de domaine. */
 export const SPORT_COOKIE = "sport";
 
+/**
+ * Lancement progressif (23/12/2026, choix de Guillaume) : sur le vrai site du biathlon, les autres
+ * sports et l'accueil multi-sport restent cachés aux joueurs. Seul un admin qui a activé
+ * l'aperçu (cookie posé depuis /admin/horloge) les voit. Sites de test (vercel.app, localhost,
+ * lesbonspronos…) : tout est ouvert. Pour tout ouvrir en prod, vider cette liste.
+ */
+const MULTISPORT_CLOSED_HOSTS = [/(^|\.)biathlonpronos\.fr$/i];
+export const MULTISPORT_PREVIEW_COOKIE = "multisport_preview";
+/** En-tête posé par le middleware : "0" quand le multi-sport est caché (bouton « changer de sport » masqué). */
+export const MULTISPORT_HEADER = "x-multisport";
+
+export function multiSportOpen(host: string | null, previewCookie: string | null | undefined): boolean {
+  const h = (host ?? "").split(":")[0];
+  if (!MULTISPORT_CLOSED_HOSTS.some((p) => p.test(h))) return true;
+  return previewCookie === "1";
+}
+
 /** Domaines qui ouvrent directement un univers (hors biathlon, le défaut). */
 const SPORT_HOSTS: { sport: Sport; pattern: RegExp }[] = [
   { sport: VELO_SPORT, pattern: /(^|\.)velopronos\./i },

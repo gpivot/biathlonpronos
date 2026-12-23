@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { SIMULATED_CLOCK_COOKIE, parseClockOffset } from "@/lib/simulatedClock";
+import { MULTISPORT_PREVIEW_COOKIE } from "@/config/sport";
 
 async function getAdminUserId() {
   const supabase = createClient();
@@ -62,4 +63,24 @@ export async function resetSimulatedClock() {
     revalidatePath("/", "layout");
     revalidateTag(PUBLIC_DATA_TAG);
   }
+}
+
+/**
+ * Aperçu multi-sport (23/12/2026) : sur le vrai site, les autres sports restent cachés aux joueurs ;
+ * ce cookie les ouvre pour l'admin qui l'active, sur ce navigateur seulement.
+ */
+export async function setMultiSportPreview(on: boolean) {
+  await getAdminUserId();
+  if (on) {
+    cookies().set(MULTISPORT_PREVIEW_COOKIE, "1", {
+      path: "/",
+      sameSite: "lax",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 365 * 24 * 60 * 60,
+    });
+  } else {
+    cookies().delete(MULTISPORT_PREVIEW_COOKIE);
+  }
+  revalidatePath("/", "layout");
 }

@@ -1,7 +1,10 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { getClock } from "@/lib/clock";
 import { displayedSex } from "@/lib/raceLabel";
+import { cookies } from "next/headers";
 import { ClockForm, type ClockRaceOption } from "./ClockForm";
+import { MultiSportPreview } from "./MultiSportPreview";
+import { MULTISPORT_PREVIEW_COOKIE } from "@/config/sport";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +63,8 @@ export default async function AdminClockPage() {
       </div>
 
       <ClockForm simulated={simulated} nowIso={now.toISOString()} races={raceOptions} />
+
+      <MultiSportPreview on={cookies().get(MULTISPORT_PREVIEW_COOKIE)?.value === "1"} />
     </div>
   );
 }

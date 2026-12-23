@@ -1,11 +1,14 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { HUB_PATH } from "@/config/sport";
+import { headers } from "next/headers";
+import { HUB_PATH, MULTISPORT_HEADER } from "@/config/sport";
 
 /**
  * Rond « changer de sport » (17/12/2026) : ouvre l'accueil LesBonsPronos. Commun à tous les
  * univers. Lien classique (pas de navigation côté client) : l'univers change entièrement.
  */
 export async function SportSwitchButton() {
+  // Multi-sport encore caché aux joueurs sur le vrai site (middleware) : pas de bouton.
+  if (headers().get(MULTISPORT_HEADER) === "0") return null;
   const [locale, t] = await Promise.all([getLocale(), getTranslations("Hub")]);
   return (
     <a

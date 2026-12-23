@@ -109,3 +109,15 @@ describe("univers rugby", () => {
     expect(sportFromPath("/fr/rugby/match/1")).toBe("rugby");
   });
 });
+
+describe("multiSportOpen", () => {
+  it("cache le multi-sport sur le vrai site du biathlon, sauf aperçu admin", async () => {
+    const { multiSportOpen } = await import("../../config/sport");
+    expect(multiSportOpen("www.biathlonpronos.fr", undefined)).toBe(false);
+    expect(multiSportOpen("biathlonpronos.fr", null)).toBe(false);
+    expect(multiSportOpen("www.biathlonpronos.fr", "1")).toBe(true);
+    expect(multiSportOpen("biathlonpronos-git-x.vercel.app", undefined)).toBe(true);
+    expect(multiSportOpen("localhost:3000", undefined)).toBe(true);
+    expect(multiSportOpen("www.lesbonspronos.fr", undefined)).toBe(true);
+  });
+});
