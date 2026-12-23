@@ -31,7 +31,7 @@ interface RaceInfo extends ReminderRace {
 
 type Channel = "push" | "email";
 
-async function alreadySent(admin: SupabaseClient, kind: string, refs: string[], channel: Channel): Promise<Set<string>> {
+export async function alreadySent(admin: SupabaseClient, kind: string, refs: string[], channel: Channel): Promise<Set<string>> {
   if (refs.length === 0) return new Set();
   const { data, error } = await admin
     .from("notification_sends")
@@ -43,7 +43,7 @@ async function alreadySent(admin: SupabaseClient, kind: string, refs: string[], 
   return new Set((data ?? []).map((row) => `${row.ref}:${row.user_id}`));
 }
 
-async function recordSends(admin: SupabaseClient, rows: { kind: string; ref: string; user_id: string; channel: Channel }[]) {
+export async function recordSends(admin: SupabaseClient, rows: { kind: string; ref: string; user_id: string; channel: Channel }[]) {
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await admin
       .from("notification_sends")
@@ -52,7 +52,7 @@ async function recordSends(admin: SupabaseClient, rows: { kind: string; ref: str
   }
 }
 
-async function pushUserIds(admin: SupabaseClient): Promise<string[]> {
+export async function pushUserIds(admin: SupabaseClient): Promise<string[]> {
   const { data, error } = await admin.from("push_tokens").select("user_id");
   if (error) throw new Error(error.message);
   return [...new Set((data ?? []).map((row) => row.user_id as string))];

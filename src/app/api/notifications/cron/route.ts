@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { runReminders, runWeeklyRecap } from "@/lib/notifications/jobs";
 import { runStartListOpening } from "@/lib/admin/startListOpening";
 import { pushDueLiveQuestions } from "@/lib/admin/liveQuestionPush";
+import { runTennisReminders } from "@/tennis/lib/notifications";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -25,7 +26,8 @@ async function handle(request: Request) {
   const admin = createAdminClient();
   const now = new Date();
   const report: string[] = [];
-  for (const job of [runStartListOpening, runReminders, runWeeklyRecap, pushDueLiveQuestions]) {
+  // Tennis (21/12/2026) : rappel 2 h avant la fermeture de chaque tour.
+  for (const job of [runStartListOpening, runReminders, runWeeklyRecap, pushDueLiveQuestions, runTennisReminders]) {
     try {
       report.push(await job(admin, now));
     } catch (error) {

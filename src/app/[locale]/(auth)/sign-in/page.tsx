@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
+import { AUTH_NEXT_COOKIE, safeNextPath } from "@/lib/auth/nextPath";
 import { AppleIcon, GoogleIcon, LogoMark } from "@/components/icons";
 import { isNativeApp } from "@/lib/native/firebaseMessaging";
 import { isCancelError, nativeProviders, nativeSignIn, type NativeProvider } from "@/lib/native/socialLogin";
@@ -24,6 +25,17 @@ export default function SignInPage() {
   // Apple y passent par la fenêtre native du téléphone (lib/native/socialLogin), selon la plateforme.
   const [inApp, setInApp] = useState(false);
   const [appProviders, setAppProviders] = useState<NativeProvider[]>([]);
+  // Marque affichée : la page de connexion est commune à tous les univers (sauf le vélo, qui a la
+  // sienne). Venant de l'accueil multi-sport, on affiche LesBonsPronos ; sinon le sport en cours.
+  const [brand, setBrand] = useState<{ first: string; logo: boolean }>({ first: "Biathlon", logo: true });
+  useEffect(() => {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next")) ?? "";
+    const sport = document.documentElement.dataset.sport;
+    if (/^\/[a-z]{2}\/sports(\/|\?|$)/.test(next)) setBrand({ first: "LesBons", logo: false });
+    else if (sport === "tennis") setBrand({ first: "Tennis", logo: false });
+    else if (sport === "f1") setBrand({ first: "F1", logo: false });
+    else if (sport === "rugby") setBrand({ first: "Rugby", logo: false });
+  }, []);
   useEffect(() => {
     setInApp(isNativeApp());
     setAppProviders(nativeProviders());
@@ -37,8 +49,12 @@ export default function SignInPage() {
   // le routeur de Next.js gardait en cache la version « visiteur » de l'accueil (préchargée avant
   // la connexion), si bien que l'appli affichait encore l'écran de connexion et qu'il fallait se
   // connecter une 2e fois. Le rechargement envoie les nouveaux cookies de session au serveur.
+  // Page d'où l'on vient (`?next=`, ex. l'accueil multi-sport ou /compte), sinon l'accueil.
+  function nextPath() {
+    return safeNextPath(new URLSearchParams(window.location.search).get("next"));
+  }
   function goHome() {
-    window.location.assign(`/${locale}`);
+    window.location.assign(nextPath() ?? `/${locale}`);
   }
 
   // Erreur renvoyée par /auth/callback (refus du fournisseur, compte sans e-mail, etc.).
@@ -80,6 +96,12 @@ export default function SignInPage() {
     } catch {
       // Vérification impossible : on tente quand même la connexion.
     }
+    // Retour après Google / Apple : mémorisé dans un cookie court lu par /auth/callback (une adresse
+    // de retour avec paramètres risquerait de ne plus correspondre à celles autorisées dans Supabase).
+    const next = nextPath();
+    document.cookie = next
+      ? `${AUTH_NEXT_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`
+      : `${AUTH_NEXT_COOKIE}=; path=/; max-age=0`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -149,11 +171,13 @@ export default function SignInPage() {
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 px-6">
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card text-ice">
-            <LogoMark className="h-8 w-8" />
-          </div>
+          {brand.logo && (
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card text-ice">
+              <LogoMark className="h-8 w-8" />
+            </div>
+          )}
           <div className="font-display text-2xl font-extrabold">
-            <span className="text-frost">Biathlon</span>
+            <span className="text-frost">{brand.first}</span>
             <span className="text-ice">Pronos</span>
           </div>
         </div>

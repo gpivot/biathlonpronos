@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { SportSwitchButton } from "@/components/SportSwitchButton";
 import { Link } from "@/i18n/navigation";
 import { AppleIcon, LogoMark, PlayIcon } from "@/components/icons";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
@@ -28,6 +29,9 @@ export async function Landing() {
           className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[620px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.45_0.15_250/0.45),transparent)]"
         />
 
+        <div className="absolute left-4 top-4 z-10">
+          <SportSwitchButton />
+        </div>
         <div className="absolute right-4 top-4 z-10">
           <LocaleSwitcher />
         </div>

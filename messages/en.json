@@ -419,7 +419,8 @@
     "favoriteTeamEditableNoDate": "You can change it until the start of the first World Cup race; after that it's final for the season.",
     "favoriteTeamEdit": "Change",
     "favoriteTeamWarningEditable": "You're choosing {team}. It will count with the Team bonus card. Confirm?",
-    "favoriteTeamLockedNow": "The first World Cup race has started: your favorite team can no longer be changed."
+    "favoriteTeamLockedNow": "The first World Cup race has started: your favorite team can no longer be changed.",
+    "signIn": "Sign in"
   },
   "Globes": {
     "back": "← Back",
@@ -1180,7 +1181,21 @@
     "guestResultsCodeHint": "In the app: sign-in screen, “Sign in with a code sent by e-mail”, then “I already have a code”.",
     "guestResultsButton": "Discover my score",
     "offStartPushTitle": "⚠️ {race}: pick to replace",
-    "offStartPushBody": "{count, plural, one {{names} is not starting. Replace this pick before the race.} other {{names} are not starting. Replace these picks before the race.}}"
+    "offStartPushBody": "{count, plural, one {{names} is not starting. Replace this pick before the race.} other {{names} are not starting. Replace these picks before the race.}}",
+    "tennis_round1": "1st round",
+    "tennis_round2": "2nd round",
+    "tennis_round3": "3rd round",
+    "tennis_round4": "Round of 16",
+    "tennis_round5": "Quarter-finals",
+    "tennis_round6": "Semi-finals",
+    "tennis_round7": "Final",
+    "tennis_men": "men",
+    "tennis_women": "women",
+    "tennis_roundPushTitle": "🎾 {round} over",
+    "tennis_roundPushBody": "You scored {points} pts in this round. Your bonus card is waiting for the next round!",
+    "tennis_roundPushBodyFinal": "You scored {points} pts in the final. Check out the final standings!",
+    "tennis_reminderPushTitle": "🎾 2 hours left for your picks",
+    "tennis_reminderPushBody": "{round} ({draw}): {missing, plural, one {# match} other {# matches}} still to pick."
   },
   "Unsubscribe": {
     "title": "Unsubscribe",
@@ -1296,5 +1311,26 @@
     "joinButton": "Join the league",
     "later": "Later",
     "error": "Couldn't join the league right now. Please try again in a moment."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Prediction games with friends, one sport after another.",
+    "choose": "Choose your sport",
+    "play": "Play",
+    "soon": "Coming soon",
+    "biathlon": "Biathlon",
+    "velo": "Cycling",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Biathlon World Cup: races, relays and globes.",
+    "veloText": "Classics, stage races and Grand Tours.",
+    "tennisText": "The Grand Slam tournaments.",
+    "rugbyText": "The Rugby World Cup.",
+    "account": "One account for every sport.",
+    "switch": "Switch sport",
+    "f1": "Formula 1",
+    "f1Text": "The Formula 1 Grands Prix.",
+    "signIn": "Sign in",
+    "signedIn": "Signed in: {pseudo}"
   }
 }

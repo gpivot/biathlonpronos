@@ -419,7 +419,8 @@
     "favoriteTeamEditableNoDate": "Änderbar bis zum Start des ersten Weltcuprennens, danach endgültig für die Saison.",
     "favoriteTeamEdit": "Ändern",
     "favoriteTeamWarningEditable": "Du wählst {team}. Es zählt für die Bonuskarte Team. Bestätigen?",
-    "favoriteTeamLockedNow": "Das erste Weltcuprennen hat begonnen: Dein Lieblingsteam kann nicht mehr geändert werden."
+    "favoriteTeamLockedNow": "Das erste Weltcuprennen hat begonnen: Dein Lieblingsteam kann nicht mehr geändert werden.",
+    "signIn": "Anmelden"
   },
   "Globes": {
     "back": "← Zurück",
@@ -1180,7 +1181,21 @@
     "guestResultsCodeHint": "In der App: Anmeldebildschirm, „Mit einem per E-Mail erhaltenen Code anmelden“, dann „Ich habe schon einen Code“.",
     "guestResultsButton": "Meine Punktzahl entdecken",
     "offStartPushTitle": "⚠️ {race}: Wahl ersetzen",
-    "offStartPushBody": "{count, plural, one {{names} ist nicht am Start. Ersetze diese Wahl vor dem Rennen.} other {{names} sind nicht am Start. Ersetze diese Wahl vor dem Rennen.}}"
+    "offStartPushBody": "{count, plural, one {{names} ist nicht am Start. Ersetze diese Wahl vor dem Rennen.} other {{names} sind nicht am Start. Ersetze diese Wahl vor dem Rennen.}}",
+    "tennis_round1": "1. Runde",
+    "tennis_round2": "2. Runde",
+    "tennis_round3": "3. Runde",
+    "tennis_round4": "Achtelfinale",
+    "tennis_round5": "Viertelfinale",
+    "tennis_round6": "Halbfinale",
+    "tennis_round7": "Finale",
+    "tennis_men": "Herren",
+    "tennis_women": "Damen",
+    "tennis_roundPushTitle": "🎾 {round} beendet",
+    "tennis_roundPushBody": "Du holst {points} Pkt. in dieser Runde. Deine Bonuskarte wartet auf die nächste Runde!",
+    "tennis_roundPushBodyFinal": "Du holst {points} Pkt. im Finale. Sieh dir die Endwertung an!",
+    "tennis_reminderPushTitle": "🎾 Noch 2 Std. für deine Tipps",
+    "tennis_reminderPushBody": "{round} ({draw}): {missing, plural, one {# Match fehlt} other {# Matches fehlen}} noch."
   },
   "Unsubscribe": {
     "title": "Abmelden",
@@ -1296,5 +1311,26 @@
     "joinButton": "Liga beitreten",
     "later": "Später",
     "error": "Beitritt gerade nicht möglich. Versuche es gleich noch einmal."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Tippspiele mit Freunden, eine Sportart nach der anderen.",
+    "choose": "Wähle deine Sportart",
+    "play": "Spielen",
+    "soon": "Demnächst",
+    "biathlon": "Biathlon",
+    "velo": "Radsport",
+    "tennis": "Tennis",
+    "rugby": "Rugby",
+    "biathlonText": "Biathlon-Weltcup: Rennen, Staffeln und Kugeln.",
+    "veloText": "Klassiker, Etappenrennen und Grand Tours.",
+    "tennisText": "Die Grand-Slam-Turniere.",
+    "rugbyText": "Die Rugby-Weltmeisterschaft.",
+    "account": "Ein Konto für alle Sportarten.",
+    "switch": "Sportart wechseln",
+    "f1": "Formel 1",
+    "f1Text": "Die Formel-1-Grands-Prix.",
+    "signIn": "Anmelden",
+    "signedIn": "Angemeldet: {pseudo}"
   }
 }

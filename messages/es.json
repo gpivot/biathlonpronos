@@ -419,7 +419,8 @@
     "favoriteTeamEditableNoDate": "Puedes cambiarlo hasta la salida de la 1.ª carrera de la Copa del Mundo; después será definitivo para la temporada.",
     "favoriteTeamEdit": "Cambiar",
     "favoriteTeamWarningEditable": "Eliges {team}. Contará con la carta bonus Equipo. ¿Confirmas?",
-    "favoriteTeamLockedNow": "La 1.ª carrera de la Copa del Mundo ya ha salido: tu equipo favorito ya no se puede cambiar."
+    "favoriteTeamLockedNow": "La 1.ª carrera de la Copa del Mundo ya ha salido: tu equipo favorito ya no se puede cambiar.",
+    "signIn": "Iniciar sesión"
   },
   "Globes": {
     "back": "← Volver",
@@ -1180,7 +1181,21 @@
     "guestResultsCodeHint": "En la app: pantalla de inicio de sesión, «Iniciar sesión con un código recibido por e-mail» y luego «Ya tengo un código».",
     "guestResultsButton": "Descubrir mi puntuación",
     "offStartPushTitle": "⚠️ {race}: elección a sustituir",
-    "offStartPushBody": "{count, plural, one {{names} no toma la salida. Sustituye esta elección antes de la carrera.} other {{names} no toman la salida. Sustituye estas elecciones antes de la carrera.}}"
+    "offStartPushBody": "{count, plural, one {{names} no toma la salida. Sustituye esta elección antes de la carrera.} other {{names} no toman la salida. Sustituye estas elecciones antes de la carrera.}}",
+    "tennis_round1": "1.ª ronda",
+    "tennis_round2": "2.ª ronda",
+    "tennis_round3": "3.ª ronda",
+    "tennis_round4": "Octavos de final",
+    "tennis_round5": "Cuartos de final",
+    "tennis_round6": "Semifinales",
+    "tennis_round7": "Final",
+    "tennis_men": "masculino",
+    "tennis_women": "femenino",
+    "tennis_roundPushTitle": "🎾 Fin de la ronda: {round}",
+    "tennis_roundPushBody": "Sumas {points} pts en esta ronda. ¡Tu carta bonus te espera para la siguiente!",
+    "tennis_roundPushBodyFinal": "Sumas {points} pts en la final. ¡Descubre la clasificación final!",
+    "tennis_reminderPushTitle": "🎾 Quedan 2 h para tus pronósticos",
+    "tennis_reminderPushBody": "{round} ({draw}): {missing, plural, one {te falta # partido} other {te faltan # partidos}}."
   },
   "Unsubscribe": {
     "title": "Darse de baja",
@@ -1296,5 +1311,26 @@
     "joinButton": "Unirme a la liga",
     "later": "Más tarde",
     "error": "No se pudo unir a la liga ahora. Inténtalo de nuevo en un momento."
+  },
+  "Hub": {
+    "title": "LesBonsPronos",
+    "tagline": "Juegos de pronósticos entre amigos, un deporte tras otro.",
+    "choose": "Elige tu deporte",
+    "play": "Jugar",
+    "soon": "Próximamente",
+    "biathlon": "Biatlón",
+    "velo": "Ciclismo",
+    "tennis": "Tenis",
+    "rugby": "Rugby",
+    "biathlonText": "Copa del Mundo de biatlón: carreras, relevos y globos.",
+    "veloText": "Clásicas, vueltas por etapas y grandes vueltas.",
+    "tennisText": "Los torneos del Grand Slam.",
+    "rugbyText": "La Copa del Mundo de rugby.",
+    "account": "Una sola cuenta para todos los deportes.",
+    "switch": "Cambiar de deporte",
+    "f1": "Fórmula 1",
+    "f1Text": "Los Grandes Premios de Fórmula 1.",
+    "signIn": "Iniciar sesión",
+    "signedIn": "Conectado: {pseudo}"
   }
 }

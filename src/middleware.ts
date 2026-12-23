@@ -2,6 +2,21 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
+import {
+  HUB,
+  HUB_PATH,
+  isHubHost,
+  isHubPath,
+  MULTISPORT_HEADER,
+  MULTISPORT_PREVIEW_COOKIE,
+  multiSportAccess,
+  SPORT,
+  SPORT_COOKIE,
+  SPORT_HEADER,
+  sportForRequest,
+  sportFromPath,
+  sportRewritePath,
+} from "./config/sport";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -45,10 +60,62 @@ async function refreshSession(request: NextRequest) {
 
 export default async function middleware(request: NextRequest) {
   const cookies = await refreshSession(request);
-  // Back-office (hors [locale], non traduit) : seulement le renouvellement de session.
-  const response = request.nextUrl.pathname.startsWith("/admin")
-    ? NextResponse.next({ request: { headers: request.headers } })
-    : intlMiddleware(request);
+  const { pathname, searchParams } = request.nextUrl;
+  // Univers du sport (multi-sport, 16/12/2026) : `?sport=velo` (mémorisé en cookie), cookie, ou
+  // domaine velopronos.fr. Le vélo vit sous /[locale]/velo et /admin/velo, avec les liens de
+  // VéloPronos (/fr/courses…) : réécriture interne, l'adresse affichée ne change pas.
+  // Multi-sport caché sur le vrai site du biathlon (sauf aperçu admin) : biathlon seulement, et les
+  // adresses des autres sports ou de l'accueil multi-sport renvoient à l'accueil du biathlon.
+  const access = multiSportAccess(request.headers.get("host"), request.cookies.get(MULTISPORT_PREVIEW_COOKIE)?.value);
+  const open = access !== "0";
+  request.headers.set(MULTISPORT_HEADER, access);
+  if (!open && (sportFromPath(pathname) || isHubPath(pathname, routing.locales))) {
+    const home = pathname.startsWith("/admin") ? "/admin" : `/${pathname.split("/")[1] || routing.defaultLocale}`;
+    const redirect = NextResponse.redirect(new URL(home, request.url));
+    for (const { name, value, options } of cookies) redirect.cookies.set({ name, value, ...options });
+    return redirect;
+  }
+  const querySport = open ? searchParams.get("sport") : null;
+  const sport = open ? sportForRequest(request.headers.get("host"), request.cookies.get(SPORT_COOKIE)?.value, querySport) : SPORT;
+  const forced = sportFromPath(pathname) ?? sport;
+  // Accueil LesBonsPronos (17/12/2026) : /fr/sports, et la racine /fr sur lesbonspronos.fr (et les
+  // sites de test) tant qu'aucun sport n'a été choisi.
+  const rootMatch = pathname.match(/^\/([a-z]{2})\/?$/);
+  const hubRoot =
+    open &&
+    !!rootMatch &&
+    (routing.locales as readonly string[]).includes(rootMatch[1]) &&
+    !querySport &&
+    !request.cookies.get(SPORT_COOKIE)?.value &&
+    isHubHost(request.headers.get("host"));
+  const hub = hubRoot || isHubPath(pathname, routing.locales);
+  request.headers.set(SPORT_HEADER, hub ? HUB : forced);
+
+  let response: NextResponse;
+  if (pathname.startsWith("/admin")) {
+    // Back-office (hors [locale], non traduit) : seulement le renouvellement de session.
+    const target = sportRewritePath(pathname, forced, routing.locales);
+    response = target
+      ? NextResponse.rewrite(new URL(target + request.nextUrl.search, request.url), { request: { headers: request.headers } })
+      : NextResponse.next({ request: { headers: request.headers } });
+  } else {
+    response = intlMiddleware(request);
+    const target =
+      !response.headers.get("location") &&
+      (hubRoot ? `/${rootMatch![1]}${HUB_PATH}` : hub ? null : sportRewritePath(pathname, forced, routing.locales));
+    if (target) {
+      const rewritten = NextResponse.rewrite(new URL(target + request.nextUrl.search, request.url), {
+        request: { headers: request.headers },
+      });
+      response.headers.forEach((value, key) => {
+        if (key.startsWith("x-middleware-request-") || key === "x-middleware-override-headers") return;
+        if (key === "set-cookie" || key === "link") rewritten.headers.append(key, value);
+      });
+      response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
+      response = rewritten;
+    }
+  }
+  if (querySport && querySport === sport) response.cookies.set(SPORT_COOKIE, sport, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   for (const { name, value, options } of cookies) response.cookies.set({ name, value, ...options });
   return response;
 }
