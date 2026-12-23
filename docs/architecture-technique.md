@@ -2186,7 +2186,7 @@ identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors
   `src/config/sport.ts`). Le middleware ignore `?sport=` et le cookie, et renvoie les adresses des
   autres sports vers `/fr` ou `/admin`. Le bouton « changer de sport » disparaît.
 - Un admin peut tout voir sur son navigateur avec l'« Aperçu multi-sport » de `/admin/horloge`
-  (cookie `multisport_preview`). Les sites de test (vercel.app, localhost, lesbonspronos) sont
+  (cookie `multisport_preview`). Fermés aussi : velopronos.fr et lesbonspronos.fr. Les sites de test (vercel.app, localhost) sont
   toujours ouverts.
 - Pour lancer le multi-sport, vider `MULTISPORT_CLOSED_HOSTS`. Guillaume préfère tester sur
   l'appli de test et ne fusionner qu'au lancement d'un vrai sport (23/12/2026).
