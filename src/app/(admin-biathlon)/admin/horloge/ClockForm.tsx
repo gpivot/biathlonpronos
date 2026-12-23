@@ -15,7 +15,17 @@ function formatDateTime(date: Date) {
   return date.toLocaleString("fr-FR", { timeZone: DISPLAY_TIME_ZONE, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-export function ClockForm({ simulated, nowIso, races }: { simulated: boolean; nowIso: string; races: ClockRaceOption[] }) {
+export function ClockForm({
+  simulated,
+  nowIso,
+  races,
+  eventLabel,
+}: {
+  simulated: boolean;
+  nowIso: string;
+  races: ClockRaceOption[];
+  eventLabel: string;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const now = new Date(nowIso);
@@ -74,7 +84,7 @@ export function ClockForm({ simulated, nowIso, races }: { simulated: boolean; no
       {races.length > 0 && (
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
           <label className="text-sm font-semibold" htmlFor="sim-race">
-            Se placer autour du départ d&apos;une course
+            Se placer autour {eventLabel}
           </label>
           <select
             id="sim-race"
@@ -92,8 +102,8 @@ export function ClockForm({ simulated, nowIso, races }: { simulated: boolean; no
             <div className="flex flex-wrap gap-2">
               {[
                 { label: "La veille à 20 h", target: eveBefore(selectedRace.locksAt) },
-                { label: "5 min avant le départ", target: new Date(selectedRace.locksAt).getTime() - 5 * 60_000 },
-                { label: "5 min après le départ", target: new Date(selectedRace.locksAt).getTime() + 5 * 60_000 },
+                { label: "5 min avant", target: new Date(selectedRace.locksAt).getTime() - 5 * 60_000 },
+                { label: "5 min après", target: new Date(selectedRace.locksAt).getTime() + 5 * 60_000 },
               ].map((shortcut) => (
                 <button
                   key={shortcut.label}

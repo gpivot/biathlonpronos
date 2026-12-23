@@ -17,7 +17,7 @@ import { notificationTexts, parisTime, raceName, type NotificationTexts } from "
 
 /**
  * Envois automatiques : rappels 2 h avant les courses, résultats après chaque course, récap du
- * lundi par e-mail, et nouvelles du jeu depuis /admin/notifications. Chaque envoi respecte les
+ * lundi par e-mail (les nouvelles du jeu partent de l'admin général). Chaque envoi respecte les
  * réglages du profil (notification_preferences) et laisse une trace (notification_sends) pour
  * ne jamais partir deux fois. Serveur uniquement (clé service).
  */
@@ -423,54 +423,4 @@ export async function runWeeklyRecap(admin: SupabaseClient, now: Date): Promise<
     outgoing.filter((o) => report.delivered.has(o.email.to)).map((o) => ({ kind: "weekly", ref, user_id: o.userId, channel: "email" as const }))
   );
   return `Récap : ${report.sent} e-mail(s).`;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Nouvelles du jeu par e-mail (depuis /admin/notifications)
-// ---------------------------------------------------------------------------------------------
-
-/**
- * E-mail aux joueurs qui ont accepté les nouvelles du jeu (désactivé par défaut, RGPD), ou à
- * l'admin seul pour un test. Le texte est celui saisi par l'admin, envoyé tel quel à tous.
- */
-export async function sendNewsEmail(
-  admin: SupabaseClient,
-  input: { title: string; body: string; url: string },
-  onlyUserIds?: string[]
-): Promise<{ recipients: number; sent: number }> {
-  let userIds = onlyUserIds;
-  if (!userIds) {
-    const { data, error } = await admin.schema("public").from("notification_preferences").select("user_id").eq("news_email", true);
-    if (error) throw new Error(error.message);
-    const veloPlayers = await loadVeloPlayerIds(admin);
-    userIds = (data ?? []).map((row) => row.user_id as string).filter((id) => veloPlayers.has(id));
-  }
-  if (userIds.length === 0) return { recipients: 0, sent: 0 };
-
-  const [emails, settings] = await Promise.all([loadPlayerEmails(admin, userIds), loadPlayerSettings(admin, userIds)]);
-  const recipients = userIds.filter((id) => emails.has(id));
-  await ensureUnsubscribeTokens(admin, settings, recipients);
-
-  const outgoing = recipients.map((userId) => {
-    const player = emails.get(userId)!;
-    const playerSettings = settings.get(userId)!;
-    const texts = notificationTexts(player.locale);
-    const paragraphs = input.body.split(/\n+/).filter(Boolean);
-    const { html, text } = renderEmail({
-      title: input.title,
-      bodyHtml: paragraphs.map((p) => `<p style="margin:0 0 10px">${escapeHtml(p)}</p>`).join(""),
-      bodyText: input.body,
-      button: { label: texts.t("newsButton"), url: siteUrl(input.url || "/", texts.locale) },
-      ...emailFrame(texts, playerSettings, "news"),
-    });
-    return {
-      to: player.email,
-      subject: input.title,
-      html,
-      text,
-      unsubscribeUrl: unsubscribeUrl(playerSettings.unsubscribeToken ?? "", "news", texts.locale),
-    };
-  });
-  const report = await sendEmails(outgoing);
-  return { recipients: recipients.length, sent: report.sent };
 }

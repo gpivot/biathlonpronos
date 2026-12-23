@@ -2191,6 +2191,27 @@ identique à l'originale (29 tables, fonctions, politiques, déclencheurs), hors
 - Pour lancer le multi-sport, vider `MULTISPORT_CLOSED_HOSTS`. Guillaume préfère tester sur
   l'appli de test et ne fusionner qu'au lancement d'un vrai sport (23/12/2026).
 
+### Admin à deux étages (23/12/2026)
+
+Un étage d'admin par sport, et un étage général pour « Joueurs & rôles »,
+Messages et Notifications ; tout le reste est propre à chaque sport.
+
+- **Menu** : `src/config/adminNav.ts` range chaque page dans un étage, `AdminNav` l'affiche sur deux
+  lignes (étages, puis pages) et `AdminShell` est le cadre commun (droits, couleurs du sport). Un
+  sport s'ouvre par `/admin?sport=…`. Les pages générales sont dans `src/app/(admin-general)/` et ne
+  sont jamais réécrites vers un sport (`ADMIN_COMMON_ROOTS`). Les copies vélo sont supprimées.
+- **Droits inchangés** : un admin voit tous les étages (pas d'admin limité à un sport, à confirmer).
+- **Statistiques** (pronostiqueurs par course) : sorties de « Joueurs & rôles », un onglet en biathlon
+  et en vélo. Tennis, F1 et rugby n'en ont pas encore.
+- **Horloge simulée** : une page par sport, avec ses propres épreuves comme repères. Le décalage
+  reste unique par admin (`profiles.simulated_clock_offset_ms`), donc commun à tous les sports.
+- **Notifications** (`src/lib/notifications/audience.ts`) : sports cochés = joueurs inscrits à au moins
+  un de ces sports (`player_sports`), sans invités anonymes ni « e-mail seulement », comme le
+  classement ; case « globale » = tous les comptes, invités compris. Rien n'est coché au départ et
+  l'envoi est refusé sans choix. Le nombre de joueurs visés est affiché avant confirmation. Avec un
+  seul sport, le lien ouvre ce sport et l'e-mail porte son nom ; sinon BiathlonPronos (à confirmer
+  à l'ouverture du multi-sport).
+
 ### Accueil LesBonsPronos et changement de sport (17/12/2026)
 
 - Page commune `/[locale]/sports` (`src/app/[locale]/sports/page.tsx`) : une carte par sport

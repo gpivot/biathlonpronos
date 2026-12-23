@@ -15,6 +15,7 @@ import {
 import { areResultsFresh, isReminderWindow, offStartPicks, planReminders, REMINDER_LEAD_MS, sumPoints, weeklyRecapRef, type ReminderRace } from "./plan";
 import { notificationTexts, parisTime, raceName, type NotificationTexts } from "./texts";
 import { loadSportPlayerIds } from "../sportPlayers";
+import { BRAND } from "../../config/brand";
 
 /**
  * Envois automatiques : rappels 2 h avant les courses, résultats après chaque course, récap du
@@ -493,22 +494,17 @@ export async function runWeeklyRecap(admin: SupabaseClient, now: Date): Promise<
 // ---------------------------------------------------------------------------------------------
 
 /**
- * E-mail aux joueurs qui ont accepté les nouvelles du jeu (désactivé par défaut, RGPD), ou à
- * l'admin seul pour un test. Le texte est celui saisi par l'admin, envoyé tel quel à tous.
+ * E-mail d'une nouvelle du jeu à ces joueurs (choisis par loadNewsRecipients : ceux qui l'ont accepté,
+ * RGPD), ou à l'admin seul pour un test. Le texte est celui saisi par l'admin, envoyé tel quel à
+ * tous. `brand` : nom affiché, celui du sport visé (nom de l'appli par défaut).
  */
 export async function sendNewsEmail(
   admin: SupabaseClient,
-  input: { title: string; body: string; url: string },
-  onlyUserIds?: string[]
+  input: { title: string; body: string; url: string; brand?: string },
+  userIds: string[]
 ): Promise<{ recipients: number; sent: number }> {
-  let userIds = onlyUserIds;
-  if (!userIds) {
-    const { data, error } = await admin.from("notification_preferences").select("user_id").eq("news_email", true);
-    if (error) throw new Error(error.message);
-    const sportPlayers = await loadSportPlayerIds(admin);
-    userIds = (data ?? []).map((row) => row.user_id as string).filter((id) => sportPlayers.has(id));
-  }
   if (userIds.length === 0) return { recipients: 0, sent: 0 };
+  const brand = input.brand ?? BRAND.name;
 
   const [emails, settings] = await Promise.all([loadPlayerEmails(admin, userIds), loadPlayerSettings(admin, userIds)]);
   const recipients = userIds.filter((id) => emails.has(id));
@@ -523,8 +519,10 @@ export async function sendNewsEmail(
       title: input.title,
       bodyHtml: paragraphs.map((p) => `<p style="margin:0 0 10px">${escapeHtml(p)}</p>`).join(""),
       bodyText: input.body,
-      button: { label: texts.t("newsButton"), url: siteUrl(input.url || "/", texts.locale) },
+      button: { label: texts.t("newsButton").replaceAll(BRAND.name, brand), url: siteUrl(input.url || "/", texts.locale) },
       ...emailFrame(texts, playerSettings, "news"),
+      footer: texts.t("footer").replaceAll(BRAND.name, brand),
+      brand,
     });
     return {
       to: player.email,
@@ -534,6 +532,6 @@ export async function sendNewsEmail(
       unsubscribeUrl: unsubscribeUrl(playerSettings.unsubscribeToken ?? "", "news", texts.locale),
     };
   });
-  const report = await sendEmails(outgoing);
+  const report = await sendEmails(outgoing, brand);
   return { recipients: recipients.length, sent: report.sent };
 }

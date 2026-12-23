@@ -1,6 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { readServiceAccount } from "@/lib/push/fcm";
 import { isEmailConfigured } from "@/lib/notifications/email";
+import { headers } from "next/headers";
+import { MULTISPORT_HEADER, SPORT, SPORTS } from "@/config/sport";
 import { NotificationForm } from "./NotificationForm";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +27,8 @@ export default async function AdminNotificationsPage() {
 
       <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 text-sm leading-relaxed text-text-dim">
         <p>
-          Envoie une nouvelle du jeu aux téléphones où l&apos;appli est installée et, si tu coches E-mail, aux joueurs
+          Choisis d&apos;abord pour qui : un ou plusieurs sports, ou la case « globale » pour tout le monde. La nouvelle
+          part sur les téléphones où l&apos;appli est installée et, si tu coches E-mail, aux joueurs
           qui ont accepté les nouvelles par e-mail dans leur profil. Les joueurs qui ont coupé « Nouvelles du jeu » ne
           reçoivent rien. Les rappels avant course, les résultats et le récap du lundi partent tout seuls.
         </p>
@@ -35,8 +38,8 @@ export default async function AdminNotificationsPage() {
           <strong className="text-frost">{newsEmail ?? 0}</strong>.
         </p>
         <p>
-          Commence par « Moi seulement » pour vérifier le texte sur ton téléphone. Le lien est une page du site sans la
-          langue (ex. <code>/courses</code>) : chaque joueur l&apos;ouvre dans sa langue.
+          Commence par « Moi seulement (test) » pour vérifier le texte sur ton téléphone. Le lien est une page du site sans la
+          langue (ex. <code>/courses</code>) : chaque joueur l&apos;ouvre dans sa langue. Avec un seul sport coché, elle s&apos;ouvre dans ce sport.
         </p>
       </div>
 
@@ -52,7 +55,7 @@ export default async function AdminNotificationsPage() {
         </div>
       )}
 
-      <NotificationForm />
+      <NotificationForm sports={headers().get(MULTISPORT_HEADER) === "0" ? [SPORT] : [...SPORTS]} />
     </div>
   );
 }

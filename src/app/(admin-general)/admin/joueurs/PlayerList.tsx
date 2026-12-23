@@ -1,4 +1,7 @@
 import { setAdminRole } from "./actions";
+import { AdminForm, SubmitButton } from "@/app/(admin-biathlon)/admin/_components/AdminForm";
+import { ADMIN_SECTIONS } from "@/config/adminNav";
+import type { Sport } from "@/config/sport";
 
 export interface PlayerRow {
   id: string;
@@ -7,6 +10,8 @@ export interface PlayerRow {
   /** Prénom et nom saisis à la création du compte (parcours d'invité), privés. */
   fullName: string;
   isAdmin: boolean;
+  /** Sports auxquels joue ce compte (player_sports). */
+  sports: Sport[];
   createdAt: string;
 }
 
@@ -15,8 +20,6 @@ const signupDate = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "short",
   year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
 });
 
 export function PlayerList({ players, meId }: { players: PlayerRow[]; meId: string | null }) {
@@ -43,25 +46,27 @@ export function PlayerList({ players, meId }: { players: PlayerRow[]; meId: stri
                 {p.fullName ? `${p.fullName} · ` : ""}
                 {p.email || "email inconnu"}
               </div>
-              {p.createdAt && (
-                <div className="text-[11px] text-text-dim">
-                  Inscrit le {signupDate.format(new Date(p.createdAt))}
-                </div>
-              )}
+              <div className="text-[11px] text-text-dim">
+                Inscrit le {signupDate.format(new Date(p.createdAt))}
+                {p.sports.length > 0 && ` · ${p.sports.map((sport) => ADMIN_SECTIONS[sport].label).join(", ")}`}
+              </div>
             </div>
             {isMe ? null : (
-              <form action={setAdminRole}>
+              <AdminForm
+                action={setAdminRole}
+                successMessage={p.isAdmin ? `${p.pseudo} n'est plus admin ✓` : `${p.pseudo} est maintenant admin ✓`}
+              >
                 <input type="hidden" name="user_id" value={p.id} />
                 <input type="hidden" name="is_admin" value={String(!p.isAdmin)} />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingLabel="…"
                   className={`flex-shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold ${
                     p.isAdmin ? "border border-red/60 text-red hover:bg-red/10" : "bg-ice text-on-ice"
                   }`}
                 >
                   {p.isAdmin ? "Retirer admin" : "Rendre admin"}
-                </button>
-              </form>
+                </SubmitButton>
+              </AdminForm>
             )}
           </div>
         );

@@ -9,7 +9,7 @@ interrupteur ✉️ E-mail.
 | Rappel de pronostic | oui par défaut | oui par défaut | 2 h avant une course, seulement si le joueur ne l'a pas pronostiquée |
 | Résultats et points | oui par défaut | non par défaut | Appli : à la saisie des résultats. E-mail : récap de la semaine le lundi entre 8 h et midi |
 | Questions bonus en direct | oui par défaut | — | Au lancement d'une question live |
-| Nouvelles du jeu | oui par défaut | non par défaut (RGPD : accord explicite) | Envoi manuel depuis `/admin/notifications` |
+| Nouvelles du jeu | oui par défaut | non par défaut (RGPD : accord explicite) | Envoi manuel depuis `/admin/notifications` (admin général), aux joueurs classés des sports cochés ou à tous (case « globale ») |
 
 Chaque e-mail a un lien « Ne plus recevoir ces e-mails » (page `/desabonnement`, sans connexion)
 et l'en-tête de désabonnement en un clic exigé par Gmail et Yahoo
