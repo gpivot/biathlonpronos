@@ -63,7 +63,8 @@
     "standings": "Classement",
     "seasonLabel": "Saison {season}",
     "noStandings": "Pas encore de points : le classement s'affiche après les premiers résultats.",
-    "lastGpColumn": "{name} · Total"
+    "lastGpColumn": "{name} · Total",
+    "signIn": "Se connecter"
   },
   "F1Rules": {
     "title": "Règlement F1Pronos",

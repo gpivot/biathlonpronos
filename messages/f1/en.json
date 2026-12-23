@@ -1,5 +1,8 @@
 {
-  "Metadata": { "title": "F1Pronos", "description": "Predict the Formula 1 Grands Prix. Challenge your friends." },
+  "Metadata": {
+    "title": "F1Pronos",
+    "description": "Predict the Formula 1 Grands Prix. Challenge your friends."
+  },
   "F1": {
     "brand": "F1Pronos",
     "tagline": "3 drivers per Grand Prix, plus pole and sprints.",
@@ -60,7 +63,8 @@
     "standings": "Standings",
     "seasonLabel": "{season} season",
     "noStandings": "No points yet: the standings appear after the first results.",
-    "lastGpColumn": "{name} · Total"
+    "lastGpColumn": "{name} · Total",
+    "signIn": "Sign in"
   },
   "F1Rules": {
     "title": "F1Pronos rules",

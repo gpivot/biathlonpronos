@@ -72,7 +72,8 @@
     "error": "Speichern derzeit nicht möglich.",
     "standings": "Rangliste",
     "noStandings": "Noch keine Punkte: Die Rangliste erscheint nach den ersten Spielen.",
-    "standingsColumns": "Spiele · Gesamt"
+    "standingsColumns": "Spiele · Gesamt",
+    "signIn": "Anmelden"
   },
   "RugbyRules": {
     "title": "RugbyPronos-Regeln",

@@ -72,7 +72,8 @@
     "error": "Impossible d'enregistrer pour le moment.",
     "standings": "Classement",
     "noStandings": "Pas encore de points : le classement s'affiche après les premiers matchs.",
-    "standingsColumns": "Matchs · Total"
+    "standingsColumns": "Matchs · Total",
+    "signIn": "Se connecter"
   },
   "RugbyRules": {
     "title": "Règlement RugbyPronos",

@@ -1,5 +1,8 @@
 {
-  "Metadata": { "title": "F1Pronos", "description": "Pronostica i Gran Premi di Formula 1. Sfida i tuoi amici." },
+  "Metadata": {
+    "title": "F1Pronos",
+    "description": "Pronostica i Gran Premi di Formula 1. Sfida i tuoi amici."
+  },
   "F1": {
     "brand": "F1Pronos",
     "tagline": "3 piloti per Gran Premio, più la pole e le sprint.",
@@ -60,7 +63,8 @@
     "standings": "Classifica",
     "seasonLabel": "Stagione {season}",
     "noStandings": "Ancora nessun punto: la classifica appare dopo i primi risultati.",
-    "lastGpColumn": "{name} · Totale"
+    "lastGpColumn": "{name} · Totale",
+    "signIn": "Accedi"
   },
   "F1Rules": {
     "title": "Regolamento F1Pronos",

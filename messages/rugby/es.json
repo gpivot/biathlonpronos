@@ -72,7 +72,8 @@
     "error": "No se puede guardar ahora.",
     "standings": "Clasificación",
     "noStandings": "Aún no hay puntos: la clasificación aparece tras los primeros partidos.",
-    "standingsColumns": "Partidos · Total"
+    "standingsColumns": "Partidos · Total",
+    "signIn": "Iniciar sesión"
   },
   "RugbyRules": {
     "title": "Reglas de RugbyPronos",

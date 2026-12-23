@@ -72,7 +72,8 @@
     "error": "Unable to save right now.",
     "standings": "Standings",
     "noStandings": "No points yet: the standings appear after the first matches.",
-    "standingsColumns": "Matches · Total"
+    "standingsColumns": "Matches · Total",
+    "signIn": "Sign in"
   },
   "RugbyRules": {
     "title": "RugbyPronos rules",

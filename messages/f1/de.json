@@ -1,5 +1,8 @@
 {
-  "Metadata": { "title": "F1Pronos", "description": "Tippe die Formel-1-Grands-Prix. Fordere deine Freunde heraus." },
+  "Metadata": {
+    "title": "F1Pronos",
+    "description": "Tippe die Formel-1-Grands-Prix. Fordere deine Freunde heraus."
+  },
   "F1": {
     "brand": "F1Pronos",
     "tagline": "3 Fahrer pro Grand Prix, dazu Pole und Sprints.",
@@ -60,7 +63,8 @@
     "standings": "Wertung",
     "seasonLabel": "Saison {season}",
     "noStandings": "Noch keine Punkte: Die Wertung erscheint nach den ersten Ergebnissen.",
-    "lastGpColumn": "{name} · Gesamt"
+    "lastGpColumn": "{name} · Gesamt",
+    "signIn": "Anmelden"
   },
   "F1Rules": {
     "title": "F1Pronos-Regeln",
