@@ -34,7 +34,8 @@ Implémenté dans `supabase/migrations/0001_init.sql` — s'y référer pour le 
    bonus reste hors multiplicateur. Le détail (`breakdown`) garde les montants simples (100/50/20/200,
    pour reconnaître le palier) avec le repère `bonusesDoubled` ; l'écran de course range le doublement
    dans la ligne « Bonus ×2 actif ». Migration 0058 : rattrapage des courses déjà notées. La carte
-   Équipe (cotes ajoutées) n'est pas doublée (à confirmer).
+   Équipe (cotes ajoutées) est doublée par le ×2 perso (Guillaume, 16/12/2026 : « on multiplie par 2
+   l'intégralité du résultat de l'étape ») ; le détail garde son montant simple.
 7. **Bonus Team Nation** : si l'un des athlètes pronostiqués par l'utilisateur appartient à sa nation/sexe favori(te) ET que la course a lieu dans le pays de cette nation, les points obtenus via cet athlète (étapes 2-6 comprises) sont doublés.
 8. **Bonus Aspiration** : calculé indépendamment des choix de l'utilisateur, à partir du nombre d'athlètes de sa nation/sexe favori(te) classés Top 10 sur la course (2 → +20, 3 → +50, 4+ → +100), et ajouté à son score.
 9. Bonus Fusée / Gâchette si l'un des athlètes choisis correspond à la performance du jour.
@@ -65,9 +66,14 @@ retenus dans `src/lib/scoring/individualRace.ts`, confirmés par Guillaume le 20
   calcul), sur l'ensemble des biathlètes réellement pronostiqués. Le filtrage "3 meilleurs sur
   4" de la carte "Balle de pioche" s'applique **après** l'ajout de ce bonus — un athlète
   auteur d'un sans-faute peut donc être "sauvé" par ce bonus au moment de la sélection.
-- **Carte "Balle de pioche"** : le 4e choix exclu est celui dont le score (cote × rang + malus
-  éventuels + Fusée/Gâchette) est le plus faible des 4 — pas nécessairement celui avec le plus
-  mauvais classement brut.
+- **Carte "Balle de pioche"** : **depuis le 16/12/2026, le moteur teste les 4 trios possibles et
+  garde celui qui donne le meilleur total de la course**, bonus Top 3/Top 5/Top 10 et Prono parfait
+  compris (doublés par le ×2). À total égal, il garde les 3 meilleurs scores individuels. Cas qui a
+  motivé le changement (Fête nationale) : 2e, 3e, 5e et 6e trouvés, le 6e doublé rapportait 29 pts
+  de plus que le 5e, mais garder le 5e donnait le bonus Top 5 au lieu du Top 10 (+30) : 2-3-5 gagne
+  d'1 pt. Avant, le 4e choix exclu était simplement le plus faible score individuel (cote × rang +
+  malus + Fusée/Gâchette, multiplicateurs compris). Pour renoter une course déjà notée, réenregistrer
+  ses résultats dans l'admin (les notifications ne repartent pas).
 - **Prono parfait** : évalué en comparant les 3 athlètes effectivement comptés (donc, avec la
   Balle de pioche, les 3 meilleurs des 4 choix — puisque ce sont mécaniquement les 3 qui
   comptent pour l'étape) à la combinaison des 3 athlètes du Top 10 qui rapportent objectivement
@@ -631,8 +637,8 @@ facultatif pour forcer l'identifiant IBU de la course si la correspondance autom
   vérifié sur la page. Délai de 10 s par appel, `maxDuration` 60 s sur la page admin d'une course,
   et les actions ne lèvent plus d'erreur (message en français au lieu du message anglais générique
   de Next.js). **Pas de repli** pour les généraux (`Cups`, liste provisoire du lundi) ni pour le
-  temps de ski (`AnalyticResults`, carte Fusée à cocher à la main) : leurs pages n'exposent pas ces
-  données.
+  temps de ski (`AnalyticResults`) ; le temps de ski est depuis lu sur l'onglet « Ski Time » du site
+  (voir « Listes de départ et résultats IBU automatiques »).
 - **Non testé contre l'IBU depuis l'environnement de Claude** (accès réseau refusé) : structure de
   l'API reprise de son usage connu, logique de correspondance couverte par des tests unitaires. À
   vérifier en vrai sur la préversion Vercel. Conditions d'utilisation de l'API IBU non vérifiées.
@@ -2077,6 +2083,49 @@ joueurs** :
 schéma, exposé dans Supabase > API > Exposed schemas), préférences de notification par sport, choix
 du sport à l'inscription et dans la navigation. **À confirmer** : quand un joueur devient-il
 joueur d'un sport (à l'inscription, au premier pronostic, ou en le choisissant) ?
+
+## Listes de départ et résultats IBU automatiques (21/12/2026)
+
+Demande de Guillaume : récupérer seul les listes de départ et les résultats de toutes les courses,
+dans des créneaux calés sur l'heure de départ (pas de requêtes H24).
+
+- **Tâche planifiée** : `/api/race-automation/cron` (`runRaceAutomation`, `src/lib/admin/raceAutomation.ts`),
+  toutes les 5 minutes par la tâche pg_cron `automatisation-ibu` (migration **0062**), qui n'appelle
+  la route que si une course non notée part dans les 36 h ou est partie depuis moins de 5 h.
+  Créneaux dans `src/lib/admin/ibuAutoRules.ts` (testés).
+- **Liste de départ** (sprint, individuel, relais, mass start) : à partir de **18 h la veille**
+  (heure de Paris), à chaque passage tant que la liste officielle IBU n'est pas enregistrée, puis un
+  **contrôle à H-2** (créneau de 15 min) qui ne réécrit la liste que si elle a changé (forfaits,
+  relayeurs). Même enregistrement que le bouton de l'admin (`importIbuStartList`,
+  `src/lib/admin/raceIbuSync.ts`) : la liste provisoire du général est remplacée, les joueurs dont
+  un choix n'est plus au départ sont notifiés. La poursuite reste tirée des résultats du sprint.
+- **Résultats** : à partir d'un délai après le départ propre à chaque format (`RESULTS_DELAY_MIN` :
+  sprint 65 min, poursuite 35, individuel 90, mass start 35, relais 70, relais mixte simple 40),
+  réglé d'après les délais de saisie de Guillaume en début de saison (médianes : sprint 97 min,
+  poursuite 50, individuel 110, mass start 47, relais 90-94, relais mixte simple 53), jusqu'à 5 h après, tant que la course n'a aucun
+  résultat. Les points ne sont calculés qu'une fois le classement IBU **définitif** : statut de la
+  course `StatusText` « Final » (`StatusId` 11, `IsLive` faux), vérifié sur les pages
+  biathlonworld.com du Grand-Bornand 2026-27 (`isIbuResultFinal`). Calcul automatique (choix de
+  Guillaume du 17/12/2026) par le même chemin que « Enregistrer et calculer les scores »
+  (`recordRaceResults`) : séries, cotes poursuite, mass start suivante, notifications.
+- **Garde-fou** : si une ligne du classement ne peut pas être rattachée à un biathlète du jeu
+  (homonymes ambigus), rien n'est enregistré ; la course reste « résultats à saisir » dans l'admin et
+  la tâche réessaie jusqu'à 5 h après le départ. Relais : une nation sans cote est ignorée (personne
+  ne peut l'avoir pronostiquée). **Pas d'alerte envoyée à l'admin pour l'instant** (à confirmer :
+  e-mail ou notification ?), le compte rendu est dans la réponse de la route.
+- **Carte Fusée** (21/12/2026, piste donnée par Guillaume) : le top 3 du temps de ski est lu dans
+  l'onglet « Ski Time » de biathlonworld.com (`/results/<RaceId>/skiing`, même JSON que les résultats,
+  classé au temps de ski, `skiPodium`), à défaut de l'API `AnalyticResults` fermée. Vaut pour la
+  notation automatique et le bouton « Récupérer les résultats officiels IBU ». Ex aequo : tous
+  comptés à la même place (règle de Guillaume du 21/12/2026). Si l'onglet n'est pas encore
+  publié, le rang ski reste à saisir à la main.
+- **Biathlètes inconnus** (demande de Guillaume du 21/12/2026, `ensureOddsForIbuAthletes`) : un
+  biathlète de la liste de départ ou du classement IBU absent du jeu est créé (nom remis en forme,
+  ex. OEBERG → Oeberg ; sexe de la course), et tout biathlète sans cote pour ce format reçoit une
+  cote par défaut : **35 pour un Norvégien, 40 pour un Français ou un Suédois, 50 pour les autres**.
+  Une cote existante n'est jamais modifiée. Vaut aussi pour le bouton « Récupérer la liste de départ
+  définitive (IBU) » de l'admin ; pas pour le bouton des résultats, qui ne fait que pré-remplir le
+  tableau (à confirmer). Homonymes ambigus : rien n'est créé.
 
 ## Compartiment vélo : schéma Postgres `velo` (16/12/2026, migration 0060)
 

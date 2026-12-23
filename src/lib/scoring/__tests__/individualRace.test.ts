@@ -419,13 +419,14 @@ describe("computeIndividualRaceScore — coefficients et cartes", () => {
           { athleteId: "d", rank: 4 },
           { athleteId: "z", rank: 5 },
         ],
-        oddsByAthleteId: { a: 10, b: 10, c: 10, d: 5, z: 100 },
+        oddsByAthleteId: { a: 10, b: 10, c: 10, d: 10, z: 100 },
         card: { type: "balle_de_pioche", caFarteTargetAthleteId: "d" },
       })
     );
-    // d : 4e (×10) à 5 = 50, triplé = 150, devant c (13 × 10 = 130).
+    // d : 4e (×10) à 10 = 100, triplé = 300. Trio a-b-d : 250 + 180 + 300 + Top 5 (50) = 780,
+    // devant a-b-c : 250 + 180 + 130 + Top 3 (100) = 660.
     expect(result.breakdown.droppedByBalleDePioche).toEqual(["c"]);
-    expect(result.perAthlete).toEqual({ a: 250, b: 180, d: 150 });
+    expect(result.perAthlete).toEqual({ a: 250, b: 180, d: 300 });
   });
 });
 
@@ -663,5 +664,42 @@ describe("computeIndividualRaceScore — bonus ×2 sur les bonus de combinaison 
     expect(without.breakdown.pronoParfaitBonus).toBe(200);
     expect(without.total).toBe(214 + 200);
     expect(withX2.total).toBe(2 * (214 + 200));
+  });
+});
+
+describe("computeIndividualRaceScore — Balle de pioche : trio au meilleur total (16/12/2026)", () => {
+  // Cas relevé par Guillaume : 2e, 3e, 5e et 6e trouvés, Fête nationale, le 6e (équipe favorite) compte ×2.
+  // 5e : 7 × 3 = 21 pts ; 6e : 5 × 5 × 2 = 50 pts, soit 29 de plus que le 5e.
+  // 2-3-6 : bonus Top 10 (20) ; 2-3-5 : bonus Top 5 (50), 30 de plus. 2-3-5 gagne d'1 pt.
+  const results: AthleteRaceResult[] = [
+    { athleteId: "z", rank: 1 },
+    { athleteId: "a", rank: 2 },
+    { athleteId: "b", rank: 3 },
+    { athleteId: "y", rank: 4 },
+    { athleteId: "c", rank: 5 },
+    { athleteId: "d", rank: 6 },
+  ];
+  const input = baseInput({
+    predictedAthleteIds: ["a", "b", "c", "d"],
+    results,
+    oddsByAthleteId: { a: 2, b: 2, c: 3, d: 5, z: 50, y: 50 },
+    athleteTeamByAthleteId: { d: { nationCode: "FRA", sex: "F" } },
+    specialRule: "fete_nationale",
+    nationalDayTeam: { nationCode: "FRA", sex: "F" },
+    card: { type: "balle_de_pioche" },
+  });
+
+  it("garde 2-3-5 + bonus Top 5 plutôt que 2-3-6 + bonus Top 10", () => {
+    const result = computeIndividualRaceScore(input);
+    expect(result.breakdown.droppedByBalleDePioche).toEqual(["d"]);
+    expect(result.breakdown.combinationBonus).toBe(50);
+    expect(result.total).toBe(36 + 26 + 21 + 50); // 133, contre 36 + 26 + 50 + 20 = 132
+  });
+
+  it("à total égal ou inférieur, garde les 3 meilleurs scores individuels", () => {
+    // 6e à cote 6 : 60 pts, 39 de plus que le 5e → 2-3-6 + Top 10 l'emporte (36 + 26 + 60 + 20 = 142).
+    const result = computeIndividualRaceScore({ ...input, oddsByAthleteId: { ...input.oddsByAthleteId, d: 6 } });
+    expect(result.breakdown.droppedByBalleDePioche).toEqual(["c"]);
+    expect(result.total).toBe(142);
   });
 });

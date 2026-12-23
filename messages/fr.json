@@ -42,6 +42,7 @@
     "lastResultPodium": "Podium",
     "lastResultUnranked": "–",
     "lastResultNotCounted": "non compté",
+    "lastResultNotCountedHint": "Balle de pioche : la combinaison de tes 3 autres biathlètes te rapporte plus au total, une fois les bonus ajoutés.",
     "lastResultExtra_top3": "Bonus Top 3",
     "lastResultExtra_top5": "Bonus Top 5",
     "lastResultExtra_top10": "Bonus Top 10",

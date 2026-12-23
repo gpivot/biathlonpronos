@@ -39,10 +39,14 @@ export function PlayerRaceBars({ detail }: { detail: PlayerRaceDetail }) {
               pick.points ? (pick.points > 0 ? "text-gold" : "text-red") : "text-text-dim"
             }`}
           >
-            {pick.points == null ? "–" : pick.points ? signed(pick.points) : "0"}
+            {pick.points == null ? <span title={t("lastResultNotCountedHint")}>–</span> : pick.points ? signed(pick.points) : "0"}
           </div>
         </div>
       ))}
+      {/* Téléphone : pas de survol, l'explication de la Balle de pioche est écrite sous les biathlètes. */}
+      {detail.picks.some((p) => p.points == null) && (
+        <div className="text-[11px] text-text-dim sm:hidden">{t("lastResultNotCountedHint")}</div>
+      )}
       {detail.pepite && (
         <div className="grid grid-cols-[2rem_1fr_3.25rem] items-center gap-2 text-[12.5px]">
           <div className="font-display text-xs font-bold text-ice">{rankLabel(detail.pepite.rank)}</div>

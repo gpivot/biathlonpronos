@@ -42,6 +42,7 @@
     "lastResultPodium": "Podio",
     "lastResultUnranked": "–",
     "lastResultNotCounted": "no cuenta",
+    "lastResultNotCountedHint": "Bala de reserva: la combinación de tus otros 3 biatletas te da más puntos en total, una vez sumados los bonus.",
     "lastResultExtra_top3": "Bonus Top 3",
     "lastResultExtra_top5": "Bonus Top 5",
     "lastResultExtra_top10": "Bonus Top 10",

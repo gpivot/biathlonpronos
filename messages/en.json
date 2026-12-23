@@ -42,6 +42,7 @@
     "lastResultPodium": "Podium",
     "lastResultUnranked": "–",
     "lastResultNotCounted": "not counted",
+    "lastResultNotCountedHint": "Spare round: your other 3 biathletes earn you more in total once the bonuses are added.",
     "lastResultExtra_top3": "Top 3 bonus",
     "lastResultExtra_top5": "Top 5 bonus",
     "lastResultExtra_top10": "Top 10 bonus",

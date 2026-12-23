@@ -88,12 +88,19 @@ export function computeIndividualRaceScore(
   // 5b. Carte "Balle de pioche" — 4 choix, seuls les 3 meilleurs comptent. Avec Ça farte posé sur
   // un des 4, le ×3 est pris en compte pour désigner les 3 meilleurs (confirmé).
   // Les cartes Fusée / Gâchette comptent aussi pour désigner les 3 meilleurs (comme l'ancien bonus).
+  // Depuis le 16/12/2026 : on garde le trio au meilleur total de la course, bonus Top 3/5/10 et
+  // Prono parfait compris (doublés par le ×2), et non plus les 3 meilleurs scores individuels.
+  const trioBonus = (trio: string[]) => {
+    const parfait = computePronoParfaitBonus(trio, results, input.oddsByAthleteId);
+    return (parfait > 0 ? parfait : computeCombinationBonus(trio, resultsByAthleteId)) * globalMultiplier;
+  };
   const { counted, dropped } = selectCountedAthletes(
     input.predictedAthleteIds,
     rawScore,
     input.card,
     (id) => (id === caFarteTargetId ? 3 : isNationalDayBoosted(id) ? 2 : globalMultiplier),
-    (id) => cardBonusOf(id) * cardMultiplier
+    (id) => cardBonusOf(id) * cardMultiplier,
+    trioBonus
   );
 
   // 5a. Carte "Ça farte" (×3) et 7. Bonus Team Nation (×2). Confirmé par
@@ -216,15 +223,25 @@ function selectCountedAthletes(
   rawScore: Record<string, number>,
   card: IndividualRaceScoringInput["card"],
   multiplierOf: (athleteId: string) => number,
-  flatBonusOf: (athleteId: string) => number
+  flatBonusOf: (athleteId: string) => number,
+  trioBonusOf: (trio: string[]) => number
 ): { counted: string[]; dropped: string[] } {
   if (card.type !== "balle_de_pioche" || predictedAthleteIds.length <= 3) {
     return { counted: predictedAthleteIds, dropped: [] };
   }
 
   const value = (id: string) => rawScore[id] * multiplierOf(id) + flatBonusOf(id);
+  // Ordre des 3 meilleurs scores individuels : sert à départager deux trios au même total.
   const sorted = [...predictedAthleteIds].sort((a, b) => value(b) - value(a));
-  return { counted: sorted.slice(0, 3), dropped: sorted.slice(3) };
+  let best: { trio: string[]; total: number; picks: number } | null = null;
+  for (const left of [...sorted].reverse()) {
+    const trio = sorted.filter((id) => id !== left);
+    const picks = trio.reduce((sum, id) => sum + value(id), 0);
+    const total = picks + trioBonusOf(trio);
+    if (!best || total > best.total || (total === best.total && picks > best.picks)) best = { trio, total, picks };
+  }
+  const counted = best!.trio;
+  return { counted, dropped: sorted.filter((id) => !counted.includes(id)) };
 }
 
 function isFavoriteTeamAthlete(

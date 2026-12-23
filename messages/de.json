@@ -42,6 +42,7 @@
     "lastResultPodium": "Podium",
     "lastResultUnranked": "–",
     "lastResultNotCounted": "nicht gewertet",
+    "lastResultNotCountedHint": "Nachlader: Deine 3 anderen Biathleten bringen dir mit den Boni insgesamt mehr Punkte.",
     "lastResultExtra_top3": "Top-3-Bonus",
     "lastResultExtra_top5": "Top-5-Bonus",
     "lastResultExtra_top10": "Top-10-Bonus",
