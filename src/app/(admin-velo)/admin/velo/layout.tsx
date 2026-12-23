@@ -1,36 +1,14 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { createClient } from "@/velo/lib/supabase/server";
-import { AdminNav } from "@/velo/components/AdminNav";
-import { SimulatedClockBanner } from "@/velo/components/SimulatedClockBanner";
+import type { Metadata, Viewport } from "next";
+import { AdminShell } from "@/components/AdminShell";
 import "../../../globals.css";
 
 export const metadata: Metadata = { title: "VéloPronos — Admin" };
 
-/**
- * Back-office : réservé aux profils avec is_admin = true. Hors du routing
- * i18n (`middleware.ts`) — outil interne, jamais traduit.
- */
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+// Comme le reste du site : sans viewport-fit=cover, env(safe-area-inset-*) vaut 0 dans l'appli
+// iPhone et le haut de l'admin passe sous la barre d'état (flèche retour impossible à toucher).
+export const viewport: Viewport = { viewportFit: "cover" };
 
-  if (!user) redirect("/fr/sign-in");
-
-  const { data: profile } = await supabase.schema("public").from("profiles").select("is_admin").eq("id", user.id).single();
-  if (!profile?.is_admin) redirect("/fr");
-
-  return (
-    <html lang="fr">
-      <body className="bg-bg text-text">
-        <SimulatedClockBanner />
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-          <AdminNav />
-          {children}
-        </div>
-      </body>
-    </html>
-  );
+/** Back-office VéloPronos. */
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <AdminShell section="velo">{children}</AdminShell>;
 }

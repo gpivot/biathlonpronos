@@ -18,6 +18,15 @@ export const RUGBY_SPORT = "rugby" as const;
 export const SPORTS = [SPORT, VELO_SPORT, TENNIS_SPORT, F1_SPORT, RUGBY_SPORT] as const;
 export type Sport = (typeof SPORTS)[number];
 
+/** Nom du jeu de chaque sport (admin, e-mails envoyés à ses joueurs). */
+export const SPORT_BRANDS: Record<Sport, string> = {
+  [SPORT]: "BiathlonPronos",
+  [VELO_SPORT]: "VéloPronos",
+  [TENNIS_SPORT]: "TennisPronos",
+  [F1_SPORT]: "F1Pronos",
+  [RUGBY_SPORT]: "RugbyPronos",
+};
+
 /**
  * Accueil LesBonsPronos (17/12/2026) : page commune /[locale]/sports, une carte par sport. Valeur
  * de l'en-tête x-sport sur cette page (pas un sport : aucun univers n'y est chargé).
@@ -116,13 +125,16 @@ export function sportForRequest(host: string | null, cookie: string | null | und
  * autres, comme /sign-in ou /compte, restent les pages communes). Absent = toutes les pages.
  */
 const SPORT_OWN_ROOTS: Partial<Record<Sport, { pages: string[]; admin: string[] }>> = {
-  // Admin tennis : tournois et résultats ; joueurs, messages… restent les pages communes.
-  [TENNIS_SPORT]: { pages: ["", "tournois", "classement", "regles"], admin: ["", "tournois"] },
+  // Admin tennis : tournois, résultats et horloge ; joueurs, messages, notifications restent communs.
+  [TENNIS_SPORT]: { pages: ["", "tournois", "classement", "regles"], admin: ["", "tournois", "horloge"] },
   // F1 : Grands Prix, classement, règles ; admin des Grands Prix et des pilotes.
-  [F1_SPORT]: { pages: ["", "gp", "classement", "regles"], admin: ["", "gp", "pilotes"] },
+  [F1_SPORT]: { pages: ["", "gp", "classement", "regles"], admin: ["", "gp", "pilotes", "horloge"] },
   // Rugby : compétitions, matchs, classement, règles ; admin des compétitions, matchs et équipes.
-  [RUGBY_SPORT]: { pages: ["", "competition", "match", "classement", "regles"], admin: ["", "competition", "match", "equipes"] },
+  [RUGBY_SPORT]: { pages: ["", "competition", "match", "classement", "regles"], admin: ["", "competition", "match", "equipes", "horloge"] },
 };
+
+/** Étage général de l'admin : pages communes à tous les sports, jamais réécrites vers un univers. */
+const ADMIN_COMMON_ROOTS = ["joueurs", "messages", "notifications"];
 
 export function sportRewritePath(pathname: string, sport: Sport, locales: readonly string[]): string | null {
   if (sport === SPORT) return null;
@@ -131,6 +143,7 @@ export function sportRewritePath(pathname: string, sport: Sport, locales: readon
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     const rest = pathname.slice("/admin".length);
     if (rest === prefix || rest.startsWith(prefix + "/")) return null;
+    if (ADMIN_COMMON_ROOTS.includes(rest.split("/")[1] ?? "")) return null;
     if (own && !own.admin.includes(rest.split("/")[1] ?? "")) return null;
     return "/admin" + prefix + rest;
   }

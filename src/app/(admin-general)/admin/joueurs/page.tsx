@@ -1,12 +1,12 @@
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { PlayerList, type PlayerRow } from "./PlayerList";
 import { purgeGuests } from "./actions";
-import { AdminForm, SubmitButton } from "../_components/AdminForm";
-import { RetentionStats } from "./RetentionStats";
-import { raceLabel } from "../_components/labels";
-import { getClock } from "@/lib/clock";
+import { AdminForm, SubmitButton } from "@/app/(admin-biathlon)/admin/_components/AdminForm";
+import { ADMIN_SECTIONS } from "@/config/adminNav";
+import { isSport, SPORTS, type Sport } from "@/config/sport";
+import { listAuthUsers } from "@/lib/admin/authUsers";
 import { fetchAll } from "@/lib/admin/fetchAll";
-import { buildRetention, countRecentSignIns, type RetentionRace } from "@/lib/admin/retention";
+import { countRecentSignIns } from "@/lib/admin/retention";
 import Link from "next/link";
 
 /** Choix de tri de la liste des joueurs (paramètre `tri` de l'URL). */
@@ -19,18 +19,22 @@ type SortKey = (typeof SORTS)[number]["key"];
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPlayersPage({ searchParams }: { searchParams: { q?: string; tri?: string } }) {
+export default async function AdminPlayersPage({ searchParams }: { searchParams: { q?: string; tri?: string; jeu?: string } }) {
   const admin = createAdminClient();
   const {
     data: { user: me },
   } = await createClient().auth.getUser();
 
   // L'email n'est pas dans `profiles` : il vient des comptes Supabase Auth (clé service_role).
-  const [{ data: profiles }, { data: authData }] = await Promise.all([
+  const [{ data: profiles }, authUsers, sportRows] = await Promise.all([
     admin.from("profiles").select("id, pseudo, is_admin, created_at, signup_pending"),
-    admin.auth.admin.listUsers({ perPage: 1000 }),
+    listAuthUsers(admin),
+    fetchAll<{ user_id: string; sport: string }>((from, to) =>
+      admin.from("player_sports").select("user_id, sport").order("user_id").order("sport").range(from, to)
+    ),
   ]);
-  const authUsers = authData?.users ?? [];
+  const sportsById = new Map<string, Sport[]>();
+  for (const { user_id, sport } of sportRows) if (isSport(sport)) sportsById.set(user_id, [...(sportsById.get(user_id) ?? []), sport]);
   const emailById = new Map(authUsers.map((u) => [u.id, u.email ?? ""]));
   const nameById = new Map(
     authUsers.map((u) => [u.id, [u.user_metadata?.first_name, u.user_metadata?.last_name].filter(Boolean).join(" ")])
@@ -41,6 +45,18 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
 
   const q = (searchParams.q ?? "").trim().toLowerCase();
   const sort: SortKey = SORTS.some((o) => o.key === searchParams.tri) ? (searchParams.tri as SortKey) : "admins";
+  // Paramètre `jeu` et pas `sport` : `?sport=` change d'univers (middleware).
+  const sportFilter = isSport(searchParams.jeu) ? searchParams.jeu : null;
+  const listHref = (change: { tri?: SortKey; jeu?: Sport | null }) => {
+    const params = new URLSearchParams();
+    if (searchParams.q) params.set("q", searchParams.q);
+    const tri = change.tri ?? sort;
+    if (tri !== "admins") params.set("tri", tri);
+    const jeu = change.jeu === undefined ? sportFilter : change.jeu;
+    if (jeu) params.set("jeu", jeu);
+    const qs = params.toString();
+    return `/admin/joueurs${qs ? `?${qs}` : ""}`;
+  };
   const players: PlayerRow[] = playerProfiles
     .map((p) => ({
       id: p.id,
@@ -48,8 +64,10 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
       email: emailById.get(p.id) ?? "",
       fullName: nameById.get(p.id) ?? "",
       isAdmin: p.is_admin,
+      sports: SPORTS.filter((sport) => sportsById.get(p.id)?.includes(sport)),
       createdAt: p.created_at,
     }))
+    .filter((p) => !sportFilter || p.sports.includes(sportFilter))
     .filter(
       (p) => !q || p.pseudo.toLowerCase().includes(q) || p.email.toLowerCase().includes(q) || p.fullName.toLowerCase().includes(q)
     )
@@ -67,34 +85,7 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
   const pendingCount = playerProfiles.filter((p) => p.signup_pending).length;
   const registeredCount = playerProfiles.length - pendingCount;
 
-  // Rétention : pronostiqueurs par course fermée (départ passé) de la saison active.
-  const { now } = await getClock();
-  const { data: season } = await admin.from("seasons").select("id").eq("status", "active").maybeSingle();
-  const { data: stages } = season
-    ? await admin
-        .from("stages")
-        .select("id, location, counts_in_standings, races(id, format, sex, locks_at)")
-        .eq("season_id", season.id)
-    : { data: [] as any[] };
-  const closedRaces: RetentionRace[] = (stages ?? []).flatMap((stage: any) =>
-    (stage.races ?? [])
-      .filter((race: any) => new Date(race.locks_at) <= now)
-      .map((race: any) => ({
-        id: race.id,
-        label: raceLabel(race),
-        stageId: stage.id,
-        stageLocation: stage.location,
-        locksAt: race.locks_at,
-        offStandings: stage.counts_in_standings === false,
-      }))
-  );
-  const raceIds = closedRaces.map((r) => r.id);
-  const predictions = raceIds.length
-    ? await fetchAll<{ user_id: string; race_id: string }>((from, to) =>
-        admin.from("predictions").select("user_id, race_id").in("race_id", raceIds).order("id").range(from, to)
-      )
-    : [];
-  const retention = buildRetention(closedRaces, predictions, guestIds);
+  const now = new Date();
   const signIns = {
     day: countRecentSignIns(authUsers, now, 1),
     week: countRecentSignIns(authUsers, now, 7),
@@ -106,15 +97,35 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-bold">Joueurs & rôles</h1>
         <p className="text-sm text-text-dim">
-          {registeredCount} joueurs inscrits (comptés au classement), dont {adminCount} admin
+          {registeredCount} comptes inscrits, tous sports confondus, dont {adminCount} admin
           {adminCount > 1 ? "s" : ""}
           {pendingCount > 0 &&
             `, + ${pendingCount} invité${pendingCount > 1 ? "s" : ""} « e-mail seulement » en attente d'inscription (dans la liste ci-dessous, hors classement)`}
-          . Un admin a accès à tout le back-office.
+          . Un admin a accès à tous les étages de l&apos;admin.
         </p>
       </div>
 
-      <RetentionStats retention={retention} signIns={signIns} totalPlayers={registeredCount} />
+      <section className="flex flex-col gap-1 rounded-lg border border-border p-4">
+        <h2 className="text-sm font-bold">Connexions</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { label: "sur 24 h", value: signIns.day },
+            { label: "sur 7 jours", value: signIns.week },
+            { label: "sur 30 jours", value: signIns.month },
+          ].map((tile) => (
+            <div key={tile.label} className="rounded-md bg-card px-3 py-2">
+              <div className="text-xl font-bold">{tile.value}</div>
+              <div className="text-xs text-text-dim">{tile.label}</div>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-text-dim">
+          Joueurs qui se sont identifiés (e-mail et mot de passe, lien magique…) sur la période, sur {registeredCount}{" "}
+          inscrits. Un joueur resté connecté sur son téléphone n&apos;est compté qu&apos;au moment où il s&apos;est
+          identifié : ce n&apos;est pas un nombre de visites. Le nombre de pronostiqueurs par course est dans l&apos;onglet
+          « Statistiques » du biathlon et du vélo.
+        </p>
+      </section>
 
       <AdminForm action={purgeGuests} successMessage="Invités de plus de 7 jours purgés ✓" className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3 text-xs text-text-dim">
         <span className="flex-1">
@@ -129,6 +140,7 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
 
       <form className="flex gap-2">
         {sort !== "admins" && <input type="hidden" name="tri" value={sort} />}
+        {sportFilter && <input type="hidden" name="jeu" value={sportFilter} />}
         <input
           name="q"
           defaultValue={searchParams.q ?? ""}
@@ -140,29 +152,34 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
         </button>
       </form>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-text-dim">Trier :</span>
-        {SORTS.map((o) => {
-          const params = new URLSearchParams();
-          if (searchParams.q) params.set("q", searchParams.q);
-          if (o.key !== "admins") params.set("tri", o.key);
-          const qs = params.toString();
-          const active = o.key === sort;
-          return (
-            <Link
-              key={o.key}
-              href={`/admin/joueurs${qs ? `?${qs}` : ""}`}
-              className={`rounded-full px-3 py-1 font-semibold ${
-                active ? "bg-ice text-on-ice" : "border border-border text-text-dim hover:text-text"
-              }`}
-            >
-              {o.label}
-            </Link>
-          );
-        })}
+      <div className="flex flex-col gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-text-dim">Sport :</span>
+          <FilterLink href={listHref({ jeu: null })} active={!sportFilter} label="Tous" />
+          {SPORTS.map((sport) => (
+            <FilterLink key={sport} href={listHref({ jeu: sport })} active={sport === sportFilter} label={ADMIN_SECTIONS[sport].label} />
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-text-dim">Trier :</span>
+          {SORTS.map((o) => (
+            <FilterLink key={o.key} href={listHref({ tri: o.key })} active={o.key === sort} label={o.label} />
+          ))}
+        </div>
       </div>
 
       <PlayerList players={players} meId={me?.id ?? null} />
     </div>
+  );
+}
+
+function FilterLink({ href, active, label }: { href: string; active: boolean; label: string }) {
+  return (
+    <Link
+      href={href}
+      className={`rounded-full px-3 py-1 font-semibold ${active ? "bg-ice text-on-ice" : "border border-border text-text-dim hover:text-text"}`}
+    >
+      {label}
+    </Link>
   );
 }

@@ -33,10 +33,16 @@ export function isEmailConfigured(): boolean {
 
 const BATCH_SIZE = 100; // maximum de l'API batch de Resend
 
-export async function sendEmails(emails: OutgoingEmail[]): Promise<EmailReport> {
+/** Même adresse d'expéditeur (domaine vérifié dans Resend), au nom d'un autre sport : « TennisPronos <…> ». */
+export function senderFor(brand: string, from: string): string {
+  if (brand === BRAND.name) return from;
+  return `${brand} <${from.match(/<([^>]+)>/)?.[1] ?? from}>`;
+}
+
+export async function sendEmails(emails: OutgoingEmail[], brand: string = BRAND.name): Promise<EmailReport> {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY manquante (variables d'environnement Vercel).");
-  const from = process.env.EMAIL_FROM || DEFAULT_FROM;
+  const from = senderFor(brand, process.env.EMAIL_FROM || DEFAULT_FROM);
   const report: EmailReport = { sent: 0, failed: 0, delivered: new Set() };
 
   for (let i = 0; i < emails.length; i += BATCH_SIZE) {
@@ -101,11 +107,14 @@ export interface EmailLayout {
   unsubscribeUrl: string;
   manageLabel: string;
   manageUrl: string;
+  /** Nom affiché en haut (« TennisPronos »), celui de l'appli par défaut. */
+  brand?: string;
 }
 
 /** Gabarit commun, aux couleurs des e-mails de connexion (fond nuit, carte, liseré or). */
 export function renderEmail(layout: EmailLayout): { html: string; text: string } {
-  const html = `<div style="background:#0A0F1C;padding:24px;font-family:Arial,sans-serif;text-align:center"><div style="max-width:440px;margin:auto;background:#121D33;border-radius:18px;padding:24px;border-bottom:6px solid #F2C94C;text-align:left"><div style="text-align:center"><b style="font-size:22px;color:#EAF6FF">Biathlon<span style="color:#3FD3DC">Pronos</span></b></div><h2 style="margin:18px 0 10px;color:#ffffff;font-size:19px">${escapeHtml(
+  const sportName = escapeHtml((layout.brand ?? BRAND.name).replace(/Pronos$/, ""));
+  const html = `<div style="background:#0A0F1C;padding:24px;font-family:Arial,sans-serif;text-align:center"><div style="max-width:440px;margin:auto;background:#121D33;border-radius:18px;padding:24px;border-bottom:6px solid #F2C94C;text-align:left"><div style="text-align:center"><b style="font-size:22px;color:#EAF6FF">${sportName}<span style="color:#3FD3DC">Pronos</span></b></div><h2 style="margin:18px 0 10px;color:#ffffff;font-size:19px">${escapeHtml(
     layout.title
   )}</h2><div style="color:#C9D6EC;font-size:15px;line-height:1.5">${layout.bodyHtml}</div><div style="text-align:center;margin:22px 0 4px"><a href="${escapeHtml(
     layout.button.url
